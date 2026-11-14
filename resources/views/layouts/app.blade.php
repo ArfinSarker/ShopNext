@@ -90,33 +90,30 @@
             </a>
 
             <!-- Search Bar -->
-            <form action="{{ route('products.index') }}" method="GET" class="hidden lg:flex items-center flex-1 max-w-md mx-4">
+            <form action="{{ route('products.index') }}" method="GET" class="hidden md:flex items-center flex-1 min-w-[180px] max-w-xs xl:max-w-sm mx-3">
                 <div class="relative w-full">
-                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Search products, brands, categories..." class="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-2.5 pl-10 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition shadow-inner">
-                    <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Search products, brands..." class="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-2 pl-9 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition shadow-inner">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                     </svg>
                 </div>
             </form>
 
             <!-- Navigation Links -->
-            <nav class="hidden md:flex items-center gap-2">
-                <a href="{{ route('home') }}" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition {{ request()->routeIs('home') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-700 hover:bg-slate-100' }}">
+            <nav class="hidden lg:flex items-center gap-1 xl:gap-2 shrink-0">
+                <a href="{{ route('home') }}" class="px-3 py-2 rounded-xl text-xs xl:text-sm font-semibold transition whitespace-nowrap {{ request()->routeIs('home') ? 'bg-indigo-50 text-indigo-700 font-bold' : 'text-slate-700 hover:bg-slate-100 hover:text-indigo-600' }}">
                     Home
                 </a>
-                <a href="{{ route('products.index') }}" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition {{ request()->routeIs('products.*') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-700 hover:bg-slate-100' }}">
+                <a href="{{ route('products.index') }}" class="px-3 py-2 rounded-xl text-xs xl:text-sm font-semibold transition whitespace-nowrap {{ request()->routeIs('products.*') ? 'bg-indigo-50 text-indigo-700 font-bold' : 'text-slate-700 hover:bg-slate-100 hover:text-indigo-600' }}">
                     Products
                 </a>
-                <a href="{{ route('categories.index') }}" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition {{ request()->routeIs('categories.*') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-700 hover:bg-slate-100' }}">
+                <a href="{{ route('categories.index') }}" class="px-3 py-2 rounded-xl text-xs xl:text-sm font-semibold transition whitespace-nowrap {{ request()->routeIs('categories.*') ? 'bg-indigo-50 text-indigo-700 font-bold' : 'text-slate-700 hover:bg-slate-100 hover:text-indigo-600' }}">
                     Categories
                 </a>
                 
                 @auth
                     @if(auth()->user()->isCustomer())
-                        <a href="{{ route('customer.dashboard') }}" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition {{ request()->routeIs('customer.dashboard') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-700 hover:bg-slate-100' }}">
-                            Dashboard
-                        </a>
-                        <a href="{{ route('customer.orders') }}" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition {{ request()->routeIs('customer.orders*') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-700 hover:bg-slate-100' }}">
+                        <a href="{{ route('customer.orders') }}" class="px-3 py-2 rounded-xl text-xs xl:text-sm font-semibold transition whitespace-nowrap {{ request()->routeIs('customer.orders*') ? 'bg-indigo-50 text-indigo-700 font-bold' : 'text-slate-700 hover:bg-slate-100 hover:text-indigo-600' }}">
                             My Orders
                         </a>
                     @endif
@@ -182,8 +179,49 @@
                         Register
                     </a>
                 @endauth
+
+                <!-- Mobile Menu Button -->
+                <button type="button" onclick="toggleAppMobileMenu()" class="lg:hidden h-10 w-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center justify-center shrink-0 border border-slate-200/70" aria-label="Toggle Navigation">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                    </svg>
+                </button>
             </div>
         </div>
+
+        <!-- Mobile Navigation Menu Dropdown -->
+        <div id="appMobileNavMenu" class="hidden lg:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-3 shadow-lg">
+            <form action="{{ route('products.index') }}" method="GET" class="relative w-full mb-3">
+                <input 
+                    type="text" 
+                    name="search"
+                    placeholder="Search products..." 
+                    class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-indigo-600 focus:bg-white"
+                >
+                <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                </svg>
+            </form>
+            <nav class="flex flex-col space-y-1 text-sm font-bold text-slate-700">
+                <a href="{{ route('home') }}" class="px-3.5 py-2.5 rounded-xl hover:bg-slate-100 transition flex items-center gap-2">Home</a>
+                <a href="{{ route('products.index') }}" class="px-3.5 py-2.5 rounded-xl hover:bg-slate-100 transition flex items-center gap-2">Products</a>
+                <a href="{{ route('categories.index') }}" class="px-3.5 py-2.5 rounded-xl hover:bg-slate-100 transition flex items-center gap-2">Categories</a>
+                @auth
+                    @if(auth()->user()->isCustomer())
+                        <a href="{{ route('customer.orders') }}" class="px-3.5 py-2.5 rounded-xl hover:bg-slate-100 transition flex items-center gap-2">My Orders</a>
+                    @endif
+                @endauth
+            </nav>
+        </div>
+
+        <script>
+            function toggleAppMobileMenu() {
+                const menu = document.getElementById('appMobileNavMenu');
+                if (menu) {
+                    menu.classList.toggle('hidden');
+                }
+            }
+        </script>
     </header>
 
     <!-- Flash Messages (MVC Session Notifications) -->
