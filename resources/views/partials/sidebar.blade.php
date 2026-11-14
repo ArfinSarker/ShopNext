@@ -1,12 +1,12 @@
-<!-- ShopNext Comprehensive Role-Based Left Sidebar Navigation Drawer -->
+<!-- ShopNext Comprehensive Role-Based Slide-Over Left Sidebar Navigation Drawer -->
 <div id="shopnextSidebarBackdrop" 
      onclick="toggleShopNextSidebar()" 
-     class="lg:hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-40 transition-opacity duration-300 opacity-0 pointer-events-none"
+     class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 transition-opacity duration-300 opacity-0 pointer-events-none"
      aria-hidden="true">
 </div>
 
 <aside id="shopnextSidebar" 
-       class="fixed lg:sticky top-0 left-0 bottom-0 lg:h-screen w-72 shrink-0 bg-slate-900 text-slate-100 z-50 lg:z-30 shadow-2xl lg:shadow-none flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out border-r border-slate-800"
+       class="fixed top-0 left-0 bottom-0 w-80 max-w-[85vw] bg-slate-900 text-slate-100 z-50 shadow-2xl flex flex-col transform -translate-x-full transition-transform duration-300 ease-in-out border-r border-slate-800"
        aria-label="Sidebar Navigation">
     
     <!-- Sidebar Header -->
@@ -26,15 +26,15 @@
                     <span>Shop</span><span class="text-indigo-400 ml-0.5">Next</span>
                 </div>
                 <span class="text-[10px] uppercase font-bold tracking-widest text-slate-400">
-                    Marketplace Portal
+                    Marketplace Navigation
                 </span>
             </div>
         </a>
 
-        <!-- Close Drawer Button (Mobile only) -->
+        <!-- Close Drawer Button -->
         <button type="button" 
                 onclick="toggleShopNextSidebar()" 
-                class="lg:hidden w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition border border-slate-700" 
+                class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition border border-slate-700 cursor-pointer" 
                 aria-label="Close navigation">
             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -44,7 +44,7 @@
 
     <!-- User Profile Badge Card (If Logged In) -->
     @auth
-        <div class="p-4 bg-slate-800/60 border-b border-slate-800">
+        <div class="p-4 bg-slate-800/60 border-b border-slate-800 shrink-0">
             <div class="flex items-center gap-3">
                 <div class="w-11 h-11 rounded-2xl flex items-center justify-center font-black text-sm text-white shadow-sm shrink-0 {{ auth()->user()->isAdmin() ? 'bg-rose-600' : (auth()->user()->isSeller() ? 'bg-purple-600' : 'bg-indigo-600') }}">
                     {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
@@ -69,9 +69,7 @@
     <div class="flex-1 overflow-y-auto px-4 py-4 space-y-6">
 
         @auth
-            <!-- ============================================== -->
-            <!-- 1. CUSTOMER ROLE NAVIGATION (Section 4.14 & 4) -->
-            <!-- ============================================== -->
+            <!-- 1. CUSTOMER ROLE NAVIGATION -->
             @if(auth()->user()->isCustomer())
                 <div>
                     <span class="px-3 text-[10px] font-black uppercase tracking-wider text-indigo-400 block mb-2">
@@ -173,9 +171,7 @@
                 </div>
             @endif
 
-            <!-- ============================================== -->
-            <!-- 2. SELLER ROLE NAVIGATION (Section 4.17 & 4.6) -->
-            <!-- ============================================== -->
+            <!-- 2. SELLER ROLE NAVIGATION -->
             @if(auth()->user()->isSeller())
                 <div>
                     <span class="px-3 text-[10px] font-black uppercase tracking-wider text-purple-400 block mb-2">
@@ -233,9 +229,7 @@
                 </div>
             @endif
 
-            <!-- ============================================== -->
-            <!-- 3. MAIN ADMIN NAVIGATION (Section 4.18 - 4.20) -->
-            <!-- ============================================== -->
+            <!-- 3. MAIN ADMIN NAVIGATION -->
             @if(auth()->user()->isAdmin())
                 <div>
                     <span class="px-3 text-[10px] font-black uppercase tracking-wider text-rose-400 block mb-2">
@@ -314,9 +308,7 @@
             @endif
 
         @else
-            <!-- ============================================== -->
-            <!-- 4. GUEST NAVIGATION                            -->
-            <!-- ============================================== -->
+            <!-- 4. GUEST NAVIGATION -->
             <div>
                 <span class="px-3 text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-2">
                     Marketplace Navigation
@@ -395,7 +387,7 @@
     </div>
 
     <!-- Sidebar Bottom Footer -->
-    <div class="p-4 border-t border-slate-800 bg-slate-950/80">
+    <div class="p-4 border-t border-slate-800 bg-slate-950/80 shrink-0">
         @auth
             <form action="{{ route('logout') }}" method="POST" class="m-0">
                 @csrf
@@ -404,7 +396,7 @@
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
                     </svg>
-                    <span>Log Out of {{ auth()->user()->role }} Account</span>
+                    <span>Log Out of Account</span>
                 </button>
             </form>
         @else
@@ -426,14 +418,12 @@
 
         const isClosed = sidebar.classList.contains('-translate-x-full');
         if (isClosed) {
-            // Open sidebar
             sidebar.classList.remove('-translate-x-full');
             sidebar.classList.add('translate-x-0');
             backdrop.classList.remove('opacity-0', 'pointer-events-none');
             backdrop.classList.add('opacity-100', 'pointer-events-auto');
             document.body.style.overflow = 'hidden';
         } else {
-            // Close sidebar
             sidebar.classList.remove('translate-x-0');
             sidebar.classList.add('-translate-x-full');
             backdrop.classList.remove('opacity-100', 'pointer-events-auto');
@@ -442,7 +432,6 @@
         }
     }
 
-    // Close on Escape key
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') {
             const sidebar = document.getElementById('shopnextSidebar');
