@@ -22,6 +22,7 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/products', [ProductController::class, 'index'])->name('products.index');
 Route::get('/products/{product}', [ProductController::class, 'show'])->name('products.show');
 Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
+Route::match(['get', 'post'], '/track-order', [HomeController::class, 'trackOrder'])->name('orders.track');
 
 // Shopping Cart & Buy Now (Section 4.8 & 4.9)
 Route::get('/cart', [CartController::class, 'index'])->name('cart.index');

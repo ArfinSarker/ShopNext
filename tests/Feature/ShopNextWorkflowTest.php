@@ -228,4 +228,28 @@ class ShopNextWorkflowTest extends TestCase
         $response->assertSee('Register');
         $response->assertDontSee('Logout');
     }
+
+    public function test_dedicated_track_order_page(): void
+    {
+        // 1. Fresh page load
+        $response = $this->get('/track-order');
+        $response->assertStatus(200);
+        $response->assertSee('Track Your Order Status');
+        $response->assertSee('Live Order Telemetry');
+        $response->assertSee('Instant Order Log');
+
+        // 2. Track real order
+        $order = \App\Models\Order::first();
+        if ($order) {
+            $searchResponse = $this->get('/track-order?order_number=' . $order->order_number);
+            $searchResponse->assertStatus(200);
+            $searchResponse->assertSee($order->order_number);
+            $searchResponse->assertSee('Package Contents');
+        }
+
+        // 3. Track non-existent order
+        $notFoundResponse = $this->get('/track-order?order_number=SN-NONEXISTENT-999');
+        $notFoundResponse->assertStatus(200);
+        $notFoundResponse->assertSee('No Order Found');
+    }
 }

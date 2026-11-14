@@ -78,7 +78,7 @@
                 <span>Categories</span>
             </a>
 
-            <a href="{{ url('/#track-order') }}" class="h-9 sm:h-10 px-2.5 rounded-xl font-bold text-xs flex items-center gap-1.5 bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 border border-slate-200/80 hover:border-indigo-200 transition-all shadow-2xs whitespace-nowrap">
+            <a href="{{ route('orders.track') }}" class="h-9 sm:h-10 px-2.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition-all shadow-2xs whitespace-nowrap {{ request()->routeIs('orders.track') ? 'bg-indigo-50 text-indigo-700 border-2 border-indigo-400 shadow-xs' : 'bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 border border-slate-200/80 hover:border-indigo-200' }}">
                 <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
                 <span>Track Order</span>
             </a>

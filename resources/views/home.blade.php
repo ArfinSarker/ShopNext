@@ -226,7 +226,7 @@
                         </a>
 
                         <!-- 2. Secondary Button: Track Order Status (Slate/Indigo Tint, 2px Border, Flips to Solid Indigo on Hover) -->
-                        <a href="#track-order" class="group inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-slate-100 hover:bg-indigo-600 text-slate-800 hover:text-white font-black text-sm sm:text-base border-2 border-slate-300 hover:border-indigo-600 shadow-md hover:shadow-2xl hover:shadow-indigo-600/40 hover:-translate-y-1.5 hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 cursor-pointer">
+                        <a href="{{ route('orders.track') }}" class="group inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-slate-100 hover:bg-indigo-600 text-slate-800 hover:text-white font-black text-sm sm:text-base border-2 border-slate-300 hover:border-indigo-600 shadow-md hover:shadow-2xl hover:shadow-indigo-600/40 hover:-translate-y-1.5 hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 cursor-pointer">
                             <div class="w-7 h-7 rounded-xl bg-white group-hover:bg-white/20 text-indigo-600 group-hover:text-white border border-slate-300 group-hover:border-white/30 flex items-center justify-center transition-all duration-300 shadow-xs shrink-0">
                                 <svg class="w-4 h-4 text-indigo-600 group-hover:text-white transition-colors duration-300 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.125-.504 1.125-1.125V14.25m-18 0h18" />
@@ -1137,7 +1137,7 @@
                             </a>
                         </li>
                         <li>
-                            <a href="#track-order" class="hover:text-indigo-600 text-slate-800 font-extrabold transition flex items-center justify-between group">
+                            <a href="{{ route('orders.track') }}" class="hover:text-indigo-600 text-slate-800 font-extrabold transition flex items-center justify-between group">
                                 <span class="flex items-center gap-2">
                                     <span class="w-2 h-2 rounded-full bg-emerald-600 group-hover:scale-125 transition-transform"></span>
                                     <span>Track Order by ID</span>

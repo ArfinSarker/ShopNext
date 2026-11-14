@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Models\Order;
 use App\Models\Product;
 use Illuminate\Http\Request;
 
@@ -35,5 +36,41 @@ class HomeController extends Controller
         }
 
         return view('home', compact('featuredProducts', 'latestProducts', 'categories'));
+    }
+
+    /**
+     * Display dedicated Track Order page with real-time telemetry and status.
+     */
+    public function trackOrder(Request $request)
+    {
+        $query = trim((string) $request->input('order_number', ''));
+        $order = null;
+        $searched = false;
+
+        if ($query !== '') {
+            $searched = true;
+            $cleanNumber = ltrim($query, '#');
+
+            $order = Order::with(['items', 'customer'])
+                ->where('order_number', $cleanNumber)
+                ->orWhere('order_number', '#' . $cleanNumber)
+                ->orWhere('id', is_numeric($cleanNumber) ? (int)$cleanNumber : null)
+                ->first();
+        }
+
+        $myRecentOrders = collect();
+        if (auth()->check()) {
+            $myRecentOrders = Order::where('customer_id', auth()->id())
+                ->latest()
+                ->take(4)
+                ->get();
+        }
+
+        return view('orders.track', [
+            'order' => $order,
+            'query' => $query,
+            'searched' => $searched,
+            'myRecentOrders' => $myRecentOrders,
+        ]);
     }
 }

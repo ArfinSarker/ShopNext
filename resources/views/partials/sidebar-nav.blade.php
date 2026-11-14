@@ -314,7 +314,7 @@
                     </svg>
                     <span>Categories</span>
                 </a>
-                <a href="{{ url('/#track-order') }}" class="flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition">
+                <a href="{{ route('orders.track') }}" class="flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-semibold {{ request()->routeIs('orders.track') ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200' }} transition">
                     <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
                     <span>Track Order</span>
                 </a>
