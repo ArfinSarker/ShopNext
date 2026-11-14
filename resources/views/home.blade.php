@@ -1218,9 +1218,9 @@
             </div>
 
             <!-- Bottom Sub-Footer Bar -->
-            <div class="pt-8 border-t-2 flex flex-col sm:flex-row items-center justify-between gap-4" style="border-color: #cbd5e1;">
-                <p class="text-slate-800 font-bold text-xs text-center sm:text-left">
-                    &copy; {{ date('Y') }} <span class="text-indigo-950 font-black">ShopNext</span>
+            <div class="pt-8 border-t-2 flex items-center justify-center text-center" style="border-color: #cbd5e1;">
+                <p class="text-slate-800 font-bold text-xs text-center">
+                    &copy; {{ date('Y') }} <span class="text-indigo-950 font-black">ShopNext</span>. All rights reserved.
                 </p>
             </div>
         </div>

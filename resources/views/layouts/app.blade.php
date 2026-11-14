@@ -160,7 +160,7 @@
                 </div>
             </div>
 
-            <div class="pt-8 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <div class="pt-8 border-t border-slate-100 flex items-center justify-center text-center text-xs text-slate-500">
                 <p>&copy; {{ date('Y') }} ShopNext. All rights reserved.</p>
             </div>
         </div>
