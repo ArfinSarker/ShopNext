@@ -124,31 +124,45 @@
 </head>
 <body class="min-h-screen flex flex-col selection:bg-indigo-600 selection:text-white antialiased text-slate-900">
 
+    <!-- Global Left Sidebar Navigation Drawer -->
+    @include('partials.sidebar')
+
     <!-- Main Navigation Header -->
     <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs transition-all duration-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3 lg:gap-6">
             
-            <!-- Brand Logo -->
-            <a href="{{ url('/') }}" class="flex items-center gap-3 shrink-0 group">
-                <div class="relative w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center bg-indigo-600 border border-indigo-700 shadow-sm group-hover:scale-105 transition-all duration-300">
-                    <svg class="w-5 h-5 sm:w-6 sm:h-6 text-white" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+            <!-- Left Sidebar Toggle & Brand Logo -->
+            <div class="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
+                <button type="button" 
+                        onclick="toggleShopNextSidebar()" 
+                        class="p-2.5 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 border border-slate-200 transition flex items-center justify-center shrink-0 cursor-pointer shadow-xs group" 
+                        title="Open Left Navigation Menu">
+                    <svg class="w-5 h-5 text-slate-700 group-hover:text-indigo-600 transition" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5M3.75 17.25h16.5" />
                     </svg>
-                    <span class="absolute -top-1 -right-1 flex h-3 w-3">
-                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                        <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500 border-2 border-white"></span>
-                    </span>
-                </div>
-                <div class="flex flex-col">
-                    <div class="flex items-center text-xl sm:text-2xl font-black font-display tracking-tight leading-none text-slate-900">
-                        <span>Shop</span><span class="text-indigo-600 ml-0.5">Next</span>
+                </button>
+
+                <a href="{{ url('/') }}" class="flex items-center gap-3 shrink-0 group">
+                    <div class="relative w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center bg-indigo-600 border border-indigo-700 shadow-sm group-hover:scale-105 transition-all duration-300">
+                        <svg class="w-5 h-5 sm:w-6 sm:h-6 text-white" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+                        </svg>
+                        <span class="absolute -top-1 -right-1 flex h-3 w-3">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500 border-2 border-white"></span>
+                        </span>
                     </div>
-                    <span class="text-[10px] uppercase font-bold tracking-wider text-slate-500 mt-1 flex items-center gap-1">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                        Live Retail Store
-                    </span>
-                </div>
-            </a>
+                    <div class="flex flex-col">
+                        <div class="flex items-center text-xl sm:text-2xl font-black font-display tracking-tight leading-none text-slate-900">
+                            <span>Shop</span><span class="text-indigo-600 ml-0.5">Next</span>
+                        </div>
+                        <span class="text-[10px] uppercase font-bold tracking-wider text-slate-500 mt-1 flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                            Live Retail Store
+                        </span>
+                    </div>
+                </a>
+            </div>
 
             <!-- Search Bar (Desktop) -->
             <form action="{{ route('products.index') }}" method="GET" class="hidden md:flex items-center flex-1 max-w-xs xl:max-w-sm">
