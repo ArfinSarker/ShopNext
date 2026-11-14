@@ -54,16 +54,23 @@
             </div>
         </form>
 
-        <!-- Center: Primary Navigation Buttons (Products, Categories, Track Order) -->
+        <!-- Center: Primary Navigation Buttons (Home, Products, Categories, Track Order) -->
         <nav class="hidden lg:flex items-center gap-1.5 xl:gap-2 shrink-0">
-            <a href="{{ route('products.index') }}" class="h-10 px-3 rounded-xl font-bold text-xs flex items-center gap-2 transition-all shadow-2xs whitespace-nowrap {{ request()->routeIs('products.*') ? 'bg-indigo-50 text-indigo-700 border-2 border-indigo-400 shadow-xs' : 'bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 border border-slate-200/80 hover:border-indigo-200' }}">
+            <a href="{{ route('home') }}" class="h-10 px-3 rounded-xl font-bold text-xs flex items-center gap-1.5 transition-all shadow-2xs whitespace-nowrap {{ (request()->routeIs('home') || request()->is('/')) ? 'bg-indigo-50 text-indigo-700 border-2 border-indigo-400 shadow-xs' : 'bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 border border-slate-200/80 hover:border-indigo-200' }}">
+                <svg class="w-4 h-4 text-indigo-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
+                </svg>
+                <span>Home</span>
+            </a>
+
+            <a href="{{ route('products.index') }}" class="h-10 px-3 rounded-xl font-bold text-xs flex items-center gap-1.5 transition-all shadow-2xs whitespace-nowrap {{ request()->routeIs('products.*') ? 'bg-indigo-50 text-indigo-700 border-2 border-indigo-400 shadow-xs' : 'bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 border border-slate-200/80 hover:border-indigo-200' }}">
                 <svg class="w-4 h-4 text-indigo-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
                 </svg>
                 <span>Products</span>
             </a>
 
-            <a href="{{ route('categories.index') }}" class="h-10 px-3 rounded-xl font-bold text-xs flex items-center gap-2 transition-all shadow-2xs whitespace-nowrap {{ request()->routeIs('categories.*') ? 'bg-indigo-50 text-indigo-700 border-2 border-indigo-400 shadow-xs' : 'bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 border border-slate-200/80 hover:border-indigo-200' }}">
+            <a href="{{ route('categories.index') }}" class="h-10 px-3 rounded-xl font-bold text-xs flex items-center gap-1.5 transition-all shadow-2xs whitespace-nowrap {{ request()->routeIs('categories.*') ? 'bg-indigo-50 text-indigo-700 border-2 border-indigo-400 shadow-xs' : 'bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 border border-slate-200/80 hover:border-indigo-200' }}">
                 <svg class="w-4 h-4 text-indigo-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z" />
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z" />
@@ -71,7 +78,7 @@
                 <span>Categories</span>
             </a>
 
-            <a href="{{ url('/#track-order') }}" class="h-10 px-3 rounded-xl font-bold text-xs flex items-center gap-2 bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 border border-slate-200/80 hover:border-indigo-200 transition-all shadow-2xs whitespace-nowrap">
+            <a href="{{ url('/#track-order') }}" class="h-10 px-3 rounded-xl font-bold text-xs flex items-center gap-1.5 bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 border border-slate-200/80 hover:border-indigo-200 transition-all shadow-2xs whitespace-nowrap">
                 <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                 <span>Track Order</span>
             </a>
@@ -148,10 +155,19 @@
                     </button>
                 </form>
             @else
-                <a href="{{ route('login') }}" class="h-10 px-4 rounded-xl text-xs font-bold text-slate-700 hover:text-indigo-600 hover:bg-slate-100 transition whitespace-nowrap shrink-0 flex items-center">
-                    Sign In
+                <!-- Sign In Button (Clean pill design with Icon) -->
+                <a href="{{ route('login') }}" class="h-10 px-3.5 rounded-xl font-bold text-xs bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 border border-slate-200/80 hover:border-indigo-200 transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 shadow-2xs group" title="Sign In">
+                    <svg class="w-4 h-4 text-slate-500 group-hover:text-indigo-600 transition" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
+                    </svg>
+                    <span>Sign In</span>
                 </a>
-                <a href="{{ route('register') }}" class="h-10 px-4 rounded-xl text-xs font-bold text-white shadow-xs bg-indigo-600 hover:bg-indigo-700 transition whitespace-nowrap shrink-0 flex items-center gap-1.5">
+
+                <!-- Register Button (Balanced, consistent pill design with Icon - not jarringly highlighted) -->
+                <a href="{{ route('register') }}" class="h-10 px-3.5 rounded-xl font-bold text-xs bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 border border-slate-200/80 hover:border-indigo-200 transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 shadow-2xs group" title="Create Account">
+                    <svg class="w-4 h-4 text-slate-500 group-hover:text-indigo-600 transition" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-1.5a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM3.751 20.105a8.25 8.25 0 0116.498 0 .75.75 0 01-.437.695A18.683 18.683 0 0112 22.5c-2.786 0-5.433-.608-7.812-1.7a.75.75 0 01-.437-.695z" />
+                    </svg>
                     <span>Register</span>
                 </a>
             @endauth

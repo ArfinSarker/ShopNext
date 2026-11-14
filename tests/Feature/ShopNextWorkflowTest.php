@@ -214,4 +214,18 @@ class ShopNextWorkflowTest extends TestCase
         $categoriesResponse->assertSee('Track Order');
         $categoriesResponse->assertSee('Arfin Sarker');
     }
+
+    public function test_guest_navigation_bar(): void
+    {
+        $this->flushSession();
+        $response = $this->withSession([])->get('/');
+        $response->assertStatus(200);
+        $response->assertSee('Home');
+        $response->assertSee('Products');
+        $response->assertSee('Categories');
+        $response->assertSee('Track Order');
+        $response->assertSee('Sign In');
+        $response->assertSee('Register');
+        $response->assertDontSee('Logout');
+    }
 }

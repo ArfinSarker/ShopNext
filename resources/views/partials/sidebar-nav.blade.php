@@ -335,8 +335,8 @@
 
     </div>
 
-    <!-- Logout Button -->
     @auth
+        <!-- Logout Button -->
         <div class="pt-4 border-t border-slate-800">
             <form action="{{ route('logout') }}" method="POST" class="m-0">
                 @csrf
