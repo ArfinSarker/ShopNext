@@ -1,16 +1,16 @@
 <!-- ShopNext Comprehensive Role-Based Left Sidebar Navigation Drawer -->
 <div id="shopnextSidebarBackdrop" 
      onclick="toggleShopNextSidebar()" 
-     class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 transition-opacity duration-300 opacity-0 pointer-events-none"
+     class="lg:hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-40 transition-opacity duration-300 opacity-0 pointer-events-none"
      aria-hidden="true">
 </div>
 
 <aside id="shopnextSidebar" 
-       class="fixed top-0 left-0 bottom-0 w-80 max-w-[85vw] bg-slate-900 text-slate-100 z-50 shadow-2xl flex flex-col transform -translate-x-full transition-transform duration-300 ease-in-out border-r border-slate-800"
+       class="fixed lg:sticky top-0 left-0 bottom-0 lg:h-screen w-72 shrink-0 bg-slate-900 text-slate-100 z-50 lg:z-30 shadow-2xl lg:shadow-none flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out border-r border-slate-800"
        aria-label="Sidebar Navigation">
     
     <!-- Sidebar Header -->
-    <div class="p-5 border-b border-slate-800 flex items-center justify-between gap-3 bg-slate-950/80">
+    <div class="p-5 border-b border-slate-800 flex items-center justify-between gap-3 bg-slate-950/80 shrink-0">
         <a href="{{ url('/') }}" class="flex items-center gap-3 group">
             <div class="relative w-10 h-10 rounded-2xl flex items-center justify-center bg-indigo-600 border border-indigo-500 shadow-md group-hover:scale-105 transition-transform">
                 <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
@@ -26,15 +26,15 @@
                     <span>Shop</span><span class="text-indigo-400 ml-0.5">Next</span>
                 </div>
                 <span class="text-[10px] uppercase font-bold tracking-widest text-slate-400">
-                    Navigation Hub
+                    Marketplace Portal
                 </span>
             </div>
         </a>
 
-        <!-- Close Drawer Button -->
+        <!-- Close Drawer Button (Mobile only) -->
         <button type="button" 
                 onclick="toggleShopNextSidebar()" 
-                class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition border border-slate-700" 
+                class="lg:hidden w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition border border-slate-700" 
                 aria-label="Close navigation">
             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
