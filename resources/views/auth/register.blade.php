@@ -191,8 +191,11 @@
                 </svg>
                 <span>Storefront</span>
             </a>
-            <a href="{{ route('login') }}" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm border border-indigo-500 shadow-md transition-all duration-200 flex items-center gap-1.5 hover:scale-105 active:scale-95">
-                <span>Sign In</span> &rarr;
+            <a href="{{ route('login') }}" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm border border-indigo-500 shadow-md transition-all duration-200 flex items-center gap-1.5 hover:scale-105 active:scale-95 group">
+                <span>Sign In</span>
+                <svg class="w-3.5 h-3.5 text-indigo-200 group-hover:text-white group-hover:translate-x-0.5 transition-all" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                </svg>
             </a>
         </div>
     </header>
@@ -599,8 +602,11 @@
                     <div class="pt-4 mt-4 border-t-2 border-slate-100 text-center">
                         <p class="text-xs sm:text-sm text-slate-600 font-bold">
                             Already have an account? 
-                            <a href="{{ route('login') }}" class="font-black text-indigo-600 hover:text-indigo-800 transition underline underline-offset-4 decoration-indigo-300 hover:decoration-indigo-600 ml-1">
-                                Sign in here &rarr;
+                            <a href="{{ route('login') }}" class="inline-flex items-center gap-1 font-black text-indigo-600 hover:text-indigo-800 transition underline underline-offset-4 decoration-indigo-300 hover:decoration-indigo-600 ml-1 group">
+                                <span>Sign in here</span>
+                                <svg class="w-3.5 h-3.5 text-indigo-500 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                                </svg>
                             </a>
                         </p>
                     </div>

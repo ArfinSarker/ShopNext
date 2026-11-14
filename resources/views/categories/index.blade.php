@@ -43,8 +43,11 @@
                     <span class="text-xs font-bold text-indigo-600">
                         {{ $category->products_count }} {{ Str::plural('Product', $category->products_count) }}
                     </span>
-                    <a href="{{ route('products.index', ['category' => $category->name]) }}" class="text-xs font-bold text-slate-700 hover:text-indigo-600 transition flex items-center gap-1">
-                        <span>Explore</span> &rarr;
+                    <a href="{{ route('products.index', ['category' => $category->name]) }}" class="h-8 px-3 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 border border-slate-200/80 hover:border-indigo-200 text-xs font-bold transition-all flex items-center gap-1.5 shadow-2xs group">
+                        <span>Explore</span>
+                        <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-600 group-hover:translate-x-0.5 transition-all" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                        </svg>
                     </a>
                 </div>
             </div>

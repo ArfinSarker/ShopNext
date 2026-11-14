@@ -6,8 +6,13 @@
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <div class="flex items-center justify-between mb-8">
         <div>
-            <div class="flex items-center gap-2 text-xs font-bold text-slate-500 mb-1">
-                <a href="{{ route('customer.orders') }}" class="hover:text-indigo-600">&larr; Back to My Orders</a>
+            <div class="flex items-center gap-2 mb-2">
+                <a href="{{ route('customer.orders') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 border border-slate-200/80 text-xs font-bold transition shadow-2xs group">
+                    <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-600 group-hover:-translate-x-0.5 transition-all" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+                    </svg>
+                    <span>Back to My Orders</span>
+                </a>
             </div>
             <h1 class="text-2xl sm:text-3xl font-black text-slate-900 font-display">
                 Order #{{ $order->order_number }}

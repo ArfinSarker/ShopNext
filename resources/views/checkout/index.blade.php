@@ -155,9 +155,11 @@
                         <span class="text-xl text-indigo-600" id="total_amount_display">৳{{ number_format($total, 2) }}</span>
                     </div>
 
-                    <button type="submit" class="w-full py-4 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-sm shadow-sm transition flex items-center justify-center gap-2">
-                        <span>Place Order & Pay</span>
-                        <span>&rarr;</span>
+                    <button type="submit" class="w-full py-4 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 group">
+                        <span>Place Order &amp; Pay</span>
+                        <svg class="w-4 h-4 text-indigo-200 group-hover:text-white group-hover:translate-x-1 transition-all" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                        </svg>
                     </button>
 
                     <p class="text-[11px] text-slate-400 text-center mt-3">

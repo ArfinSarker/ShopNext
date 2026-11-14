@@ -9,8 +9,11 @@
             <h1 class="text-2xl sm:text-3xl font-black text-slate-900 font-display">Shopping Cart</h1>
             <p class="text-xs sm:text-sm text-slate-500 mt-1">Review your selected items before checkout</p>
         </div>
-        <a href="{{ route('products.index') }}" class="text-xs sm:text-sm font-bold text-indigo-600 hover:text-indigo-700 flex items-center gap-1">
-            <span>&larr; Continue Shopping</span>
+        <a href="{{ route('products.index') }}" class="h-10 px-4 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 border border-slate-200/80 hover:border-indigo-200 text-xs font-bold transition-all flex items-center gap-2 shadow-2xs group">
+            <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-600 group-hover:-translate-x-0.5 transition-all" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+            </svg>
+            <span>Continue Shopping</span>
         </a>
     </div>
 
@@ -125,8 +128,11 @@
                         <span class="text-xl text-indigo-600">৳{{ number_format($total, 2) }}</span>
                     </div>
 
-                    <a href="{{ route('checkout.index') }}" class="w-full block text-center py-3.5 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-sm transition">
-                        Proceed to Checkout &rarr;
+                    <a href="{{ route('checkout.index') }}" class="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-md hover:shadow-lg transition-all group">
+                        <span>Proceed to Checkout</span>
+                        <svg class="w-4 h-4 text-indigo-200 group-hover:text-white group-hover:translate-x-1 transition-all" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                        </svg>
                     </a>
                 </div>
             </div>

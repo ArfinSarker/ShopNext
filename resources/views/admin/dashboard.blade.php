@@ -160,8 +160,11 @@
                     <h3 class="text-base font-extrabold text-slate-900">9 &amp; 13. Top-Performing Sellers</h3>
                     <p class="text-xs text-slate-500">Ranked by gross sales volume and platform fee generation</p>
                 </div>
-                <a href="{{ route('admin.sellers') }}" class="text-xs font-bold text-indigo-600 hover:text-indigo-800">
-                    All Sellers &rarr;
+                <a href="{{ route('admin.sellers') }}" class="h-9 px-3.5 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 border border-slate-200/80 hover:border-indigo-200 text-xs font-bold transition-all flex items-center gap-1.5 shadow-2xs group">
+                    <span>All Sellers</span>
+                    <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-600 group-hover:translate-x-0.5 transition-all" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                    </svg>
                 </a>
             </div>
 
@@ -242,8 +245,11 @@
     <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
         <div class="p-6 border-b border-slate-100 flex items-center justify-between">
             <h3 class="text-base font-extrabold text-slate-900">Recent Platform Orders</h3>
-            <a href="{{ route('admin.orders') }}" class="text-xs font-bold text-indigo-600 hover:text-indigo-800">
-                View All Orders &rarr;
+            <a href="{{ route('admin.orders') }}" class="h-9 px-3.5 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 border border-slate-200/80 hover:border-indigo-200 text-xs font-bold transition-all flex items-center gap-1.5 shadow-2xs group">
+                <span>View All Orders</span>
+                <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-600 group-hover:translate-x-0.5 transition-all" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                </svg>
             </a>
         </div>
 
