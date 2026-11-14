@@ -131,10 +131,6 @@
                     <p class="text-xs text-slate-500 leading-relaxed">
                         A secure and user-friendly multi-vendor marketplace connecting customers with verified sellers across Bangladesh.
                     </p>
-                    <div class="mt-4 flex items-center gap-2 text-xs font-bold text-emerald-600">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                        SSLCommerz & COD Protected
-                    </div>
                 </div>
 
                 <div>
@@ -156,28 +152,16 @@
                 </div>
 
                 <div>
-                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-800 mb-3">Payments Supported</h4>
+                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-800 mb-3">Payment Methods</h4>
                     <div class="flex flex-wrap gap-2 text-xs font-bold text-slate-700">
-                        <span class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200">bKash</span>
-                        <span class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200">Nagad</span>
-                        <span class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200">VISA / Card</span>
-                        <span class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200">Cash on Delivery</span>
+                        <span class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200/80">SSLCommerz</span>
+                        <span class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200/80">COD</span>
                     </div>
-                    <p class="text-[11px] text-slate-400 mt-2">
-                        Advance delivery charge applies for COD orders.
-                    </p>
                 </div>
             </div>
 
             <div class="pt-8 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-                <p>&copy; {{ date('Y') }} ShopNext. All rights reserved. Database: <strong class="text-slate-700">Shop_Next</strong></p>
-                <div class="flex items-center gap-4">
-                    <span>Laravel 11</span>
-                    <span>&bull;</span>
-                    <span>MySQL</span>
-                    <span>&bull;</span>
-                    <span>SSLCommerz</span>
-                </div>
+                <p>&copy; {{ date('Y') }} ShopNext. All rights reserved.</p>
             </div>
         </div>
     </footer>

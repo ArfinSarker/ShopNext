@@ -1164,34 +1164,16 @@
                 <div>
                     <div class="flex items-center gap-2 mb-4">
                         <span class="w-1.5 h-4 rounded-full bg-indigo-600"></span>
-                        <h4 class="font-black text-slate-900 uppercase tracking-wider text-xs">Payment Channels</h4>
+                        <h4 class="font-black text-slate-900 uppercase tracking-wider text-xs">Payment Methods</h4>
                     </div>
                     <ul class="space-y-3">
                         <li>
                             <a href="#payments" class="hover:text-indigo-600 text-slate-800 font-extrabold transition flex items-center justify-between group">
                                 <span class="flex items-center gap-2">
                                     <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
-                                    <span>SSLCommerz Gateway</span>
+                                    <span>SSLCommerz</span>
                                 </span>
-                                <span class="text-[10px] font-black px-2 py-0.5 rounded-md border shadow-2xs" style="background-color: #e0e7ff; color: #1e1b4b; border-color: #6366f1;">IPN Auto</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="#payments" class="hover:text-pink-600 text-slate-800 font-extrabold transition flex items-center justify-between group">
-                                <span class="flex items-center gap-2">
-                                    <span class="w-2 h-2 rounded-full bg-pink-600"></span>
-                                    <span>bKash &amp; Nagad (MFS)</span>
-                                </span>
-                                <span class="text-[10px] font-black px-2 py-0.5 rounded-md border shadow-2xs" style="background-color: #ffe4e6; color: #881337; border-color: #f43f5e;">OTP / PIN</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="#payments" class="hover:text-sky-600 text-slate-800 font-extrabold transition flex items-center justify-between group">
-                                <span class="flex items-center gap-2">
-                                    <span class="w-2 h-2 rounded-full bg-sky-600"></span>
-                                    <span>Visa / Mastercard / AMEX</span>
-                                </span>
-                                <span class="text-[10px] font-black px-2 py-0.5 rounded-md border shadow-2xs" style="background-color: #e0f2fe; color: #082f49; border-color: #0284c7;">3D-Secure</span>
+                                <span class="text-[10px] font-black px-2 py-0.5 rounded-md border shadow-2xs" style="background-color: #e0e7ff; color: #1e1b4b; border-color: #6366f1;">Online</span>
                             </a>
                         </li>
                         <li>
@@ -1200,7 +1182,7 @@
                                     <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
                                     <span>Cash on Delivery (COD)</span>
                                 </span>
-                                <span class="text-[10px] font-black px-2 py-0.5 rounded-md border shadow-2xs" style="background-color: #d1fae5; color: #022c22; border-color: #059669;">0% Advance</span>
+                                <span class="text-[10px] font-black px-2 py-0.5 rounded-md border shadow-2xs" style="background-color: #d1fae5; color: #022c22; border-color: #059669;">COD</span>
                             </a>
                         </li>
                     </ul>
