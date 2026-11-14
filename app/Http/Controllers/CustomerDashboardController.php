@@ -1,0 +1,213 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\CartItem;
+use App\Models\Order;
+use App\Models\Product;
+use App\Models\Review;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+class CustomerDashboardController extends Controller
+{
+    /**
+     * Customer Centralized Dashboard (Section 4.14)
+     */
+    public function dashboard()
+    {
+        $user = Auth::user();
+
+        $counts = [
+            'all' => Order::where('customer_id', $user->id)->count(),
+            'pending' => Order::where('customer_id', $user->id)->where('order_status', 'pending')->count(),
+            'confirmed' => Order::where('customer_id', $user->id)->where('order_status', 'confirmed')->count(),
+            'delivered' => Order::where('customer_id', $user->id)->where('order_status', 'delivered')->count(),
+            'cancelled' => Order::where('customer_id', $user->id)->where('order_status', 'cancelled')->count(),
+            'cart' => CartItem::where('user_id', $user->id)->sum('quantity'),
+            'reviews' => Review::where('user_id', $user->id)->count(),
+        ];
+
+        $totalSpent = Order::where('customer_id', $user->id)
+            ->whereIn('payment_status', ['paid', 'advance_paid'])
+            ->where('order_status', '!=', 'cancelled')
+            ->sum('total_amount');
+
+        $recentOrders = Order::with('items.product')
+            ->where('customer_id', $user->id)
+            ->latest()
+            ->take(5)
+            ->get();
+
+        return view('customer.dashboard', compact('user', 'counts', 'totalSpent', 'recentOrders'));
+    }
+
+    /**
+     * Customer Orders Listing with Status Filter Tabs (Section 4.14 & 4.15)
+     */
+    public function orders(Request $request)
+    {
+        $status = $request->query('status');
+        $query = Order::with(['items.product', 'payments'])
+            ->where('customer_id', Auth::id())
+            ->latest();
+
+        if ($status && in_array($status, ['pending', 'confirmed', 'delivered', 'cancelled'])) {
+            $query->where('order_status', $status);
+        }
+
+        $orders = $query->paginate(10)->withQueryString();
+
+        $counts = [
+            'all' => Order::where('customer_id', Auth::id())->count(),
+            'pending' => Order::where('customer_id', Auth::id())->where('order_status', 'pending')->count(),
+            'confirmed' => Order::where('customer_id', Auth::id())->where('order_status', 'confirmed')->count(),
+            'delivered' => Order::where('customer_id', Auth::id())->where('order_status', 'delivered')->count(),
+            'cancelled' => Order::where('customer_id', Auth::id())->where('order_status', 'cancelled')->count(),
+        ];
+
+        return view('customer.orders.index', compact('orders', 'counts', 'status'));
+    }
+
+    /**
+     * Order Tracking and History Detail (Section 4.15)
+     */
+    public function showOrder(Order $order)
+    {
+        if ($order->customer_id !== Auth::id() && !Auth::user()->isAdmin()) {
+            abort(403);
+        }
+
+        $order->load(['items.product', 'payments', 'reviews']);
+
+        return view('customer.orders.show', compact('order'));
+    }
+
+    /**
+     * Cancel Order & Product Refund (Section 4.14 Item 9)
+     * "Get a product refund if the order is cancelled, excluding the delivery charge."
+     */
+    public function cancelOrder(Request $request, Order $order)
+    {
+        if ($order->customer_id !== Auth::id()) {
+            abort(403);
+        }
+
+        if (!$order->canBeCancelled()) {
+            return back()->with('error', 'This order cannot be cancelled as it is already being processed or shipped.');
+        }
+
+        $reason = $request->input('reason', 'Cancelled by customer');
+
+        // Refund calculation: product amount paid is refunded; delivery charge is excluded
+        $refundAmount = 0.00;
+        if ($order->payment_status === 'paid') {
+            // Full payment was made -> refund product price (subtotal minus discount)
+            $refundAmount = max(0, (float) $order->subtotal - (float) $order->discount_amount);
+        } elseif ($order->payment_status === 'advance_paid') {
+            // Only delivery charge was paid in advance for COD -> delivery charge is non-refundable per Section 4.14 Item 9
+            $refundAmount = 0.00;
+        }
+
+        $order->order_status = 'cancelled';
+        $order->cancellation_reason = $reason;
+        $order->cancelled_at = now();
+        $order->refund_amount = $refundAmount;
+        $order->refund_status = ($refundAmount > 0) ? 'requested' : 'none';
+        $order->save();
+
+        // Restore stock for cancelled order items (Section 4.13)
+        foreach ($order->items as $item) {
+            if ($item->product) {
+                $item->product->increment('stock', $item->quantity);
+                if ($item->product->status === 'out_of_stock' && $item->product->stock > 0) {
+                    $item->product->status = 'active';
+                    $item->product->save();
+                }
+            }
+        }
+
+        $msg = 'Order #' . $order->order_number . ' has been cancelled successfully.';
+        if ($refundAmount > 0) {
+            $msg .= " A product refund of ৳" . number_format($refundAmount, 2) . " has been queued. Note: Delivery fee of ৳" . number_format($order->delivery_charge, 2) . " was excluded per platform policy.";
+        }
+
+        return back()->with('success', $msg);
+    }
+
+    /**
+     * Customer Profile Management (Section 4.1 & 4.14)
+     */
+    public function profile()
+    {
+        $user = Auth::user();
+        return view('customer.profile', compact('user'));
+    }
+
+    public function updateProfile(Request $request)
+    {
+        $user = Auth::user();
+
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'phone' => 'required|string|max:20',
+            'address' => 'nullable|string|max:500',
+            'city' => 'nullable|string|max:100',
+        ]);
+
+        $user->update($request->only('name', 'phone', 'address', 'city'));
+
+        return back()->with('success', 'Your profile details have been saved successfully.');
+    }
+
+    /**
+     * Customer Reviews History (Section 4.14 Item 8 & Section 4.16)
+     */
+    public function reviews()
+    {
+        $reviews = Review::with('product')
+            ->where('user_id', Auth::id())
+            ->latest()
+            ->paginate(10);
+
+        return view('customer.reviews', compact('reviews'));
+    }
+
+    /**
+     * Submit Product Review & Rating (Section 4.16)
+     */
+    public function submitReview(Request $request)
+    {
+        $request->validate([
+            'product_id' => 'required|exists:products,id',
+            'order_id' => 'required|exists:orders,id',
+            'rating' => 'required|integer|min:1|max:5',
+            'comment' => 'required|string|min:5|max:1000',
+        ]);
+
+        $order = Order::where('id', $request->order_id)
+            ->where('customer_id', Auth::id())
+            ->where('order_status', 'delivered')
+            ->firstOrFail();
+
+        $hasProduct = $order->items()->where('product_id', $request->product_id)->exists();
+        if (!$hasProduct) {
+            return back()->with('error', 'You can only review products that were delivered in this order.');
+        }
+
+        Review::updateOrCreate(
+            [
+                'product_id' => $request->product_id,
+                'user_id' => Auth::id(),
+                'order_id' => $order->id,
+            ],
+            [
+                'rating' => $request->rating,
+                'comment' => $request->comment,
+                'is_approved' => true,
+            ]
+        );
+
+        return back()->with('success', 'Thank you! Your rating and review have been submitted successfully.');
+    }
+}

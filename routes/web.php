@@ -1,13 +1,42 @@
 <?php
 
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
-use App\Models\User;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\CustomerDashboardController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\SellerController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+/*
+|--------------------------------------------------------------------------
+| Web Routes - ShopNext Multi-Vendor E-Commerce Platform
+|--------------------------------------------------------------------------
+*/
 
+// Public Storefront (Section 4.4 & 4.5)
+Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/products', [ProductController::class, 'index'])->name('products.index');
+Route::get('/products/{product}', [ProductController::class, 'show'])->name('products.show');
+Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
+
+// Shopping Cart & Buy Now (Section 4.8 & 4.9)
+Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
+Route::post('/cart/add', [CartController::class, 'add'])->name('cart.add');
+Route::post('/cart/buy-now', [CartController::class, 'buyNow'])->name('cart.buy-now');
+Route::post('/cart/{cartItem}/update', [CartController::class, 'updateQuantity'])->name('cart.update');
+Route::delete('/cart/{cartItem}', [CartController::class, 'remove'])->name('cart.remove');
+
+// SSLCommerz Payments & Simulator (Section 4.10 & 4.11)
+Route::match(['get', 'post'], '/payment/sslcommerz/success', [CheckoutController::class, 'paymentSuccess'])->name('payment.sslcommerz.success');
+Route::match(['get', 'post'], '/payment/sslcommerz/fail', [CheckoutController::class, 'paymentFail'])->name('payment.sslcommerz.fail');
+Route::match(['get', 'post'], '/payment/sslcommerz/cancel', [CheckoutController::class, 'paymentCancel'])->name('payment.sslcommerz.cancel');
+Route::get('/payment/simulator', [CheckoutController::class, 'simulator'])->name('payment.simulator');
+
+// Guest Authentication Routes (Section 4.1 & 4.2)
 Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register']);
@@ -16,38 +45,72 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login']);
 });
 
-Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
-
+// Authenticated Routes
 Route::middleware('auth')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    // Role Dispatcher
     Route::get('/dashboard', function () {
         $role = auth()->user()->role;
         if ($role === 'admin') {
-            return redirect('/admin/dashboard');
+            return redirect()->route('admin.dashboard');
         } elseif ($role === 'seller') {
-            return redirect('/seller/dashboard');
+            return redirect()->route('seller.dashboard');
         }
-
-        return redirect('/');
+        return redirect()->route('customer.dashboard');
     })->name('dashboard');
 
-    Route::get('/admin/dashboard', function () {
-        if (auth()->user()->role !== 'admin') {
-            abort(403, 'Unauthorized. Admin access required.');
-        }
+    // Checkout & Order Placement (Section 4.10)
+    Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
+    Route::post('/checkout', [CheckoutController::class, 'process'])->name('checkout.process');
 
-        $users = User::latest()->take(25)->get();
-        $buyerCount = User::where('role', 'customer')->count();
-        $sellerCount = User::where('role', 'seller')->count();
-        $adminCount = User::where('role', 'admin')->count();
+    // Customer Dashboard & Order Tracking (Section 4.14, 4.15, 4.16)
+    Route::get('/customer/dashboard', [CustomerDashboardController::class, 'dashboard'])->name('customer.dashboard');
+    Route::get('/customer/orders', [CustomerDashboardController::class, 'orders'])->name('customer.orders');
+    Route::get('/customer/orders/{order}', [CustomerDashboardController::class, 'showOrder'])->name('customer.orders.show');
+    Route::post('/customer/orders/{order}/cancel', [CustomerDashboardController::class, 'cancelOrder'])->name('customer.orders.cancel');
+    Route::get('/customer/profile', [CustomerDashboardController::class, 'profile'])->name('customer.profile');
+    Route::post('/customer/profile', [CustomerDashboardController::class, 'updateProfile'])->name('customer.profile.update');
+    Route::get('/customer/reviews', [CustomerDashboardController::class, 'reviews'])->name('customer.reviews');
+    Route::post('/customer/reviews', [CustomerDashboardController::class, 'submitReview'])->name('customer.reviews.submit');
 
-        return view('admin.dashboard', compact('users', 'buyerCount', 'sellerCount', 'adminCount'));
-    })->name('admin.dashboard');
+    // Seller Hub (Section 4.6, 4.7, 4.17, 4.20)
+    Route::prefix('seller')->name('seller.')->group(function () {
+        Route::get('/dashboard', [SellerController::class, 'dashboard'])->name('dashboard');
+        Route::get('/orders', [SellerController::class, 'orders'])->name('orders');
+        Route::post('/orders/{order}/status', [SellerController::class, 'updateOrderStatus'])->name('orders.status');
+        Route::get('/commissions', [SellerController::class, 'commissions'])->name('commissions');
+        Route::get('/store', [SellerController::class, 'storeSettings'])->name('store');
+        Route::post('/store', [SellerController::class, 'updateStoreSettings'])->name('store.update');
 
-    Route::get('/seller/dashboard', function () {
-        if (auth()->user()->role !== 'seller' && auth()->user()->role !== 'admin') {
-            abort(403, 'Unauthorized. Seller access required.');
-        }
+        // Product Management
+        Route::get('/products/create', [ProductController::class, 'create'])->name('products.create');
+        Route::post('/products', [ProductController::class, 'store'])->name('products.store');
+        Route::get('/products/{product}/edit', [ProductController::class, 'edit'])->name('products.edit');
+        Route::put('/products/{product}', [ProductController::class, 'update'])->name('products.update');
+        Route::delete('/products/{product}', [ProductController::class, 'destroy'])->name('products.destroy');
 
-        return view('seller.dashboard');
-    })->name('seller.dashboard');
+        // Category Management
+        Route::post('/categories', [CategoryController::class, 'store'])->name('categories.store');
+        Route::put('/categories/{category}', [CategoryController::class, 'update'])->name('categories.update');
+        Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
+    });
+
+    // Admin Hub (Section 4.18, 4.19, 4.20, 4.21)
+    Route::prefix('admin')->name('admin.')->group(function () {
+        Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
+        Route::get('/sellers', [AdminController::class, 'sellers'])->name('sellers');
+        Route::post('/sellers/{seller}/approve', [AdminController::class, 'approveSeller'])->name('sellers.approve');
+        Route::post('/sellers/{seller}/status', [AdminController::class, 'updateSellerStatus'])->name('sellers.status');
+        Route::get('/users', [AdminController::class, 'users'])->name('users');
+        Route::post('/users/{user}/toggle', [AdminController::class, 'toggleUserStatus'])->name('users.toggle');
+        Route::get('/orders', [AdminController::class, 'orders'])->name('orders');
+        Route::get('/orders/{order}', [AdminController::class, 'showOrder'])->name('orders.show');
+        Route::post('/orders/{order}/status', [AdminController::class, 'updateOrderStatus'])->name('orders.status');
+        Route::get('/commissions', [AdminController::class, 'commissions'])->name('commissions');
+        Route::post('/commissions/{commission}/settle', [AdminController::class, 'settleCommission'])->name('commissions.settle');
+        Route::get('/reviews', [AdminController::class, 'reviews'])->name('reviews');
+        Route::post('/reviews/{review}/toggle', [AdminController::class, 'toggleReviewApproval'])->name('reviews.toggle');
+        Route::delete('/reviews/{review}', [AdminController::class, 'deleteReview'])->name('reviews.delete');
+    });
 });

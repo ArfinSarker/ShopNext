@@ -1,0 +1,174 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Category;
+use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\Payment;
+use App\Models\Product;
+use App\Models\Review;
+use App\Models\SellerCommission;
+use App\Models\User;
+use Illuminate\Support\Facades\Hash;
+use Tests\TestCase;
+
+class ShopNextWorkflowTest extends TestCase
+{
+    protected User $customer;
+    protected User $seller;
+    protected User $admin;
+    protected Product $product;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->admin = User::firstOrCreate(
+            ['email' => 'admin@shopnext.com'],
+            ['name' => 'ShopNext Admin', 'role' => 'admin', 'status' => 'active', 'is_approved' => true, 'password' => Hash::make('secret')]
+        );
+
+        $this->seller = User::firstOrCreate(
+            ['email' => 'apex.tech@shopnext.com'],
+            [
+                'name' => 'Tanvir Ahmed',
+                'role' => 'seller',
+                'status' => 'active',
+                'is_approved' => true,
+                'store_name' => 'Apex Tech & Gadgets',
+                'commission_rate' => 5.00,
+                'password' => Hash::make('secret')
+            ]
+        );
+
+        $this->customer = User::firstOrCreate(
+            ['email' => 'customer@shopnext.com'],
+            ['name' => 'Arfin Sarker', 'role' => 'customer', 'status' => 'active', 'is_approved' => true, 'password' => Hash::make('secret')]
+        );
+
+        $this->product = Product::firstOrCreate(
+            ['slug' => 'test-sony-headphones'],
+            [
+                'seller_id' => $this->seller->id,
+                'name' => 'Test Sony Headphones',
+                'category' => 'Audio & Headphones',
+                'price' => 1000.00,
+                'cost_price' => 700.00,
+                'stock' => 10,
+                'unit' => 'piece',
+                'status' => 'active',
+            ]
+        );
+    }
+
+    public function test_storefront_loads_with_products(): void
+    {
+        $response = $this->get('/');
+        $response->assertStatus(200);
+        $response->assertSee('Shop');
+        $response->assertSee('Next');
+    }
+
+    public function test_product_catalog_and_details_page(): void
+    {
+        $catalogResponse = $this->get('/products');
+        $catalogResponse->assertStatus(200);
+
+        $detailResponse = $this->get('/products/' . $this->product->id);
+        $detailResponse->assertStatus(200);
+        $detailResponse->assertSee($this->product->name);
+    }
+
+    public function test_shopping_cart_add_and_view(): void
+    {
+        $response = $this->actingAs($this->customer)->post('/cart/add', [
+            'product_id' => $this->product->id,
+            'quantity' => 2,
+        ]);
+
+        $response->assertRedirect('/cart');
+
+        $cartView = $this->actingAs($this->customer)->get('/cart');
+        $cartView->assertStatus(200);
+        $cartView->assertSee($this->product->name);
+    }
+
+    public function test_order_creation_with_advance_delivery_charge_and_commission_calculation(): void
+    {
+        $this->actingAs($this->customer);
+
+        // Place Order with COD
+        $response = $this->post('/checkout', [
+            'customer_name' => 'Test Buyer',
+            'customer_email' => 'buyer@test.com',
+            'customer_phone' => '01711223344',
+            'shipping_address' => 'Banani, Dhaka',
+            'shipping_city' => 'Dhaka',
+            'shipping_postal_code' => '1213',
+            'payment_method' => 'cod',
+        ]);
+
+        $this->assertTrue($response->isRedirection());
+
+        $order = Order::where('customer_email', 'buyer@test.com')->latest()->first();
+        $this->assertNotNull($order);
+        $this->assertEquals(60.00, (float) $order->delivery_charge);
+        $this->assertEquals('cod', $order->payment_method);
+
+        $commission = SellerCommission::where('order_id', $order->id)->first();
+        $this->assertNotNull($commission);
+        $this->assertEquals(5.00, (float) $commission->commission_rate);
+    }
+
+    public function test_customer_dashboard_overview(): void
+    {
+        $response = $this->actingAs($this->customer)->get('/customer/dashboard');
+        $response->assertStatus(200);
+        $response->assertSee('Customer Account Hub');
+        $response->assertSee($this->customer->name);
+    }
+
+    public function test_customer_orders_listing_and_filter_tabs(): void
+    {
+        $response = $this->actingAs($this->customer)->get('/customer/orders');
+        $response->assertStatus(200);
+        $response->assertSee('My Orders');
+    }
+
+    public function test_customer_profile_update(): void
+    {
+        $response = $this->actingAs($this->customer)->post('/customer/profile', [
+            'name' => 'Arfin Sarker Updated',
+            'phone' => '01677889900',
+            'address' => 'House 99, Road 11, Dhanmondi',
+            'city' => 'Dhaka',
+        ]);
+
+        $response->assertSessionHas('success');
+        $this->customer->refresh();
+        $this->assertEquals('Arfin Sarker Updated', $this->customer->name);
+        $this->assertEquals('Dhaka', $this->customer->city);
+    }
+
+    public function test_customer_reviews_history_view(): void
+    {
+        $response = $this->actingAs($this->customer)->get('/customer/reviews');
+        $response->assertStatus(200);
+        $response->assertSee('My Product Reviews');
+    }
+
+    public function test_seller_dashboard_and_profit_loss(): void
+    {
+        $response = $this->actingAs($this->seller)->get('/seller/dashboard');
+        $response->assertStatus(200);
+        $response->assertSee('Seller Merchant Center');
+    }
+
+    public function test_admin_dashboard_metrics(): void
+    {
+        $response = $this->actingAs($this->admin)->get('/admin/dashboard');
+        $response->assertStatus(200);
+        $response->assertSee('ShopNext Platform Overview');
+    }
+}

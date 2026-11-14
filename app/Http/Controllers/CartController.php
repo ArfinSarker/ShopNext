@@ -1,0 +1,187 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\CartItem;
+use App\Models\Product;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+class CartController extends Controller
+{
+    /**
+     * Display Shopping Cart (Section 4.8)
+     */
+    public function index(Request $request)
+    {
+        $cartItems = $this->getCartItems($request);
+
+        $subtotal = $cartItems->sum(function ($item) {
+            return $item->quantity * ($item->product ? (float) $item->product->price : 0);
+        });
+
+        // Advance Delivery Charge: ৳60 (Standard inside city) or ৳120
+        $deliveryCharge = $cartItems->isNotEmpty() ? 60.00 : 0.00;
+        $total = $subtotal + $deliveryCharge;
+
+        return view('cart.index', compact('cartItems', 'subtotal', 'deliveryCharge', 'total'));
+    }
+
+    /**
+     * Add product to cart with size and quantity validation
+     */
+    public function add(Request $request)
+    {
+        $request->validate([
+            'product_id' => 'required|exists:products,id',
+            'quantity' => 'nullable|integer|min:1',
+            'size' => 'nullable|string|max:50',
+        ]);
+
+        $product = Product::findOrFail($request->product_id);
+
+        if (!$product->isAvailable()) {
+            return back()->with('error', 'Sorry, this product is currently out of stock.');
+        }
+
+        $qtyToAdd = (int) ($request->quantity ?? 1);
+        $size = $request->size ?? ($product->sizes_list[0] ?? null);
+
+        // Fetch existing cart item
+        $existing = $this->findCartItem($request, $product->id, $size);
+
+        $currentQtyInCart = $existing ? $existing->quantity : 0;
+        if (($currentQtyInCart + $qtyToAdd) > $product->stock) {
+            return back()->with('error', "Only {$product->stock} units are available in stock.");
+        }
+
+        if ($existing) {
+            $existing->quantity += $qtyToAdd;
+            $existing->save();
+        } else {
+            CartItem::create([
+                'user_id' => Auth::id(),
+                'session_id' => Auth::check() ? null : $request->session()->getId(),
+                'product_id' => $product->id,
+                'quantity' => $qtyToAdd,
+                'size' => $size,
+            ]);
+        }
+
+        return redirect()->route('cart.index')->with('success', "{$product->name} added to cart!");
+    }
+
+    /**
+     * Buy Now feature (Section 4.9)
+     * Workflow: Product -> Buy Now -> Login/Register -> Checkout -> Delivery -> Payment -> Place Order
+     */
+    public function buyNow(Request $request)
+    {
+        $request->validate([
+            'product_id' => 'required|exists:products,id',
+            'quantity' => 'nullable|integer|min:1',
+            'size' => 'nullable|string|max:50',
+        ]);
+
+        $product = Product::findOrFail($request->product_id);
+
+        if (!$product->isAvailable()) {
+            return back()->with('error', 'Sorry, this product is currently out of stock.');
+        }
+
+        $qtyToAdd = (int) ($request->quantity ?? 1);
+        $size = $request->size ?? ($product->sizes_list[0] ?? null);
+
+        if ($qtyToAdd > $product->stock) {
+            return back()->with('error', "Only {$product->stock} units are available in stock.");
+        }
+
+        // Store direct Buy Now payload into session
+        session([
+            'buy_now_item' => [
+                'product_id' => $product->id,
+                'quantity' => $qtyToAdd,
+                'size' => $size,
+            ]
+        ]);
+
+        return redirect()->route('checkout.index', ['buy_now' => 1]);
+    }
+
+    /**
+     * Update quantity (Section 4.8 Item 3 & 4 + stock validation)
+     */
+    public function updateQuantity(Request $request, CartItem $cartItem)
+    {
+        $request->validate([
+            'action' => 'required|in:increase,decrease',
+        ]);
+
+        // Security check
+        if (Auth::check() && $cartItem->user_id !== Auth::id()) {
+            abort(403);
+        }
+
+        $product = $cartItem->product;
+        if (!$product) {
+            $cartItem->delete();
+            return back()->with('error', 'Product no longer exists.');
+        }
+
+        if ($request->action === 'increase') {
+            if ($cartItem->quantity + 1 > $product->stock) {
+                return back()->with('error', "Cannot add more. Only {$product->stock} items available in stock.");
+            }
+            $cartItem->increment('quantity');
+        } elseif ($request->action === 'decrease') {
+            if ($cartItem->quantity > 1) {
+                $cartItem->decrement('quantity');
+            } else {
+                $cartItem->delete();
+                return back()->with('success', 'Item removed from cart.');
+            }
+        }
+
+        return back()->with('success', 'Cart updated successfully.');
+    }
+
+    /**
+     * Remove product from cart
+     */
+    public function remove(CartItem $cartItem)
+    {
+        if (Auth::check() && $cartItem->user_id !== Auth::id()) {
+            abort(403);
+        }
+
+        $cartItem->delete();
+        return back()->with('success', 'Item removed from cart.');
+    }
+
+    /**
+     * Helper to get cart items for current user or session
+     */
+    protected function getCartItems(Request $request)
+    {
+        if (Auth::check()) {
+            return CartItem::with(['product.seller'])
+                ->where('user_id', Auth::id())
+                ->get();
+        }
+
+        return CartItem::with(['product.seller'])
+            ->where('session_id', $request->session()->getId())
+            ->get();
+    }
+
+    protected function findCartItem(Request $request, int $productId, ?string $size)
+    {
+        $query = CartItem::where('product_id', $productId)->where('size', $size);
+
+        if (Auth::check()) {
+            return $query->where('user_id', Auth::id())->first();
+        }
+
+        return $query->where('session_id', $request->session()->getId())->first();
+    }
+}

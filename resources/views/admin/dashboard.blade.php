@@ -1,226 +1,194 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard &bull; ShopNext Control Hub</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    
-    @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
-    @endif
+@extends('layouts.app')
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body {
-            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-        }
-    </style>
-</head>
-<body class="min-h-screen bg-slate-900 text-slate-100 flex flex-col antialiased">
+@section('title', 'Admin Centralized Control Hub - ShopNext')
 
-    <!-- Top Admin Bar -->
-    <header class="sticky top-0 z-40 bg-slate-900/90 backdrop-blur-md border-b border-slate-800">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            
-            <!-- Logo & Brand -->
-            <div class="flex items-center gap-3">
-                <a href="{{ url('/') }}" class="flex items-center gap-2 group">
-                    <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-rose-600 via-rose-500 to-indigo-600 flex items-center justify-center text-white font-bold shadow-md shadow-rose-600/30">
-                        ⚡
-                    </div>
-                    <span class="text-lg font-extrabold text-white">
-                        Shop<span class="text-rose-400">Next</span>
-                    </span>
-                </a>
-                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-500/30">
-                    Admin Panel
+@section('content')
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- Top Admin Header -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8 rounded-3xl p-6 sm:p-8 text-white bg-slate-900 border border-slate-800 shadow-xl">
+        <div>
+            <div class="flex items-center gap-2 mb-2">
+                <span class="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-rose-950 text-rose-400 border border-rose-800">
+                    Main Admin Control Hub
                 </span>
+                @if($pendingSellersCount > 0)
+                    <a href="{{ route('admin.sellers', ['status' => 'pending']) }}" class="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-amber-950 text-amber-300 border border-amber-700 animate-pulse">
+                        ⚠️ {{ $pendingSellersCount }} Pending Seller Approvals
+                    </a>
+                @endif
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-black font-display tracking-tight text-white">
+                ShopNext Platform Overview
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1 max-w-xl">
+                Monitor marketplace sales, sellers, orders, customer accounts, platform commissions, and product performance.
+            </p>
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <a href="{{ route('admin.sellers') }}" class="px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow-sm transition">
+                🏪 Sellers ({{ $totalSellers }})
+            </a>
+            <a href="{{ route('admin.orders') }}" class="px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow-sm transition">
+                📦 Orders ({{ $totalOrders }})
+            </a>
+            <a href="{{ route('admin.commissions') }}" class="px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm transition">
+                💰 Platform Fees
+            </a>
+            <a href="{{ route('admin.users') }}" class="px-4 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs border border-slate-700 transition">
+                👥 Users
+            </a>
+            <a href="{{ route('admin.reviews') }}" class="px-4 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs border border-slate-700 transition">
+                ⭐ Reviews
+            </a>
+        </div>
+    </div>
+
+    <!-- 14 Key Metrics Grid (Section 4.18) -->
+    <div class="mb-8">
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-4">
+            Marketplace Analytics &amp; KPIs (Section 4.18 Items 1 - 12)
+        </h2>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- 1. Total Sellers -->
+            <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">1. Total Sellers</span>
+                    <span class="text-xl">🏪</span>
+                </div>
+                <div class="text-2xl font-black text-slate-900 mt-2">{{ $totalSellers }} Sellers</div>
+                <div class="text-[11px] text-amber-600 font-semibold mt-1">
+                    {{ $pendingSellersCount }} awaiting approval
+                </div>
             </div>
 
-            <!-- User Info & Logout -->
-            <div class="flex items-center gap-4">
-                <a href="{{ url('/') }}" class="text-xs text-slate-400 hover:text-white transition hidden sm:inline">
-                    &larr; View Storefront
+            <!-- 2. Total Customers -->
+            <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">2. Total Customers</span>
+                    <span class="text-xl">👥</span>
+                </div>
+                <div class="text-2xl font-black text-slate-900 mt-2">{{ $totalCustomers }} Buyers</div>
+                <div class="text-[11px] text-emerald-600 font-semibold mt-1">Registered accounts</div>
+            </div>
+
+            <!-- 3. Total Products -->
+            <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">3. Total Products</span>
+                    <span class="text-xl">🏷️</span>
+                </div>
+                <div class="text-2xl font-black text-slate-900 mt-2">{{ $totalProducts }} Listings</div>
+                <div class="text-[11px] text-slate-400 mt-1">Across all categories</div>
+            </div>
+
+            <!-- 4. Total Orders -->
+            <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">4. Total Orders</span>
+                    <span class="text-xl">📦</span>
+                </div>
+                <div class="text-2xl font-black text-slate-900 mt-2">{{ $totalOrders }} Orders</div>
+                <div class="text-[11px] text-indigo-600 font-semibold mt-1">Processed on platform</div>
+            </div>
+
+            <!-- 5. Daily Sales -->
+            <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs">
+                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">5a. Today's Sales</span>
+                <div class="text-2xl font-black text-slate-900 mt-1">৳{{ number_format($dailySales, 2) }}</div>
+                <span class="text-[11px] text-slate-400">Past 24 hours</span>
+            </div>
+
+            <!-- 5b. Monthly Sales -->
+            <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs">
+                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">5b. Monthly Sales</span>
+                <div class="text-2xl font-black text-indigo-600 mt-1">৳{{ number_format($monthlySales, 2) }}</div>
+                <span class="text-[11px] text-indigo-500 font-semibold">Current month volume</span>
+            </div>
+
+            <!-- 6. Total Platform Sales -->
+            <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs">
+                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">6. Total Platform Sales</span>
+                <div class="text-2xl font-black text-emerald-600 mt-1">৳{{ number_format($totalPlatformSales, 2) }}</div>
+                <span class="text-[11px] text-emerald-600 font-semibold">Lifetime gross marketplace GMV</span>
+            </div>
+
+            <!-- 7 & 8: Pending Orders & Payments -->
+            <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">7 &amp; 8. Pending Actions</span>
+                    <span class="text-xl">⏳</span>
+                </div>
+                <div class="text-lg font-black text-amber-600 mt-2">
+                    {{ $pendingOrders }} Orders &bull; {{ $pendingPayments }} Payments
+                </div>
+                <span class="text-[11px] text-slate-400">Requiring verification/dispatch</span>
+            </div>
+
+            <!-- 10. Total Seller Platform Fees -->
+            <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs">
+                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">10. Platform Fee Revenue</span>
+                <div class="text-2xl font-black text-indigo-600 mt-1">৳{{ number_format($totalPlatformFees, 2) }}</div>
+                <span class="text-[11px] text-slate-400">Total admin commissions generated</span>
+            </div>
+
+            <!-- 11. Pending Seller Fees -->
+            <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs">
+                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">11. Pending Seller Fees</span>
+                <div class="text-2xl font-black text-amber-600 mt-1">৳{{ number_format($pendingSellerFees, 2) }}</div>
+                <span class="text-[11px] text-slate-400">Unsettled fees due from sellers</span>
+            </div>
+
+            <!-- 12. Completed Seller Fee Payments -->
+            <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs sm:col-span-2">
+                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">12. Completed Fee Settlements</span>
+                <div class="text-2xl font-black text-emerald-600 mt-1">৳{{ number_format($completedSellerFees, 2) }}</div>
+                <span class="text-[11px] text-slate-400">Settled and collected platform commission payments</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 4.18 Item 9 & 13: Seller-Wise Sales & Top-Performing Sellers -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+        <!-- Top Performing Sellers Table -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-extrabold text-slate-900">9 &amp; 13. Top-Performing Sellers</h3>
+                    <p class="text-xs text-slate-500">Ranked by gross sales volume and platform fee generation</p>
+                </div>
+                <a href="{{ route('admin.sellers') }}" class="text-xs font-bold text-indigo-600 hover:text-indigo-800">
+                    All Sellers &rarr;
                 </a>
-                <div class="flex items-center gap-2 pl-3 border-l border-slate-800">
-                    <div class="w-8 h-8 rounded-full bg-rose-600 flex items-center justify-center text-white text-xs font-bold">
-                        AD
-                    </div>
-                    <div class="hidden sm:flex flex-col text-left">
-                        <span class="text-xs font-bold text-white">{{ auth()->user()->name }}</span>
-                        <span class="text-[10px] text-rose-400 font-semibold">{{ auth()->user()->email }}</span>
-                    </div>
-                </div>
-                <form action="{{ route('logout') }}" method="POST" class="inline">
-                    @csrf
-                    <button type="submit" class="px-3 py-1.5 rounded-xl bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/30 text-xs font-semibold transition cursor-pointer">
-                        Sign Out
-                    </button>
-                </form>
-            </div>
-
-        </div>
-    </header>
-
-    <!-- Main Content -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        
-        <!-- Welcome Banner -->
-        <div class="mb-8 p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-rose-950/60 via-slate-900 to-indigo-950/60 border border-rose-500/20 shadow-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div>
-                <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                    Welcome back, {{ auth()->user()->name }}! 👋
-                </h1>
-                <p class="text-xs sm:text-sm text-slate-400 mt-1">
-                    Here is your live marketplace overview. Manage buyers, sellers, and system activities.
-                </p>
-            </div>
-            <div class="flex items-center gap-2">
-                <span class="flex h-3 w-3 relative">
-                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                    <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
-                </span>
-                <span class="text-xs font-semibold text-emerald-400">System Live &bull; Database Connected</span>
-            </div>
-        </div>
-
-        <!-- Metric Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-            
-            <!-- Buyers Count -->
-            <div class="p-5 rounded-2xl bg-slate-800/60 border border-slate-700/60 flex items-center justify-between">
-                <div>
-                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Registered Buyers</span>
-                    <h3 class="text-2xl font-extrabold text-white mt-1">{{ $buyerCount ?? 0 }}</h3>
-                    <span class="text-[11px] text-emerald-400 font-medium">Customer accounts</span>
-                </div>
-                <div class="w-12 h-12 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-xl font-bold">
-                    🛍️
-                </div>
-            </div>
-
-            <!-- Sellers Count -->
-            <div class="p-5 rounded-2xl bg-slate-800/60 border border-slate-700/60 flex items-center justify-between">
-                <div>
-                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Active Sellers</span>
-                    <h3 class="text-2xl font-extrabold text-white mt-1">{{ $sellerCount ?? 0 }}</h3>
-                    <span class="text-[11px] text-purple-400 font-medium">Shop merchants</span>
-                </div>
-                <div class="w-12 h-12 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center text-xl font-bold">
-                    🏪
-                </div>
-            </div>
-
-            <!-- Admins Count -->
-            <div class="p-5 rounded-2xl bg-slate-800/60 border border-slate-700/60 flex items-center justify-between">
-                <div>
-                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Super Admins</span>
-                    <h3 class="text-2xl font-extrabold text-white mt-1">{{ $adminCount ?? 1 }}</h3>
-                    <span class="text-[11px] text-rose-400 font-medium">Platform operators</span>
-                </div>
-                <div class="w-12 h-12 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center text-xl font-bold">
-                    🛡️
-                </div>
-            </div>
-
-            <!-- Platform Orders / Health -->
-            <div class="p-5 rounded-2xl bg-slate-800/60 border border-slate-700/60 flex items-center justify-between">
-                <div>
-                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Platform Status</span>
-                    <h3 class="text-2xl font-extrabold text-emerald-400 mt-1">100% OK</h3>
-                    <span class="text-[11px] text-slate-400 font-medium">Zero pending issues</span>
-                </div>
-                <div class="w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xl font-bold">
-                    ⚡
-                </div>
-            </div>
-
-        </div>
-
-        <!-- Registered Users Table (Buyers & Sellers Control) -->
-        <div class="bg-slate-800/60 border border-slate-700/60 rounded-3xl overflow-hidden shadow-xl">
-            <div class="p-6 border-b border-slate-700/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                    <h2 class="text-lg font-bold text-white">Users &amp; Merchants Directory</h2>
-                    <p class="text-xs text-slate-400 mt-0.5">Control registered buyers and sellers across the marketplace</p>
-                </div>
-                <div class="flex items-center gap-2">
-                    <span class="px-3 py-1 rounded-xl bg-slate-700/60 text-xs font-semibold text-slate-300">
-                        Total Users: {{ count($users ?? []) }}
-                    </span>
-                </div>
             </div>
 
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-sm text-slate-300">
-                    <thead class="bg-slate-900/50 text-xs uppercase font-semibold text-slate-400 tracking-wider">
+                <table class="w-full text-left text-xs">
+                    <thead class="bg-slate-50 text-slate-500 uppercase font-bold">
                         <tr>
-                            <th class="px-6 py-3.5">User</th>
-                            <th class="px-6 py-3.5">Role</th>
-                            <th class="px-6 py-3.5">Phone</th>
-                            <th class="px-6 py-3.5">Joined Date</th>
-                            <th class="px-6 py-3.5">Status</th>
+                            <th class="px-6 py-3">Seller Store</th>
+                            <th class="px-6 py-3">Listings</th>
+                            <th class="px-6 py-3">Total Sales</th>
+                            <th class="px-6 py-3">Platform Fees Generated</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-700/60">
-                        @forelse($users as $user)
-                            <tr class="hover:bg-slate-700/30 transition">
-                                <td class="px-6 py-4 flex items-center gap-3">
-                                    <div class="w-9 h-9 rounded-xl {{ $user->role === 'admin' ? 'bg-rose-500/20 text-rose-400' : ($user->role === 'seller' ? 'bg-purple-500/20 text-purple-400' : 'bg-indigo-500/20 text-indigo-400') }} flex items-center justify-center font-bold text-xs shrink-0">
-                                        {{ strtoupper(substr($user->name, 0, 2)) }}
-                                    </div>
-                                    <div>
-                                        <div class="font-bold text-white">{{ $user->name }}</div>
-                                        <div class="text-xs text-slate-400">{{ $user->email }}</div>
-                                    </div>
+                    <tbody class="divide-y divide-slate-100 font-medium">
+                        @forelse($sellerSales as $s)
+                            <tr class="hover:bg-slate-50/50">
+                                <td class="px-6 py-3.5">
+                                    <div class="font-bold text-slate-900">{{ $s->store_name ?? $s->name }}</div>
+                                    <div class="text-[10px] text-slate-400">{{ $s->email }} &bull; {{ number_format($s->commission_rate, 1) }}% fee</div>
                                 </td>
-                                <td class="px-6 py-4">
-                                    @if($user->role === 'admin')
-                                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">
-                                            Admin
-                                        </span>
-                                    @elseif($user->role === 'seller')
-                                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30">
-                                            Seller
-                                        </span>
-                                    @else
-                                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-                                            Buyer
-                                        </span>
-                                    @endif
-                                </td>
-                                <td class="px-6 py-4 text-xs font-mono text-slate-300">
-                                    {{ $user->phone ?? '—' }}
-                                </td>
-                                <td class="px-6 py-4 text-xs text-slate-400">
-                                    {{ $user->created_at ? $user->created_at->format('M d, Y') : 'Recent' }}
-                                </td>
-                                <td class="px-6 py-4">
-                                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-500/20 text-emerald-400">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                                        Active
-                                    </span>
-                                </td>
+                                <td class="px-6 py-3.5 font-bold text-slate-700">{{ $s->products_count }}</td>
+                                <td class="px-6 py-3.5 font-black text-indigo-600">৳{{ number_format($s->total_sales ?? 0, 2) }}</td>
+                                <td class="px-6 py-3.5 font-bold text-emerald-600">৳{{ number_format($s->total_fees ?? 0, 2) }}</td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="px-6 py-8 text-center text-slate-500">
-                                    No users found in database.
-                                </td>
+                                <td colspan="4" class="px-6 py-6 text-center text-slate-400">No seller activity yet.</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -228,12 +196,98 @@
             </div>
         </div>
 
-    </main>
+        <!-- Section 4.18 Item 14: Best-Selling Products -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-extrabold text-slate-900">14. Best-Selling Products</h3>
+                    <p class="text-xs text-slate-500">Highest unit volume products sold on the platform</p>
+                </div>
+            </div>
 
-    <!-- Footer -->
-    <footer class="py-4 text-center text-xs text-slate-500 border-t border-slate-800">
-        &copy; {{ date('Y') }} ShopNext Platform Control Hub &bull; Super Admin Console
-    </footer>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                    <thead class="bg-slate-50 text-slate-500 uppercase font-bold">
+                        <tr>
+                            <th class="px-6 py-3">Product Name</th>
+                            <th class="px-6 py-3 text-center">Units Sold</th>
+                            <th class="px-6 py-3 text-right">Gross Revenue</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 font-medium">
+                        @forelse($bestSellingProducts as $bp)
+                            <tr class="hover:bg-slate-50/50">
+                                <td class="px-6 py-3.5 font-bold text-slate-800">
+                                    {{ $bp->product_name }}
+                                </td>
+                                <td class="px-6 py-3.5 text-center font-black text-slate-900">
+                                    {{ $bp->total_qty }} units
+                                </td>
+                                <td class="px-6 py-3.5 text-right font-black text-indigo-600">
+                                    ৳{{ number_format($bp->total_revenue, 2) }}
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="3" class="px-6 py-6 text-center text-slate-400">No product sales yet.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
 
-</body>
-</html>
+    <!-- Recent Platform Orders -->
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="text-base font-extrabold text-slate-900">Recent Platform Orders</h3>
+            <a href="{{ route('admin.orders') }}" class="text-xs font-bold text-indigo-600 hover:text-indigo-800">
+                View All Orders &rarr;
+            </a>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 text-slate-500 uppercase font-bold">
+                    <tr>
+                        <th class="px-6 py-3">Order Number</th>
+                        <th class="px-6 py-3">Customer</th>
+                        <th class="px-6 py-3">Date</th>
+                        <th class="px-6 py-3">Total Amount</th>
+                        <th class="px-6 py-3">Payment Method</th>
+                        <th class="px-6 py-3">Order Status</th>
+                        <th class="px-6 py-3 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 font-medium">
+                    @forelse($recentOrders as $ro)
+                        <tr class="hover:bg-slate-50/50">
+                            <td class="px-6 py-3.5 font-bold text-slate-900">#{{ $ro->order_number }}</td>
+                            <td class="px-6 py-3.5 text-slate-700">{{ $ro->customer_name }}</td>
+                            <td class="px-6 py-3.5 text-slate-500">{{ $ro->created_at->format('M d, Y') }}</td>
+                            <td class="px-6 py-3.5 font-black text-indigo-600">৳{{ number_format($ro->total_amount, 2) }}</td>
+                            <td class="px-6 py-3.5 uppercase font-bold text-slate-700">{{ $ro->payment_method }}</td>
+                            <td class="px-6 py-3.5">
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-slate-100 text-slate-700">
+                                    {{ $ro->order_status }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-3.5 text-right">
+                                <a href="{{ route('admin.orders.show', $ro) }}" class="px-3 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold">
+                                    Manage
+                                </a>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="7" class="px-6 py-6 text-center text-slate-400">No orders placed yet.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+@endsection

@@ -1,0 +1,216 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Category;
+use App\Models\Product;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
+
+class ProductController extends Controller
+{
+    /**
+     * RESTful Action: index (Section 4.4 Product Browsing)
+     * Browse, search, filter, sort products
+     */
+    public function index(Request $request)
+    {
+        $category = $request->query('category');
+        $search = $request->query('search');
+        $sellerFilter = $request->query('seller');
+        $scope = $request->query('scope');
+        $sort = $request->query('sort', 'latest');
+        $inStock = $request->query('in_stock');
+
+        $query = Product::with(['seller', 'categoryModel'])->latest();
+
+        if ($scope === 'my' && Auth::check()) {
+            $query->where('seller_id', Auth::id());
+        } elseif ($sellerFilter) {
+            $query->where('seller_id', $sellerFilter);
+        }
+
+        if ($category && $category !== 'All') {
+            $query->category($category);
+        }
+
+        if ($search) {
+            $query->search($search);
+        }
+
+        if ($inStock == '1') {
+            $query->where('stock', '>', 0)->where('status', 'active');
+        }
+
+        // Sorting (Section 4.4 Item 5)
+        match ($sort) {
+            'price_low' => $query->reorder('price', 'asc'),
+            'price_high' => $query->reorder('price', 'desc'),
+            'rating' => $query->reorder('rating_avg', 'desc'),
+            default => $query->reorder('created_at', 'desc'),
+        };
+
+        $products = $query->paginate(12)->withQueryString();
+
+        $categories = Category::where('is_active', true)->get();
+        if ($categories->isEmpty()) {
+            $categories = Product::select('category')->distinct()->pluck('category')->map(function ($cat) {
+                return (object) ['name' => $cat, 'slug' => Str::slug($cat)];
+            });
+        }
+
+        $totalCount = Product::count();
+        $activeCount = Product::where('status', 'active')->count();
+
+        return view('products.index', compact(
+            'products',
+            'categories',
+            'category',
+            'search',
+            'scope',
+            'sort',
+            'totalCount',
+            'activeCount'
+        ));
+    }
+
+    /**
+     * RESTful Action: create (Section 4.6 Product Management)
+     */
+    public function create()
+    {
+        if (!Auth::check() || (!Auth::user()->isSeller() && !Auth::user()->isAdmin())) {
+            return redirect()->route('login')->with('error', 'Only verified sellers and admins can list products.');
+        }
+
+        $categories = Category::where('is_active', true)->get();
+
+        return view('products.create', compact('categories'));
+    }
+
+    /**
+     * RESTful Action: store
+     */
+    public function store(Request $request)
+    {
+        if (!Auth::check() || (!Auth::user()->isSeller() && !Auth::user()->isAdmin())) {
+            abort(403, 'Unauthorized to add products.');
+        }
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'category_id' => 'nullable|exists:categories,id',
+            'category' => 'required|string|max:100',
+            'price' => 'required|numeric|min:0',
+            'original_price' => 'nullable|numeric|min:0',
+            'cost_price' => 'nullable|numeric|min:0',
+            'stock' => 'required|integer|min:0',
+            'unit' => 'required|string|max:50',
+            'sku' => 'nullable|string|max:100|unique:products,sku',
+            'short_description' => 'nullable|string|max:255',
+            'description' => 'nullable|string',
+            'specifications' => 'nullable|string',
+            'sizes' => 'nullable|string',
+            'image_url' => 'nullable|url|max:500',
+            'status' => 'required|in:active,draft,out_of_stock',
+            'is_featured' => 'nullable|boolean',
+        ]);
+
+        $validated['seller_id'] = Auth::id();
+        $validated['is_featured'] = $request->boolean('is_featured');
+        $validated['cost_price'] = $request->cost_price ?? 0.00;
+
+        if (empty($validated['image_url'])) {
+            $validated['image_url'] = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800&auto=format&fit=crop&q=80';
+        }
+
+        $product = Product::create($validated);
+
+        return redirect()->route('products.show', $product)
+            ->with('success', "Product '{$product->name}' created successfully!");
+    }
+
+    /**
+     * RESTful Action: show (Section 4.5 Product Details)
+     */
+    public function show(Product $product)
+    {
+        $product->load(['seller', 'categoryModel', 'reviews.user']);
+
+        $relatedProducts = Product::where('category', $product->category)
+            ->where('id', '!=', $product->id)
+            ->where('status', 'active')
+            ->take(4)
+            ->get();
+
+        return view('products.show', compact('product', 'relatedProducts'));
+    }
+
+    /**
+     * RESTful Action: edit
+     */
+    public function edit(Product $product)
+    {
+        if (Auth::id() !== $product->seller_id && !Auth::user()->isAdmin()) {
+            abort(403, 'Unauthorized.');
+        }
+
+        $categories = Category::where('is_active', true)->get();
+
+        return view('products.edit', compact('product', 'categories'));
+    }
+
+    /**
+     * RESTful Action: update
+     */
+    public function update(Request $request, Product $product)
+    {
+        if (Auth::id() !== $product->seller_id && !Auth::user()->isAdmin()) {
+            abort(403, 'Unauthorized.');
+        }
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'category_id' => 'nullable|exists:categories,id',
+            'category' => 'required|string|max:100',
+            'price' => 'required|numeric|min:0',
+            'original_price' => 'nullable|numeric|min:0',
+            'cost_price' => 'nullable|numeric|min:0',
+            'stock' => 'required|integer|min:0',
+            'unit' => 'required|string|max:50',
+            'sku' => 'nullable|string|max:100|unique:products,sku,' . $product->id,
+            'short_description' => 'nullable|string|max:255',
+            'description' => 'nullable|string',
+            'specifications' => 'nullable|string',
+            'sizes' => 'nullable|string',
+            'image_url' => 'nullable|url|max:500',
+            'status' => 'required|in:active,draft,out_of_stock',
+            'is_featured' => 'nullable|boolean',
+        ]);
+
+        $validated['is_featured'] = $request->boolean('is_featured');
+        $validated['cost_price'] = $request->cost_price ?? $product->cost_price;
+
+        $product->update($validated);
+
+        return redirect()->route('products.show', $product)
+            ->with('success', "Product '{$product->name}' updated successfully!");
+    }
+
+    /**
+     * RESTful Action: destroy
+     */
+    public function destroy(Product $product)
+    {
+        if (Auth::id() !== $product->seller_id && !Auth::user()->isAdmin()) {
+            abort(403, 'Unauthorized.');
+        }
+
+        $productName = $product->name;
+        $product->delete();
+
+        return redirect()->route('products.index')
+            ->with('success', "Product '{$productName}' deleted successfully.");
+    }
+}
