@@ -125,13 +125,13 @@
 <body class="min-h-screen flex flex-col selection:bg-indigo-600 selection:text-white antialiased text-slate-900">
 
     <!-- Main Navigation Header -->
-    <header class="sticky top-0 z-40 glass-nav transition-all duration-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs transition-all duration-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3 lg:gap-6">
             
             <!-- Brand Logo -->
             <a href="{{ url('/') }}" class="flex items-center gap-3 shrink-0 group">
-                <div class="relative w-11 h-11 rounded-2xl flex items-center justify-center border-2 group-hover:scale-105 transition-all duration-300" style="background-color: #4f46e5; border-color: #4338ca;">
-                    <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
+                <div class="relative w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center bg-indigo-600 border border-indigo-700 shadow-sm group-hover:scale-105 transition-all duration-300">
+                    <svg class="w-5 h-5 sm:w-6 sm:h-6 text-white" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
                     </svg>
                     <span class="absolute -top-1 -right-1 flex h-3 w-3">
@@ -140,89 +140,74 @@
                     </span>
                 </div>
                 <div class="flex flex-col">
-                    <div class="flex items-center text-2xl font-black font-display tracking-tight leading-none text-slate-900">
+                    <div class="flex items-center text-xl sm:text-2xl font-black font-display tracking-tight leading-none text-slate-900">
                         <span>Shop</span><span class="text-indigo-600 ml-0.5">Next</span>
                     </div>
-                    <span class="text-[10px] uppercase font-extrabold tracking-widest text-slate-500 mt-1 flex items-center gap-1">
+                    <span class="text-[10px] uppercase font-bold tracking-wider text-slate-500 mt-1 flex items-center gap-1">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                         Live Retail Store
                     </span>
                 </div>
             </a>
 
-            <!-- Quick In-Store Search Bar (Desktop) -->
-            <div class="hidden lg:flex items-center relative flex-1 max-w-xs xl:max-w-sm mx-4">
-                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                    <svg class="w-4 h-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
+            <!-- Search Bar (Desktop) -->
+            <form action="{{ route('products.index') }}" method="GET" class="hidden md:flex items-center flex-1 max-w-xs xl:max-w-sm">
+                <div class="relative w-full">
+                    <input 
+                        type="text" 
+                        name="search" 
+                        value="{{ request('search') }}"
+                        placeholder="Search products, brands..." 
+                        class="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-100/80 border border-slate-200 focus:border-indigo-500 focus:bg-white text-slate-800 placeholder:text-slate-400 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition shadow-inner"
+                    >
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
                     </svg>
                 </div>
-                <input 
-                    type="text" 
-                    placeholder="Search in-store products..." 
-                    class="search-input-field w-full pl-9 pr-10 py-2 rounded-xl bg-indigo-100/90 hover:bg-indigo-100 border-2 border-indigo-300/90 focus:border-indigo-600 focus:bg-white text-indigo-950 placeholder:text-indigo-900/60 text-xs font-normal focus:outline-none focus:ring-2 focus:ring-indigo-600/20 transition shadow-xs"
-                    onkeydown="if(event.key === 'Enter') { window.location.href='#products'; }"
-                >
-                <span class="absolute right-2.5 px-1.5 py-0.5 rounded text-[10px] font-extrabold text-indigo-900 bg-indigo-200/90 border border-indigo-300 shadow-xs pointer-events-none">
-                    ↵
-                </span>
-            </div>
+            </form>
 
-            <!-- Center Navigation Links: Styled as Distinct Button Capsules with Light Border and Soft Tinted Background -->
-            <nav class="hidden md:flex items-center gap-2 text-sm font-bold">
-                <!-- 1. Products Button -->
-                <a href="{{ route('products.index') }}" class="group/nav px-3.5 py-2 rounded-xl bg-indigo-100/90 hover:bg-indigo-600 text-indigo-950 hover:text-white border border-indigo-300/90 hover:border-indigo-600 shadow-xs hover:shadow-md hover:shadow-indigo-600/25 transition-all duration-200 hover:-translate-y-0.5 flex items-center gap-1.5 font-extrabold text-xs sm:text-sm cursor-pointer">
-                    <svg class="w-4 h-4 text-indigo-600 group-hover/nav:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
-                    </svg>
-                    <span>Products</span>
+            <!-- Navigation Links -->
+            <nav class="hidden lg:flex items-center gap-1 xl:gap-2">
+                <a href="{{ route('products.index') }}" class="px-3 py-2 rounded-xl text-xs xl:text-sm font-semibold text-slate-700 hover:text-indigo-600 hover:bg-slate-100 transition whitespace-nowrap">
+                    Products
                 </a>
-
-                <!-- 2. Track Order Button -->
-                <a href="#track-order" class="group/nav px-3.5 py-2 rounded-xl bg-indigo-100/90 hover:bg-indigo-600 text-indigo-950 hover:text-white border border-indigo-300/90 hover:border-indigo-600 shadow-xs hover:shadow-md hover:shadow-indigo-600/25 transition-all duration-200 hover:-translate-y-0.5 flex items-center gap-1.5 font-extrabold text-xs sm:text-sm cursor-pointer">
+                <a href="{{ route('categories.index') }}" class="px-3 py-2 rounded-xl text-xs xl:text-sm font-semibold text-slate-700 hover:text-indigo-600 hover:bg-slate-100 transition whitespace-nowrap">
+                    Categories
+                </a>
+                <a href="#track-order" class="px-3 py-2 rounded-xl text-xs xl:text-sm font-semibold text-slate-700 hover:text-indigo-600 hover:bg-slate-100 transition flex items-center gap-1.5 whitespace-nowrap">
                     <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span>Track Order</span>
+                    Track Order
                 </a>
-
-                <!-- 3. How It Works Button -->
-                <a href="#roles" class="group/nav px-3.5 py-2 rounded-xl bg-indigo-100/90 hover:bg-indigo-600 text-indigo-950 hover:text-white border border-indigo-300/90 hover:border-indigo-600 shadow-xs hover:shadow-md hover:shadow-indigo-600/25 transition-all duration-200 hover:-translate-y-0.5 flex items-center gap-1.5 font-extrabold text-xs sm:text-sm cursor-pointer">
-                    <svg class="w-4 h-4 text-indigo-600 group-hover/nav:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6.429 9.75L2.25 12l4.179 2.25m0-4.5l5.571 3 5.571-3m-11.142 0L2.25 7.5 12 2.25l9.75 5.25-4.179 2.25m0 0L21.75 12l-4.179 2.25m0 0l4.179 2.25L12 21.75 2.25 16.5l4.179-2.25m11.142 0l-5.571 3-5.571-3" />
-                    </svg>
-                    <span>How It Works</span>
+                <a href="#roles" class="px-3 py-2 rounded-xl text-xs xl:text-sm font-semibold text-slate-700 hover:text-indigo-600 hover:bg-slate-100 transition whitespace-nowrap">
+                    How It Works
                 </a>
-
-                <!-- 4. Payments Button -->
-                <a href="#payments" class="group/nav px-3.5 py-2 rounded-xl bg-indigo-100/90 hover:bg-indigo-600 text-indigo-950 hover:text-white border border-indigo-300/90 hover:border-indigo-600 shadow-xs hover:shadow-md hover:shadow-indigo-600/25 transition-all duration-200 hover:-translate-y-0.5 flex items-center gap-1.5 font-extrabold text-xs sm:text-sm cursor-pointer">
-                    <svg class="w-4 h-4 text-indigo-600 group-hover/nav:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-6-9.75h19.5a1.5 1.5 0 011.5 1.5v10.5a1.5 1.5 0 01-1.5 1.5H2.25a1.5 1.5 0 01-1.5-1.5V6a1.5 1.5 0 011.5-1.5z" />
-                    </svg>
-                    <span>Payments</span>
+                <a href="#payments" class="px-3 py-2 rounded-xl text-xs xl:text-sm font-semibold text-slate-700 hover:text-indigo-600 hover:bg-slate-100 transition whitespace-nowrap">
+                    Payments
                 </a>
             </nav>
 
-            <!-- Authentication & Quick Cart Actions -->
-            <div class="flex items-center gap-2.5 sm:gap-3">
+            <!-- Action & Auth Buttons -->
+            <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
                 
-                <!-- In-Store Quick Cart Trigger (Section 4.8) -->
+                @php
+                    $userCartCount = 0;
+                    if (auth()->check()) {
+                        $userCartCount = \App\Models\CartItem::where('user_id', auth()->id())->sum('quantity');
+                    } elseif (request()->hasSession()) {
+                        $userCartCount = \App\Models\CartItem::where('session_id', request()->session()->getId())->sum('quantity');
+                    }
+                @endphp
+
+                <!-- Cart Button -->
                 <a href="{{ route('cart.index') }}" 
                    id="quickCartBtn"
-                   class="group/cartbtn relative p-2.5 rounded-xl bg-indigo-100/90 hover:bg-indigo-600 text-indigo-950 hover:text-white border-2 border-indigo-300/90 hover:border-indigo-600 transition-all duration-200 flex items-center justify-center cursor-pointer shadow-xs hover:shadow-md hover:shadow-indigo-600/25 hover:-translate-y-0.5" 
+                   class="relative h-10 w-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-indigo-600 transition flex items-center justify-center shrink-0 border border-slate-200/70" 
                    title="View Shopping Cart">
-                    <svg class="w-5 h-5 text-indigo-600 group-hover/cartbtn:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" />
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.148a.75.75 0 00-.718-.977H5.25m2.25 8.125l-1.05-5.25m0 0l-.383-1.437M7.5 14.25L5.106 5.25m0 0H3.75M16.5 19.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zm-7.5 0a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" />
                     </svg>
-                    
-                    @php
-                        $userCartCount = 0;
-                        if (auth()->check()) {
-                            $userCartCount = \App\Models\CartItem::where('user_id', auth()->id())->sum('quantity');
-                        } elseif (request()->hasSession()) {
-                            $userCartCount = \App\Models\CartItem::where('session_id', request()->session()->getId())->sum('quantity');
-                        }
-                    @endphp
                     @if($userCartCount > 0)
-                        <span class="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full text-[10px] font-black bg-rose-600 text-white flex items-center justify-center shadow-sm">
+                        <span class="absolute -top-1 -right-1 bg-indigo-600 text-white text-[10px] font-black min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center shadow-xs">
                             {{ $userCartCount }}
                         </span>
                     @endif
@@ -230,59 +215,59 @@
 
                 @auth
                     @if(auth()->user()->role === 'admin')
-                        <a href="{{ url('/admin/dashboard') }}" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-extrabold border-2 border-rose-500 hover:border-rose-400 shadow-md shadow-rose-600/30 hover:shadow-lg hover:shadow-rose-600/50 hover:scale-105 transition-all duration-200 flex items-center gap-1.5" style="background-color: #e11d48; color: #ffffff;">
-                            <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <a href="{{ url('/admin/dashboard') }}" class="h-10 px-3.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6a7.5 7.5 0 107.5 7.5h-7.5V6z" />
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5H21A7.5 7.5 0 0013.5 3v7.5z" />
                             </svg>
                             <span>Admin Panel</span>
                         </a>
                     @elseif(auth()->user()->role === 'seller')
-                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-purple-100 text-purple-800 border border-purple-300 flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full bg-purple-600 animate-pulse"></span>
-                            Seller
-                        </span>
-                        <a href="{{ url('/seller/dashboard') }}" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs sm:text-sm font-extrabold border-2 border-purple-500 hover:border-purple-400 shadow-md shadow-purple-600/30 hover:scale-105 transition-all duration-200" style="background-color: #7c3aed; color: #ffffff;">
-                            Seller Dashboard
+                        <a href="{{ url('/seller/dashboard') }}" class="h-10 px-3.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 21v-7.5a.75.75 0 01.75-.75h3a.75.75 0 01.75.75V21m-4.5 0H2.36m11.14 0H18m0 0h3.64m-1.39 0V9.349m-16.5 11.651V9.35m0 0a3.001 3.001 0 003.75-.614A2.993 2.993 0 009 9.35c.75 0 1.453-.277 2-.741a2.993 2.993 0 002 .741 2.993 2.993 0 002-.741 3.001 3.001 0 003.75.614z" />
+                            </svg>
+                            <span>Seller Hub</span>
                         </a>
                     @else
-                        <a href="{{ route('customer.dashboard') }}" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold shadow-md shadow-indigo-600/30 hover:scale-105 transition-all duration-200 flex items-center gap-1.5" style="background-color: #4f46e5; color: #ffffff;">
-                            <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <a href="{{ route('customer.dashboard') }}" class="h-10 px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
                             </svg>
                             <span>My Dashboard</span>
                         </a>
                     @endif
 
-                    <!-- User Name & Logout -->
-                    <div class="flex items-center gap-2 pl-3 border-l-2 border-slate-300">
-                        <span class="hidden sm:inline text-xs font-black text-slate-900">{{ auth()->user()->name }}</span>
-                        <form action="{{ route('logout') }}" method="POST" class="inline">
-                            @csrf
-                            <button type="submit" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-indigo-100/90 hover:bg-rose-600 hover:text-white text-indigo-950 border-2 border-indigo-300/90 hover:border-rose-600 transition-all duration-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs hover:shadow-md" title="Log Out">
-                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
-                                </svg>
-                                <span class="hidden md:inline">Logout</span>
-                            </button>
-                        </form>
-                    </div>
+                    <!-- User Name Chip -->
+                    <a href="{{ route('customer.profile') }}" class="hidden sm:inline-flex items-center gap-2 h-10 px-3 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200/60 transition shrink-0 group" title="My Profile">
+                        <div class="w-6 h-6 rounded-full bg-indigo-600 text-white font-black text-[10px] flex items-center justify-center shrink-0">
+                            {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 whitespace-nowrap group-hover:text-indigo-600 transition">{{ auth()->user()->name }}</span>
+                    </a>
+
+                    <!-- Logout Button -->
+                    <form action="{{ route('logout') }}" method="POST" class="inline m-0">
+                        @csrf
+                        <button type="submit" class="h-10 px-3 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-600 border border-slate-200/70 hover:border-rose-200 text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap shrink-0" title="Log Out">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
+                            </svg>
+                            <span class="hidden xl:inline">Logout</span>
+                        </button>
+                    </form>
 
                 @else
-                    <!-- Guest Authentication Actions: Matching Indigo Capsule & Solid Emerald -->
-                    <a href="{{ route('login') }}" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-indigo-950 bg-indigo-100/90 hover:bg-indigo-600 hover:text-white border-2 border-indigo-300/90 hover:border-indigo-600 shadow-xs hover:shadow-md hover:shadow-indigo-600/25 hover:-translate-y-0.5 hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer">
+                    <a href="{{ route('login') }}" class="h-10 px-3.5 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:text-indigo-600 hover:bg-slate-100 transition whitespace-nowrap shrink-0 flex items-center">
                         Sign In
                     </a>
-                    <a href="{{ route('register') }}" class="group inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-black border-2 border-emerald-500 hover:border-emerald-600 shadow-md shadow-emerald-600/25 hover:shadow-xl hover:shadow-emerald-600/40 hover:scale-105 active:scale-95 transition-all duration-200 hover:-translate-y-0.5 cursor-pointer" style="background-color: #059669; color: #ffffff;">
+                    <a href="{{ route('register') }}" class="h-10 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition whitespace-nowrap shrink-0 flex items-center gap-1.5">
                         <span>Get Started</span>
-                        <svg class="w-3.5 h-3.5 group-hover:translate-x-1.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-                        </svg>
                     </a>
                 @endauth
 
                 <!-- Mobile Menu Button -->
-                <button type="button" onclick="toggleMobileMenu()" class="md:hidden p-2.5 rounded-xl bg-indigo-100/90 hover:bg-indigo-600 text-indigo-950 hover:text-white border-2 border-indigo-300/90 hover:border-indigo-600 cursor-pointer shadow-xs transition" aria-label="Toggle Navigation">
+                <button type="button" onclick="toggleMobileMenu()" class="lg:hidden h-10 w-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center justify-center shrink-0 border border-slate-200/70" aria-label="Toggle Navigation">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
                     </svg>
@@ -293,48 +278,67 @@
         </div>
 
         <!-- Mobile Navigation Menu Dropdown -->
-        <div id="mobileNavMenu" class="hidden md:hidden border-t-2 border-slate-300 bg-slate-100 px-4 py-4 space-y-3 shadow-xl">
-            <div class="relative w-full mb-3">
+        <div id="mobileNavMenu" class="hidden lg:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-3 shadow-lg">
+            <form action="{{ route('products.index') }}" method="GET" class="relative w-full mb-3">
                 <input 
                     type="text" 
+                    name="search"
                     placeholder="Search in-store products..." 
-                    class="search-input-field w-full pl-9 pr-4 py-2.5 rounded-xl bg-white border-2 border-slate-300 text-xs font-normal text-slate-900 placeholder:text-slate-500 focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/15"
-                    onkeydown="if(event.key === 'Enter') { window.location.href='#products'; toggleMobileMenu(); }"
+                    class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-indigo-600 focus:bg-white"
                 >
-                <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
                 </svg>
-            </div>
-            <nav class="flex flex-col space-y-2 text-sm font-extrabold text-indigo-950">
-                <a href="#products" onclick="toggleMobileMenu()" class="px-3.5 py-2.5 rounded-xl bg-indigo-100/90 hover:bg-indigo-600 hover:text-white border border-indigo-300/90 hover:border-indigo-600 shadow-xs transition flex items-center gap-2">
+            </form>
+            <nav class="flex flex-col space-y-1 text-sm font-bold text-slate-700">
+                <a href="{{ route('products.index') }}" class="px-3.5 py-2.5 rounded-xl hover:bg-slate-100 transition flex items-center gap-2">
                     <svg class="w-4 h-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
                     </svg>
                     <span>Browse Products</span>
                 </a>
-                <a href="#track-order" onclick="toggleMobileMenu()" class="px-3.5 py-2.5 rounded-xl bg-indigo-100/90 hover:bg-indigo-600 hover:text-white border border-indigo-300/90 hover:border-indigo-600 shadow-xs transition flex items-center justify-between">
+                <a href="{{ route('categories.index') }}" class="px-3.5 py-2.5 rounded-xl hover:bg-slate-100 transition flex items-center gap-2">
+                    <svg class="w-4 h-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z" />
+                    </svg>
+                    <span>Categories</span>
+                </a>
+                <a href="#track-order" onclick="toggleMobileMenu()" class="px-3.5 py-2.5 rounded-xl hover:bg-slate-100 transition flex items-center justify-between">
                     <div class="flex items-center gap-2">
                         <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                         <span>Track Live Order</span>
                     </div>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-300">Live</span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800">Live</span>
                 </a>
-                <a href="#roles" onclick="toggleMobileMenu()" class="px-3.5 py-2.5 rounded-xl bg-indigo-100/90 hover:bg-indigo-600 hover:text-white border border-indigo-300/90 hover:border-indigo-600 shadow-xs transition flex items-center gap-2">
+                <a href="#roles" onclick="toggleMobileMenu()" class="px-3.5 py-2.5 rounded-xl hover:bg-slate-100 transition flex items-center gap-2">
                     <svg class="w-4 h-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6.429 9.75L2.25 12l4.179 2.25m0-4.5l5.571 3 5.571-3m-11.142 0L2.25 7.5 12 2.25l9.75 5.25-4.179 2.25m0 0L21.75 12l-4.179 2.25m0 0l4.179 2.25L12 21.75 2.25 16.5l4.179-2.25m11.142 0l-5.571 3-5.571-3" />
                     </svg>
                     <span>How It Works</span>
                 </a>
-                <a href="#payments" onclick="toggleMobileMenu()" class="px-3.5 py-2.5 rounded-xl bg-indigo-100/90 hover:bg-indigo-600 hover:text-white border border-indigo-300/90 hover:border-indigo-600 shadow-xs transition flex items-center gap-2">
-                    <svg class="w-4 h-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-6-9.75h19.5a1.5 1.5 0 011.5 1.5v10.5a1.5 1.5 0 01-1.5 1.5H2.25a1.5 1.5 0 01-1.5-1.5V6a1.5 1.5 0 011.5-1.5z" />
-                    </svg>
-                    <span>Payment Methods</span>
-                </a>
             </nav>
-            <div class="pt-3 border-t border-slate-200 flex items-center gap-2">
-                <a href="{{ route('login') }}" class="flex-1 py-2.5 text-center rounded-xl bg-white hover:bg-slate-100 text-slate-800 text-xs font-bold border-2 border-slate-300">Sign In</a>
-                <a href="{{ route('register') }}" class="flex-1 py-2.5 text-center rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold border-2 border-emerald-500" style="background-color: #059669; color: #ffffff;">Get Started</a>
+            <div class="pt-3 border-t border-slate-200">
+                @auth
+                    <div class="flex items-center justify-between gap-2">
+                        @if(auth()->user()->isCustomer())
+                            <a href="{{ route('customer.dashboard') }}" class="flex-1 py-2.5 text-center rounded-xl bg-indigo-600 text-white text-xs font-bold">My Dashboard</a>
+                        @elseif(auth()->user()->isSeller())
+                            <a href="{{ url('/seller/dashboard') }}" class="flex-1 py-2.5 text-center rounded-xl bg-purple-600 text-white text-xs font-bold">Seller Dashboard</a>
+                        @else
+                            <a href="{{ url('/admin/dashboard') }}" class="flex-1 py-2.5 text-center rounded-xl bg-rose-600 text-white text-xs font-bold">Admin Panel</a>
+                        @endif
+                        <form action="{{ route('logout') }}" method="POST" class="inline m-0">
+                            @csrf
+                            <button type="submit" class="py-2.5 px-4 text-center rounded-xl bg-slate-100 hover:bg-rose-50 text-rose-600 text-xs font-bold border border-slate-200">Logout</button>
+                        </form>
+                    </div>
+                @else
+                    <div class="flex items-center gap-2">
+                        <a href="{{ route('login') }}" class="flex-1 py-2.5 text-center rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">Sign In</a>
+                        <a href="{{ route('register') }}" class="flex-1 py-2.5 text-center rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Get Started</a>
+                    </div>
+                @endauth
             </div>
         </div>
 
@@ -346,6 +350,7 @@
                 }
             }
         </script>
+    </header>
     </header>
 
     <!-- Main Content Body -->

@@ -135,12 +135,12 @@
                 @endphp
 
                 <!-- Cart Button (Section 4.8) -->
-                <a href="{{ route('cart.index') }}" class="relative p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center justify-center">
+                <a href="{{ route('cart.index') }}" class="relative h-10 w-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-indigo-600 transition flex items-center justify-center shrink-0 border border-slate-200/70" title="Shopping Cart">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.148a.75.75 0 00-.718-.977H5.25m2.25 8.125l-1.05-5.25m0 0l-.383-1.437M7.5 14.25L5.106 5.25m0 0H3.75M16.5 19.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zm-7.5 0a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" />
                     </svg>
                     @if($cartCount > 0)
-                        <span class="absolute -top-1 -right-1 bg-indigo-600 text-white text-[10px] font-black w-5 h-5 rounded-full flex items-center justify-center shadow-sm">
+                        <span class="absolute -top-1 -right-1 bg-indigo-600 text-white text-[10px] font-black min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center shadow-xs">
                             {{ $cartCount }}
                         </span>
                     @endif
@@ -148,38 +148,37 @@
 
                 @auth
                     @if(auth()->user()->isAdmin())
-                        <a href="{{ route('admin.dashboard') }}" class="px-3.5 py-2 rounded-xl text-white text-xs font-extrabold shadow-sm transition flex items-center gap-1.5 bg-rose-600 hover:bg-rose-700">
+                        <a href="{{ route('admin.dashboard') }}" class="h-10 px-3.5 rounded-xl text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5 bg-rose-600 hover:bg-rose-700 whitespace-nowrap shrink-0">
                             <span>Admin Hub</span>
                         </a>
                     @elseif(auth()->user()->isSeller())
-                        <a href="{{ route('seller.dashboard') }}" class="px-3.5 py-2 rounded-xl text-white text-xs font-extrabold shadow-sm transition flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700">
+                        <a href="{{ route('seller.dashboard') }}" class="h-10 px-3.5 rounded-xl text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5 bg-purple-600 hover:bg-purple-700 whitespace-nowrap shrink-0">
                             <span>Seller Hub</span>
+                        </a>
+                    @else
+                        <a href="{{ route('customer.dashboard') }}" class="h-10 px-3.5 rounded-xl text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 whitespace-nowrap shrink-0">
+                            <span>My Dashboard</span>
                         </a>
                     @endif
 
-                    <div class="hidden sm:flex items-center gap-2 pl-3 border-l border-slate-200">
-                        <a href="{{ route('customer.profile') }}" class="flex items-center gap-2 group">
-                            <div class="w-8 h-8 rounded-full text-white font-bold text-xs flex items-center justify-center bg-indigo-600 group-hover:scale-105 transition">
-                                {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
-                            </div>
-                            <div class="flex flex-col text-left">
-                                <span class="text-xs font-bold text-slate-800 leading-tight group-hover:text-indigo-600 transition">{{ auth()->user()->name }}</span>
-                                <span class="text-[10px] text-slate-500 font-semibold uppercase">{{ auth()->user()->role }}</span>
-                            </div>
-                        </a>
-                    </div>
+                    <a href="{{ route('customer.profile') }}" class="hidden sm:inline-flex items-center gap-2 h-10 px-3 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200/60 transition shrink-0 group" title="View Profile">
+                        <div class="w-6 h-6 rounded-full text-white font-bold text-[10px] flex items-center justify-center bg-indigo-600 shrink-0">
+                            {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 whitespace-nowrap group-hover:text-indigo-600 transition">{{ auth()->user()->name }}</span>
+                    </a>
 
-                    <form action="{{ route('logout') }}" method="POST" class="inline">
+                    <form action="{{ route('logout') }}" method="POST" class="inline m-0">
                         @csrf
-                        <button type="submit" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-700 text-xs font-bold transition">
+                        <button type="submit" class="h-10 px-3 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-600 border border-slate-200/70 hover:border-rose-200 text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
                             Logout
                         </button>
                     </form>
                 @else
-                    <a href="{{ route('login') }}" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:text-indigo-600 transition">
+                    <a href="{{ route('login') }}" class="h-10 px-3.5 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:text-indigo-600 hover:bg-slate-100 transition whitespace-nowrap shrink-0 flex items-center">
                         Sign In
                     </a>
-                    <a href="{{ route('register') }}" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-black text-white shadow-sm transition hover:bg-indigo-700 bg-indigo-600">
+                    <a href="{{ route('register') }}" class="h-10 px-4 rounded-xl text-xs sm:text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700 bg-indigo-600 whitespace-nowrap shrink-0 flex items-center">
                         Register
                     </a>
                 @endauth
