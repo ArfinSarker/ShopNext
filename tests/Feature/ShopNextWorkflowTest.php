@@ -70,6 +70,25 @@ class ShopNextWorkflowTest extends TestCase
         $response->assertSee('Next');
     }
 
+    public function test_customer_registration_redirects_to_customer_dashboard(): void
+    {
+        $uniqueEmail = 'cust_' . uniqid() . '@example.com';
+        $response = $this->post('/register', [
+            'name' => 'New Customer',
+            'email' => $uniqueEmail,
+            'phone' => '01700000000',
+            'role' => 'customer',
+            'password' => 'secret123',
+            'password_confirmation' => 'secret123',
+        ]);
+
+        $response->assertRedirect('/customer/dashboard');
+        $this->assertDatabaseHas('users', [
+            'email' => $uniqueEmail,
+            'role' => 'customer',
+        ]);
+    }
+
     public function test_product_catalog_and_details_page(): void
     {
         $catalogResponse = $this->get('/products');

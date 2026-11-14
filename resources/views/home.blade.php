@@ -246,10 +246,12 @@
                             Seller Dashboard
                         </a>
                     @else
-                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 border border-indigo-300 flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full bg-indigo-600 animate-pulse"></span>
-                            Customer
-                        </span>
+                        <a href="{{ route('customer.dashboard') }}" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold shadow-md shadow-indigo-600/30 hover:scale-105 transition-all duration-200 flex items-center gap-1.5" style="background-color: #4f46e5; color: #ffffff;">
+                            <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                            </svg>
+                            <span>My Dashboard</span>
+                        </a>
                     @endif
 
                     <!-- User Name & Logout -->
@@ -350,6 +352,30 @@
     <main class="flex-1 ambient-light-bg relative overflow-hidden">
         
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-8 pb-8 sm:pb-10 relative z-10">
+
+            @if(session('success'))
+                <div class="mb-6 p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-300 text-emerald-900 text-sm font-bold flex items-center justify-between shadow-sm">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span>{{ session('success') }}</span>
+                    </div>
+                    <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700 hover:text-emerald-900">&times;</button>
+                </div>
+            @endif
+
+            @if(session('info'))
+                <div class="mb-6 p-4 rounded-2xl bg-blue-50 border-2 border-blue-300 text-blue-900 text-sm font-bold flex items-center justify-between shadow-sm">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-5 h-5 text-blue-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
+                        </svg>
+                        <span>{{ session('info') }}</span>
+                    </div>
+                    <button type="button" onclick="this.parentElement.remove()" class="text-blue-700 hover:text-blue-900">&times;</button>
+                </div>
+            @endif
             
             <!-- Hero Header Section: High-Contrast Clean Apple Style -->
             <div class="text-center max-w-4xl mx-auto mb-16 sm:mb-20">
@@ -385,7 +411,20 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
                                 </svg>
                             </a>
+                        @elseif(auth()->user()->role === 'seller')
+                            <a href="{{ url('/seller/dashboard') }}" class="group px-7 py-4 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-sm sm:text-base border-2 border-purple-500 hover:border-purple-400 shadow-lg shadow-purple-600/30 hover:shadow-xl hover:shadow-purple-600/40 hover:-translate-y-1 transition-all duration-300 flex items-center gap-2.5" style="background-color: #7c3aed; color: #ffffff;">
+                                <span>Open Seller Dashboard</span>
+                                <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                                </svg>
+                            </a>
                         @else
+                            <a href="{{ route('customer.dashboard') }}" class="group px-7 py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm sm:text-base border-2 border-indigo-500 hover:border-indigo-400 shadow-lg shadow-indigo-600/30 hover:shadow-xl hover:shadow-indigo-600/40 hover:-translate-y-1 transition-all duration-300 flex items-center gap-2.5" style="background-color: #4f46e5; color: #ffffff;">
+                                <span>Go to My Dashboard</span>
+                                <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                                </svg>
+                            </a>
                             <a href="#products" class="group px-8 py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm sm:text-base border-2 border-emerald-500 hover:border-emerald-600 shadow-lg shadow-emerald-600/25 hover:shadow-xl hover:shadow-emerald-600/40 hover:-translate-y-1 transition-all duration-300 flex items-center gap-2.5" style="background-color: #059669; color: #ffffff;">
                                 <span>Browse Store Inventory</span>
                                 <svg class="w-4 h-4 group-hover:translate-y-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">

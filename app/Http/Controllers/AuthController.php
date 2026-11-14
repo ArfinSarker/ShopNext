@@ -68,7 +68,7 @@ class AuthController extends Controller
 
         Auth::login($user);
 
-        return $this->redirectBasedOnRole($user->role);
+        return $this->redirectBasedOnRole($user->role)->with('success', 'Welcome to ShopNext! Your customer account has been created successfully.');
     }
 
     public function showLogin()
@@ -127,7 +127,7 @@ class AuthController extends Controller
         } elseif ($role === 'seller') {
             return redirect()->intended('/seller/dashboard');
         } else {
-            return redirect()->intended('/');
+            return redirect()->intended('/customer/dashboard');
         }
     }
 }
