@@ -231,24 +231,29 @@ class ShopNextWorkflowTest extends TestCase
 
     public function test_dedicated_track_order_page(): void
     {
-        // 1. Fresh page load
-        $response = $this->get('/track-order');
-        $response->assertStatus(200);
-        $response->assertSee('Track Your Order Status');
-        $response->assertSee('Live Order Telemetry');
-        $response->assertSee('Instant Order Log');
+        // 1. Guest redirected to home page order tracking section
+        $this->flushSession();
+        $guestResponse = $this->get('/track-order');
+        $guestResponse->assertRedirect('/#track-order');
 
-        // 2. Track real order
+        // 2. Authenticated customer accesses dedicated track order page
+        $authResponse = $this->actingAs($this->customer)->get('/track-order');
+        $authResponse->assertStatus(200);
+        $authResponse->assertSee('Track Your Order Status');
+        $authResponse->assertSee('Live Order Telemetry');
+        $authResponse->assertSee('Instant Order Log');
+
+        // 3. Track real order
         $order = \App\Models\Order::first();
         if ($order) {
-            $searchResponse = $this->get('/track-order?order_number=' . $order->order_number);
+            $searchResponse = $this->actingAs($this->customer)->get('/track-order?order_number=' . $order->order_number);
             $searchResponse->assertStatus(200);
             $searchResponse->assertSee($order->order_number);
             $searchResponse->assertSee('Package Contents');
         }
 
-        // 3. Track non-existent order
-        $notFoundResponse = $this->get('/track-order?order_number=SN-NONEXISTENT-999');
+        // 4. Track non-existent order
+        $notFoundResponse = $this->actingAs($this->customer)->get('/track-order?order_number=SN-NONEXISTENT-999');
         $notFoundResponse->assertStatus(200);
         $notFoundResponse->assertSee('No Order Found');
     }

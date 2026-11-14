@@ -1137,7 +1137,7 @@
                             </a>
                         </li>
                         <li>
-                            <a href="{{ route('orders.track') }}" class="hover:text-indigo-600 text-slate-800 font-extrabold transition flex items-center justify-between group">
+                            <a href="{{ auth()->check() ? route('orders.track') : '#track-order' }}" class="hover:text-indigo-600 text-slate-800 font-extrabold transition flex items-center justify-between group">
                                 <span class="flex items-center gap-2">
                                     <span class="w-2 h-2 rounded-full bg-emerald-600 group-hover:scale-125 transition-transform"></span>
                                     <span>Track Order by ID</span>

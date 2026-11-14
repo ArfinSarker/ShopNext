@@ -39,10 +39,15 @@ class HomeController extends Controller
     }
 
     /**
-     * Display dedicated Track Order page with real-time telemetry and status.
+     * Display dedicated Track Order page with real-time telemetry and status for logged-in users.
+     * Guests are redirected to the home page order tracking section.
      */
     public function trackOrder(Request $request)
     {
+        if (!auth()->check()) {
+            return redirect('/#track-order');
+        }
+
         $query = trim((string) $request->input('order_number', ''));
         $order = null;
         $searched = false;
@@ -58,13 +63,10 @@ class HomeController extends Controller
                 ->first();
         }
 
-        $myRecentOrders = collect();
-        if (auth()->check()) {
-            $myRecentOrders = Order::where('customer_id', auth()->id())
-                ->latest()
-                ->take(4)
-                ->get();
-        }
+        $myRecentOrders = Order::where('customer_id', auth()->id())
+            ->latest()
+            ->take(4)
+            ->get();
 
         return view('orders.track', [
             'order' => $order,
