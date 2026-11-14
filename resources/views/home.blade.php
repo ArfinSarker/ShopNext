@@ -165,22 +165,17 @@
                 <!-- Academic / Proposal Badge -->
                 <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white border-2 border-indigo-200 text-xs font-bold text-indigo-900 mb-6 shadow-sm hover:border-indigo-400 transition-colors">
                     <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span class="text-indigo-700">Digitalizing an Offline Retail Shop</span>
-                    <span class="text-indigo-400">&bull;</span>
-                    <span class="text-emerald-700 font-extrabold">24/7 Live Catalog</span>
+                    <span>{{ $siteSettings['site_badge'] ?? 'Digitalizing an Offline Retail Shop • 24/7 Live Catalog' }}</span>
                 </div>
 
                 <!-- Main Tagline -->
                 <h1 class="text-4xl sm:text-6xl lg:text-7xl font-black font-display text-slate-900 tracking-tight leading-[1.1] mb-6">
-                    Your Favorite Retail Shop, <br>
-                    <span class="text-indigo-600">
-                        Now Online 24/7
-                    </span>
+                    {!! nl2br(e($siteSettings['site_tagline'] ?? "Your Favorite Retail Shop,\nNow Online 24/7")) !!}
                 </h1>
 
                 <!-- Sub-tagline with High-Contrast Text -->
                 <p class="text-base sm:text-xl text-slate-700 leading-relaxed max-w-2xl mx-auto font-medium">
-                    Browse real-time in-store physical inventory, buy instantly with <strong class="text-slate-950 font-bold">1-Click 'Buy Now'</strong> or Cart, and pay securely via <strong class="text-indigo-700 font-bold">SSLCommerz (bKash, Nagad, Cards) or Cash on Delivery</strong>.
+                    {{ $siteSettings['site_sub_tagline'] ?? 'Browse real-time in-store physical inventory, buy instantly with 1-Click Buy Now or Cart, and pay securely via SSLCommerz or Cash on Delivery.' }}
                 </p>
 
                 <!-- Hero Action Buttons: High-Contrast, Colored Borders, Vivid Hover Effects -->
@@ -248,11 +243,11 @@
                             </svg>
                         </div>
                         <div class="flex-1 flex flex-col justify-center">
-                            <h4 class="text-2xl sm:text-3xl font-black font-display text-indigo-950 group-hover:text-indigo-600 transition-colors tracking-tight">24/7 Access</h4>
-                            <p class="text-xs sm:text-sm font-bold text-slate-700 mt-2 leading-snug">Shop Outside Store Hours</p>
+                            <h4 class="text-2xl sm:text-3xl font-black font-display text-indigo-950 group-hover:text-indigo-600 transition-colors tracking-tight">{{ $siteSettings['feature_1_title'] ?? '24/7 Access' }}</h4>
+                            <p class="text-xs sm:text-sm font-bold text-slate-700 mt-2 leading-snug">{{ $siteSettings['feature_1_desc'] ?? 'Shop Outside Store Hours' }}</p>
                         </div>
                         <span class="inline-flex items-center gap-1.5 mt-4 px-3.5 py-1 rounded-full text-xs font-black bg-indigo-200/90 text-indigo-950 border border-indigo-300/90 shadow-xs">
-                            Always Open
+                            {{ $siteSettings['feature_1_badge'] ?? 'Always Open' }}
                         </span>
                     </div>
 
@@ -264,12 +259,12 @@
                             </svg>
                         </div>
                         <div class="flex-1 flex flex-col justify-center">
-                            <h4 class="text-2xl sm:text-3xl font-black font-display text-emerald-900 group-hover:text-emerald-700 transition-colors tracking-tight">Live Stock</h4>
-                            <p class="text-xs sm:text-sm font-bold text-slate-700 mt-2 leading-snug">Real-Time In-Store Inventory</p>
+                            <h4 class="text-2xl sm:text-3xl font-black font-display text-emerald-900 group-hover:text-emerald-700 transition-colors tracking-tight">{{ $siteSettings['feature_2_title'] ?? 'Live Stock' }}</h4>
+                            <p class="text-xs sm:text-sm font-bold text-slate-700 mt-2 leading-snug">{{ $siteSettings['feature_2_desc'] ?? 'Real-Time In-Store Inventory' }}</p>
                         </div>
                         <span class="inline-flex items-center gap-1.5 mt-4 px-3.5 py-1 rounded-full text-xs font-black bg-emerald-200/90 text-emerald-950 border border-emerald-300/90 shadow-xs">
                             <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
-                            Live Sync
+                            {{ $siteSettings['feature_2_badge'] ?? 'Live Sync' }}
                         </span>
                     </div>
 
@@ -281,11 +276,11 @@
                             </svg>
                         </div>
                         <div class="flex-1 flex flex-col justify-center">
-                            <h4 class="text-2xl sm:text-3xl font-black font-display text-blue-900 group-hover:text-blue-700 transition-colors tracking-tight">SSLCommerz</h4>
-                            <p class="text-xs sm:text-sm font-bold text-slate-700 mt-2 leading-snug">Automated bKash &amp; Nagad</p>
+                            <h4 class="text-2xl sm:text-3xl font-black font-display text-blue-900 group-hover:text-blue-700 transition-colors tracking-tight">{{ $siteSettings['feature_3_title'] ?? 'SSLCommerz' }}</h4>
+                            <p class="text-xs sm:text-sm font-bold text-slate-700 mt-2 leading-snug">{{ $siteSettings['feature_3_desc'] ?? 'Automated bKash & Nagad' }}</p>
                         </div>
                         <span class="inline-flex items-center gap-1.5 mt-4 px-3.5 py-1 rounded-full text-xs font-black bg-sky-200/90 text-blue-950 border border-sky-300/90 shadow-xs">
-                            100% Secure
+                            {{ $siteSettings['feature_3_badge'] ?? '100% Secure' }}
                         </span>
                     </div>
 
@@ -297,12 +292,13 @@
                             </svg>
                         </div>
                         <div class="flex-1 flex flex-col justify-center">
-                            <h4 class="text-2xl sm:text-3xl font-black font-display text-amber-950 group-hover:text-amber-700 transition-colors tracking-tight">Buy Now</h4>
-                            <p class="text-xs sm:text-sm font-bold text-slate-700 mt-2 leading-snug">1-Click Direct Checkout</p>
+                            <h4 class="text-2xl sm:text-3xl font-black font-display text-amber-950 group-hover:text-amber-700 transition-colors tracking-tight">{{ $siteSettings['feature_4_title'] ?? 'Buy Now' }}</h4>
+                            <p class="text-xs sm:text-sm font-bold text-slate-700 mt-2 leading-snug">{{ $siteSettings['feature_4_desc'] ?? '1-Click Direct Checkout' }}</p>
                         </div>
                         <span class="inline-flex items-center gap-1.5 mt-4 px-3.5 py-1 rounded-full text-xs font-black bg-amber-200/90 text-amber-950 border border-amber-300/90 shadow-xs">
-                            Instant Order
+                            {{ $siteSettings['feature_4_badge'] ?? 'Instant Order' }}
                         </span>
+                    </div>
                     </div>
 
                 </div>
@@ -1115,7 +1111,7 @@
                         </span>
                     </a>
                     <p class="text-xs text-slate-700 font-semibold leading-relaxed mb-4">
-                        A Web-Based E-Commerce Platform for Digitalizing an Offline Retail Shop. Bridging physical retail store presence with 24/7 online shopping.
+                        {{ $siteSettings['site_description'] ?? 'A Web-Based E-Commerce Platform for Digitalizing an Offline Retail Shop. Bridging physical retail store presence with 24/7 online shopping.' }}
                     </p>
                     <div class="flex flex-wrap gap-1.5 mt-3">
                         <span class="px-2.5 py-1 rounded-lg border text-[10px] font-black shadow-2xs" style="background-color: #e0e7ff; color: #1e1b4b; border-color: #818cf8;">Live In-Store Stock</span>
@@ -1196,13 +1192,13 @@
                     </div>
                     <div class="rounded-2xl p-4 border-2 shadow-sm" style="background-color: #e0e7ff; border-color: #818cf8;">
                         <p class="text-xs text-indigo-950 font-bold mb-1.5">
-                            <strong class="text-indigo-950 font-black">Course:</strong> CSE 3200 (Web Engineering)
+                            <strong class="text-indigo-950 font-black">Course:</strong> {{ $siteSettings['course_code'] ?? 'CSE 3200 (Web Engineering)' }}
                         </p>
                         <p class="text-xs text-indigo-950 font-bold mb-1.5">
-                            <strong class="text-indigo-950 font-black">Institution:</strong> BAUST, Saidpur
+                            <strong class="text-indigo-950 font-black">Institution:</strong> {{ $siteSettings['institution'] ?? 'BAUST, Saidpur' }}
                         </p>
                         <p class="text-xs text-indigo-950 font-bold mb-3">
-                            <strong class="text-indigo-950 font-black">Group:</strong> 03 (Section A, Level 3, Term II)
+                            <strong class="text-indigo-950 font-black">Group:</strong> {{ $siteSettings['academic_group'] ?? 'Group 03 (Section A, Level 3, Term II)' }}
                         </p>
                         <div class="pt-2.5 border-t border-indigo-300">
                             <a href="{{ url('/admin/dashboard') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-white font-black text-xs border-2 shadow-md hover:scale-105 active:scale-95 transition-all" style="background-color: #e11d48; color: #ffffff; border-color: #f43f5e;" title="Admin Access Panel">

@@ -257,4 +257,38 @@ class ShopNextWorkflowTest extends TestCase
         $notFoundResponse->assertStatus(200);
         $notFoundResponse->assertSee('No Order Found');
     }
+
+    public function test_dynamic_platform_settings_management(): void
+    {
+        // 1. Guest is redirected away from admin settings
+        $this->flushSession();
+        $guestResponse = $this->get('/admin/settings');
+        $guestResponse->assertRedirect('/login');
+
+        // 2. Customer cannot access admin settings
+        $customerResponse = $this->actingAs($this->customer)->get('/admin/settings');
+        $customerResponse->assertStatus(403);
+
+        // 3. Admin can access settings
+        $adminResponse = $this->actingAs($this->admin)->get('/admin/settings');
+        $adminResponse->assertStatus(200);
+        $adminResponse->assertSee('Dynamic Platform Settings');
+        $adminResponse->assertSee('platform_settings');
+
+        // 4. Admin updates platform settings
+        $uniqueTagline = 'Dynamic Hero Headline ' . time();
+        $updateResponse = $this->actingAs($this->admin)->post('/admin/settings', [
+            'site_tagline' => $uniqueTagline,
+            'contact_phone' => '01888888888',
+        ]);
+        $updateResponse->assertRedirect();
+        $updateResponse->assertSessionHas('success');
+
+        // 5. Verify database and homepage reflect dynamic update immediately
+        $this->assertEquals($uniqueTagline, \App\Models\PlatformSetting::get('site_tagline'));
+        
+        $homeResponse = $this->get('/');
+        $homeResponse->assertStatus(200);
+        $homeResponse->assertSee($uniqueTagline);
+    }
 }

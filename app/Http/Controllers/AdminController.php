@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Payment;
+use App\Models\PlatformSetting;
 use App\Models\Product;
 use App\Models\Review;
 use App\Models\SellerCommission;
@@ -317,5 +318,32 @@ class AdminController extends Controller
     {
         $review->delete();
         return back()->with('success', 'Review removed.');
+    }
+
+    /**
+     * Platform Site Settings (Stored 100% in database)
+     */
+    public function settings()
+    {
+        if (!Auth::user()->isAdmin()) {
+            abort(403, 'Unauthorized. Admin access required.');
+        }
+
+        $settings = PlatformSetting::orderBy('group')->orderBy('key')->get()->groupBy('group');
+        return view('admin.settings.index', compact('settings'));
+    }
+
+    public function updateSettings(Request $request)
+    {
+        if (!Auth::user()->isAdmin()) {
+            abort(403, 'Unauthorized. Admin access required.');
+        }
+
+        $inputs = $request->except(['_token']);
+        foreach ($inputs as $key => $value) {
+            PlatformSetting::where('key', $key)->update(['value' => $value]);
+        }
+
+        return back()->with('success', 'Platform settings updated successfully in database.');
     }
 }

@@ -129,7 +129,7 @@
                         <span>Shop</span><span class="text-indigo-600 ml-0.5">Next</span>
                     </div>
                     <p class="text-xs text-slate-500 leading-relaxed">
-                        A secure and user-friendly multi-vendor marketplace connecting customers with verified sellers across Bangladesh.
+                        {{ $siteSettings['site_description'] ?? 'A secure and user-friendly multi-vendor marketplace connecting customers with verified sellers across Bangladesh.' }}
                     </p>
                 </div>
 

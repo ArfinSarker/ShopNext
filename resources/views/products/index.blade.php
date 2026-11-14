@@ -10,17 +10,17 @@
         <div>
             <div class="flex items-center gap-2 mb-2">
                 <span class="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-indigo-950 text-indigo-400 border border-indigo-800">
-                    Multi-Vendor Catalog
+                    {{ $siteSettings['products_badge'] ?? 'Multi-Vendor Catalog' }}
                 </span>
                 <span class="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-emerald-950 text-emerald-400 border border-emerald-800">
                     {{ $totalCount }} Listed Products
                 </span>
             </div>
             <h1 class="text-2xl sm:text-4xl font-black font-display tracking-tight text-white">
-                Explore Marketplace Products
+                {{ $siteSettings['products_header_title'] ?? 'Explore Marketplace Products' }}
             </h1>
             <p class="text-xs sm:text-sm font-semibold text-slate-300 mt-2 max-w-2xl leading-relaxed">
-                Discover genuine products from verified sellers with fast delivery, advance delivery charge Cash on Delivery, and SSLCommerz online payments.
+                {{ $siteSettings['products_header_desc'] ?? 'Discover genuine products from verified sellers with fast delivery, advance delivery charge Cash on Delivery, and SSLCommerz online payments.' }}
             </p>
         </div>
 

@@ -43,6 +43,9 @@
             <a href="{{ route('admin.reviews') }}" class="px-4 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs border border-slate-700 transition">
                 ⭐ Reviews
             </a>
+            <a href="{{ route('admin.settings') }}" class="px-4 py-2.5 rounded-2xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 font-bold text-xs border border-indigo-500/30 transition">
+                ⚙️ Site Settings
+            </a>
         </div>
     </div>
 

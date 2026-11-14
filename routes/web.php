@@ -113,5 +113,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/reviews', [AdminController::class, 'reviews'])->name('reviews');
         Route::post('/reviews/{review}/toggle', [AdminController::class, 'toggleReviewApproval'])->name('reviews.toggle');
         Route::delete('/reviews/{review}', [AdminController::class, 'deleteReview'])->name('reviews.delete');
+        Route::get('/settings', [AdminController::class, 'settings'])->name('settings');
+        Route::post('/settings', [AdminController::class, 'updateSettings'])->name('settings.update');
     });
 });
