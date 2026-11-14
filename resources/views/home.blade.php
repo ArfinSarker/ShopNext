@@ -306,19 +306,19 @@
             </div>
 
             <!-- Quick Order Tracking Bar (Section 4.14 of Proposal) -->
-            <div id="track-order" class="scroll-mt-24 max-w-4xl mx-auto mb-10 sm:mb-12">
-                <div class="rounded-3xl p-6 sm:p-9 bg-white border-2 border-indigo-200 shadow-md relative overflow-hidden transition-all duration-300">
+            <div id="track-order" class="scroll-mt-24 max-w-4xl mx-auto mb-14 sm:mb-16">
+                <div class="rounded-3xl p-6 sm:p-9 bg-white border border-slate-200/90 shadow-sm relative overflow-hidden transition-all duration-300">
 
                     <!-- Header -->
                     <div class="mb-7 relative z-10">
-                        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-indigo-200/90 text-indigo-950 border border-indigo-300 shadow-xs mb-2.5">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200 shadow-xs mb-2.5">
                             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                             Live Order Telemetry
                         </div>
-                        <h3 class="text-2xl sm:text-3xl font-black font-display text-indigo-950 tracking-tight">
+                        <h3 class="text-2xl sm:text-3xl font-black font-display text-slate-900 tracking-tight">
                             Track Your Order Status
                         </h3>
-                        <p class="text-xs sm:text-sm text-slate-700 font-semibold mt-1">
+                        <p class="text-xs sm:text-sm text-slate-500 font-medium mt-1">
                             Enter your Order ID to track real-time delivery progress from SSLCommerz payment verification to courier doorstep.
                         </p>
                     </div>
@@ -328,7 +328,7 @@
                         <form onsubmit="handleTrackOrder(event)" class="flex flex-col sm:flex-row items-stretch gap-3">
                             <div class="relative flex-1">
                                 <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                                    <svg class="w-5 h-5 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
+                                    <svg class="w-5 h-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 8.25h13.5m-13.5 7.5h13.5m-1.5-12l-1.5 16.5m-7.5-16.5l-1.5 16.5" />
                                     </svg>
                                 </div>
@@ -337,7 +337,7 @@
                                     type="text" 
                                     placeholder="Enter your Order ID (e.g. SN-2849, SN-1042)..." 
                                     value=""
-                                    class="search-input-field w-full pl-12 pr-4 py-3.5 rounded-2xl bg-white/95 hover:bg-white border-2 border-indigo-300/90 focus:border-indigo-600 focus:bg-white text-indigo-950 placeholder:text-indigo-900/50 text-sm font-normal focus:outline-none focus:ring-2 focus:ring-indigo-600/20 transition shadow-inner"
+                                    class="search-input-field w-full pl-12 pr-4 py-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200 focus:border-indigo-500 focus:bg-white text-slate-900 placeholder:text-slate-400 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition shadow-2xs"
                                     required
                                 >
                             </div>
@@ -346,28 +346,25 @@
                             <button 
                                 type="submit" 
                                 id="trackSubmitBtn"
-                                class="group relative inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm border-2 border-indigo-500 hover:border-indigo-400 shadow-lg shadow-indigo-600/30 hover:shadow-xl hover:shadow-indigo-600/50 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 cursor-pointer shrink-0"
-                                style="background-color: #4f46e5; color: #ffffff;"
+                                class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-md shadow-indigo-600/25 hover:shadow-lg hover:shadow-indigo-600/35 transition-all duration-200 cursor-pointer shrink-0"
                             >
-                                <div class="w-6 h-6 rounded-lg bg-white/20 flex items-center justify-center group-hover:rotate-45 transition-transform duration-300">
-                                    <svg class="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
-                                    </svg>
-                                </div>
+                                <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
+                                </svg>
                                 <span class="tracking-tight">Track Live Order</span>
                             </button>
                         </form>
                     </div>
 
                     <!-- Idle Initial Prompt State (Visible before user searches) -->
-                    <div id="trackingIdleState" class="relative z-10 pt-6 border-t-2 border-indigo-200/70 text-center py-6">
-                        <div class="w-12 h-12 mx-auto rounded-2xl bg-indigo-200/90 text-indigo-700 flex items-center justify-center mb-3 border border-indigo-300 shadow-xs">
+                    <div id="trackingIdleState" class="relative z-10 pt-6 border-t border-slate-100 text-center py-6">
+                        <div class="w-12 h-12 mx-auto rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-3 border border-indigo-100 shadow-2xs">
                             <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
                             </svg>
                         </div>
-                        <h4 class="text-sm sm:text-base font-black text-indigo-950">Enter an Order ID to track real-time status</h4>
-                        <p class="text-xs font-semibold text-slate-600 mt-1 max-w-md mx-auto">
+                        <h4 class="text-sm sm:text-base font-black text-slate-900">Enter an Order ID to track real-time status</h4>
+                        <p class="text-xs font-semibold text-slate-500 mt-1 max-w-md mx-auto">
                             Track payment confirmation, retail store packing, and real-time courier dispatch for any live in-store order.
                         </p>
                     </div>
@@ -518,134 +515,146 @@
             </script>
 
             <!-- Three Primary User Roles (Admin, Customer, Seller) -->
-            <div id="roles" class="scroll-mt-24 mb-10 sm:mb-12">
-                <div class="text-center max-w-xl mx-auto mb-7 sm:mb-8">
-                    <span class="text-xs font-black tracking-wider uppercase text-indigo-600">Role-Based System</span>
-                    <h2 class="text-2xl sm:text-3xl font-extrabold font-display text-slate-900 mt-1">Platform Architecture &amp; Roles</h2>
-                    <p class="text-xs text-slate-600 font-medium mt-1">Designed for seamless collaboration between Admin, Sellers, and Customers</p>
+            <div id="roles" class="scroll-mt-24 mb-14 sm:mb-16">
+                <div class="text-center max-w-xl mx-auto mb-10">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black tracking-wider uppercase bg-indigo-50 text-indigo-700 border border-indigo-200/80 mb-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span>
+                        Role-Based System
+                    </span>
+                    <h2 class="text-2xl sm:text-4xl font-black font-display text-slate-900 tracking-tight">Platform Architecture &amp; Roles</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 font-medium mt-1.5">Designed for seamless collaboration between Admin, Sellers, and Customers</p>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
                     
                     <!-- Role 1: Admin / Shop Owner -->
-                    <div class="rounded-3xl p-7 sm:p-8 bg-rose-50 border-2 border-rose-200 hover:border-rose-500 shadow-md transition-all duration-300 hover:-translate-y-2 flex flex-col justify-between relative overflow-hidden group">
-                        
+                    <div class="rounded-3xl p-7 sm:p-8 bg-white border border-slate-200/90 hover:border-rose-300 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between relative overflow-hidden group">
                         <div>
-                            <div class="w-14 h-14 rounded-2xl bg-rose-600 text-white flex items-center justify-center mb-6 shadow-md shadow-rose-600/35 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300" style="background-color: #e11d48; color: #ffffff;">
-                                <svg class="w-7 h-7 text-white" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
+                            <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 border border-rose-100 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform duration-300 shadow-2xs">
+                                <svg class="w-6 h-6 text-rose-600" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
                                 </svg>
                             </div>
-                            <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-rose-200/90 border border-rose-300 text-rose-950 shadow-xs">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-rose-50 border border-rose-200 text-rose-700">
                                 <span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>
                                 Admin / Shop Owner
                             </span>
-                            <h3 class="text-2xl sm:text-3xl font-black font-display text-rose-950 group-hover:text-rose-700 transition-colors tracking-tight mt-3 mb-2">
+                            <h3 class="text-xl sm:text-2xl font-black font-display text-slate-900 group-hover:text-rose-600 transition-colors tracking-tight mt-3 mb-2">
                                 Admin Dashboard
                             </h3>
-                            <p class="text-sm text-slate-700 leading-relaxed font-semibold mb-6">
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed font-medium mb-6">
                                 Central control over product catalog CRUD, category organization, daily/monthly sales statistics, low-stock alerts, and user management.
                             </p>
-                            <div class="space-y-2.5 mb-8 text-xs font-bold text-slate-800">
+                            <div class="space-y-2.5 mb-8 text-xs font-semibold text-slate-700">
                                 <div class="flex items-center gap-2.5">
-                                    <span class="w-2 h-2 rounded-full bg-rose-600 shrink-0"></span>
+                                    <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                                    </svg>
                                     <span>Product CRUD &amp; Category management</span>
                                 </div>
                                 <div class="flex items-center gap-2.5">
-                                    <span class="w-2 h-2 rounded-full bg-rose-600 shrink-0"></span>
+                                    <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                                    </svg>
                                     <span>Daily &amp; monthly sales analytics</span>
                                 </div>
                             </div>
                         </div>
 
                         <div>
-                            <a href="{{ auth()->check() && auth()->user()->role === 'admin' ? url('/admin/dashboard') : route('login') }}" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs sm:text-sm border-2 border-rose-500 hover:border-rose-400 shadow-md shadow-rose-600/30 hover:shadow-xl hover:shadow-rose-600/40 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 cursor-pointer" style="background-color: #e11d48; color: #ffffff;">
-                                <span>{{ auth()->check() && auth()->user()->role === 'admin' ? 'Open Admin Dashboard' : 'Admin Login' }}</span>
-                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                            <a href="{{ auth()->check() && auth()->user()->role === 'admin' ? url('/admin/dashboard') : route('login') }}" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer group/btn">
+                                <svg class="w-4 h-4 text-rose-400 group-hover/btn:scale-110 transition-transform" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
                                 </svg>
+                                <span>{{ auth()->check() && auth()->user()->role === 'admin' ? 'Open Admin Dashboard' : 'Admin Login' }}</span>
                             </a>
                         </div>
                     </div>
 
                     <!-- Role 2: Customer / Shopper -->
-                    <div class="rounded-3xl p-7 sm:p-8 bg-indigo-50 border-2 border-indigo-200 hover:border-indigo-500 shadow-md transition-all duration-300 hover:-translate-y-2 flex flex-col justify-between relative overflow-hidden group">
-
+                    <div class="rounded-3xl p-7 sm:p-8 bg-white border border-slate-200/90 hover:border-indigo-300 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between relative overflow-hidden group">
                         <div>
-                            <div class="w-14 h-14 rounded-2xl bg-indigo-600 text-white flex items-center justify-center mb-6 shadow-md shadow-indigo-600/35 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300" style="background-color: #4f46e5; color: #ffffff;">
-                                <svg class="w-7 h-7 text-white" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
+                            <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 border border-indigo-100 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform duration-300 shadow-2xs">
+                                <svg class="w-6 h-6 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
                                 </svg>
                             </div>
-                            <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-indigo-200/90 border border-indigo-300 text-indigo-950 shadow-xs">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-indigo-50 border border-indigo-200 text-indigo-700">
                                 <span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span>
                                 Customer Portal
                             </span>
-                            <h3 class="text-2xl sm:text-3xl font-black font-display text-indigo-950 group-hover:text-indigo-700 transition-colors tracking-tight mt-3 mb-2">
+                            <h3 class="text-xl sm:text-2xl font-black font-display text-slate-900 group-hover:text-indigo-600 transition-colors tracking-tight mt-3 mb-2">
                                 Customer Shopping
                             </h3>
-                            <p class="text-sm text-slate-700 leading-relaxed font-semibold mb-6">
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed font-medium mb-6">
                                 Browse physical shop items remotely, check stock status in real-time, purchase via Buy Now or Cart, and write verified customer reviews.
                             </p>
-                            <div class="space-y-2.5 mb-8 text-xs font-bold text-slate-800">
+                            <div class="space-y-2.5 mb-8 text-xs font-semibold text-slate-700">
                                 <div class="flex items-center gap-2.5">
-                                    <span class="w-2 h-2 rounded-full bg-indigo-600 shrink-0"></span>
+                                    <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                                    </svg>
                                     <span>Instant 1-click 'Buy Now' &amp; Cart checkout</span>
                                 </div>
                                 <div class="flex items-center gap-2.5">
-                                    <span class="w-2 h-2 rounded-full bg-indigo-600 shrink-0"></span>
+                                    <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                                    </svg>
                                     <span>Order history &amp; real-time tracking</span>
                                 </div>
                             </div>
                         </div>
 
                         <div>
-                            <a href="{{ route('register') }}" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm border-2 border-indigo-500 hover:border-indigo-400 shadow-md shadow-indigo-600/30 hover:shadow-xl hover:shadow-indigo-600/40 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 cursor-pointer" style="background-color: #4f46e5; color: #ffffff;">
-                                <span>Register Customer Account</span>
-                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                            <a href="{{ auth()->check() ? route('customer.dashboard') : route('register') }}" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-indigo-600/25 hover:shadow-lg hover:shadow-indigo-600/35 transition-all duration-200 cursor-pointer group/btn">
+                                <svg class="w-4 h-4 text-indigo-200 group-hover/btn:scale-110 transition-transform" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
                                 </svg>
+                                <span>{{ auth()->check() ? 'My Customer Dashboard' : 'Register Customer Account' }}</span>
                             </a>
                         </div>
                     </div>
 
                     <!-- Role 3: Seller / Merchant -->
-                    <div class="rounded-3xl p-7 sm:p-8 bg-purple-50 border-2 border-purple-200 hover:border-purple-500 shadow-md transition-all duration-300 hover:-translate-y-2 flex flex-col justify-between relative overflow-hidden group">
-
+                    <div class="rounded-3xl p-7 sm:p-8 bg-white border border-slate-200/90 hover:border-violet-300 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between relative overflow-hidden group">
                         <div>
-                            <div class="w-14 h-14 rounded-2xl bg-purple-600 text-white flex items-center justify-center mb-6 shadow-md shadow-purple-600/35 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300" style="background-color: #7c3aed; color: #ffffff;">
-                                <svg class="w-7 h-7 text-white" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
+                            <div class="w-12 h-12 rounded-2xl bg-violet-50 text-violet-600 border border-violet-100 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform duration-300 shadow-2xs">
+                                <svg class="w-6 h-6 text-violet-600" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 21v-7.5a.75.75 0 01.75-.75h3a.75.75 0 01.75.75V21m-4.5 0H2.36m11.14 0H18m0 0h3.64m-1.39 0V9.349m-16.5 11.65V9.35m0 0a3.001 3.001 0 003.75-.615A2.993 2.993 0 009 9.35c.664-.476 1.157-1.18 1.406-1.99a3 3 0 005.188 0c.25.81.742 1.514 1.406 1.99a2.993 2.993 0 003.75.615zM3.75 6.75h16.5" />
                                 </svg>
                             </div>
-                            <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-purple-200/90 border border-purple-300 text-purple-950 shadow-xs">
-                                <span class="w-1.5 h-1.5 rounded-full bg-purple-600"></span>
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-violet-50 border border-violet-200 text-violet-700">
+                                <span class="w-1.5 h-1.5 rounded-full bg-violet-600"></span>
                                 Seller / Merchant
                             </span>
-                            <h3 class="text-2xl sm:text-3xl font-black font-display text-purple-950 group-hover:text-purple-700 transition-colors tracking-tight mt-3 mb-2">
+                            <h3 class="text-xl sm:text-2xl font-black font-display text-slate-900 group-hover:text-violet-600 transition-colors tracking-tight mt-3 mb-2">
                                 Seller Dashboard
                             </h3>
-                            <p class="text-sm text-slate-700 leading-relaxed font-semibold mb-6">
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed font-medium mb-6">
                                 Dedicated merchant hub to manage retail products, update stock quantities in real-time, process incoming store orders, and view sales revenue.
                             </p>
-                            <div class="space-y-2.5 mb-8 text-xs font-bold text-slate-800">
+                            <div class="space-y-2.5 mb-8 text-xs font-semibold text-slate-700">
                                 <div class="flex items-center gap-2.5">
-                                    <span class="w-2 h-2 rounded-full bg-purple-600 shrink-0"></span>
+                                    <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                                    </svg>
                                     <span>Product listing &amp; live inventory stock control</span>
                                 </div>
                                 <div class="flex items-center gap-2.5">
-                                    <span class="w-2 h-2 rounded-full bg-purple-600 shrink-0"></span>
+                                    <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                                    </svg>
                                     <span>Order fulfillment &amp; sales revenue tracking</span>
                                 </div>
                             </div>
                         </div>
 
                         <div>
-                            <a href="{{ auth()->check() && (auth()->user()->role === 'seller' || auth()->user()->role === 'admin') ? url('/seller/dashboard') : route('login') }}" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-xs sm:text-sm border-2 border-purple-500 hover:border-purple-400 shadow-md shadow-purple-600/30 hover:shadow-xl hover:shadow-purple-600/40 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 cursor-pointer" style="background-color: #7c3aed; color: #ffffff;">
-                                <span>{{ auth()->check() && auth()->user()->role === 'seller' ? 'Open Seller Dashboard' : 'Seller Access' }}</span>
-                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                            <a href="{{ auth()->check() && (auth()->user()->role === 'seller' || auth()->user()->role === 'admin') ? url('/seller/dashboard') : route('login') }}" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer group/btn">
+                                <svg class="w-4 h-4 text-violet-400 group-hover/btn:scale-110 transition-transform" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 21v-7.5a.75.75 0 01.75-.75h3a.75.75 0 01.75.75V21m-4.5 0H2.36m11.14 0H18m0 0h3.64m-1.39 0V9.349m-16.5 11.65V9.35m0 0a3.001 3.001 0 003.75-.615A2.993 2.993 0 009 9.35c.664-.476 1.157-1.18 1.406-1.99a3 3 0 005.188 0c.25.81.742 1.514 1.406 1.99a2.993 2.993 0 003.75.615zM3.75 6.75h16.5" />
                                 </svg>
+                                <span>{{ auth()->check() && auth()->user()->role === 'seller' ? 'Open Seller Dashboard' : 'Seller Access' }}</span>
                             </a>
                         </div>
                     </div>
@@ -666,12 +675,23 @@
                         <p class="text-sm text-slate-600 font-medium mt-1">Available in our physical retail store &bull; Order online with 1-Click Buy Now</p>
                     </div>
 
-                    <!-- Category Filter Tabs (Section 4.2): Non-White, 2px Borders & Flip Hover -->
+                    <!-- Category Filter Tabs: Clean, Modern Floating Pills -->
                     <div class="flex flex-wrap items-center gap-2">
-                        <button class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black border-2 border-indigo-500 shadow-md shadow-indigo-600/30 hover:scale-105 transition-all duration-200 cursor-pointer" style="background-color: #4f46e5; color: #ffffff;">All Items</button>
-                        <button class="px-5 py-2.5 rounded-xl bg-indigo-100/90 hover:bg-indigo-600 text-indigo-950 hover:text-white text-xs font-extrabold border-2 border-indigo-300/90 hover:border-indigo-600 shadow-xs hover:shadow-md hover:shadow-indigo-600/25 transition-all duration-200 hover:-translate-y-0.5 cursor-pointer">Smart Electronics</button>
-                        <button class="px-5 py-2.5 rounded-xl bg-indigo-100/90 hover:bg-indigo-600 text-indigo-950 hover:text-white text-xs font-extrabold border-2 border-indigo-300/90 hover:border-indigo-600 shadow-xs hover:shadow-md hover:shadow-indigo-600/25 transition-all duration-200 hover:-translate-y-0.5 cursor-pointer">Audio &amp; Sound</button>
-                        <button class="px-5 py-2.5 rounded-xl bg-indigo-100/90 hover:bg-indigo-600 text-indigo-950 hover:text-white text-xs font-extrabold border-2 border-indigo-300/90 hover:border-indigo-600 shadow-xs hover:shadow-md hover:shadow-indigo-600/25 transition-all duration-200 hover:-translate-y-0.5 cursor-pointer">Accessories</button>
+                        <a href="{{ route('home') }}#products" class="px-4 py-2 rounded-full bg-indigo-600 text-white text-xs font-black shadow-sm transition-all cursor-pointer">All Items</a>
+                        @if(isset($categories) && count($categories) > 0)
+                            @foreach($categories->take(5) as $cat)
+                                @php
+                                    $catName = is_object($cat) ? $cat->name : $cat;
+                                @endphp
+                                <a href="{{ route('products.index', ['category' => $catName]) }}" class="px-4 py-2 rounded-full bg-white hover:bg-slate-50 text-slate-700 hover:text-indigo-600 text-xs font-bold border border-slate-200/90 shadow-2xs hover:shadow-xs transition-all cursor-pointer">
+                                    {{ $catName }}
+                                </a>
+                            @endforeach
+                        @else
+                            <a href="{{ route('products.index', ['category' => 'Smart Electronics']) }}" class="px-4 py-2 rounded-full bg-white hover:bg-slate-50 text-slate-700 hover:text-indigo-600 text-xs font-bold border border-slate-200/90 shadow-2xs hover:shadow-xs transition-all cursor-pointer">Smart Electronics</a>
+                            <a href="{{ route('products.index', ['category' => 'Audio & Sound']) }}" class="px-4 py-2 rounded-full bg-white hover:bg-slate-50 text-slate-700 hover:text-indigo-600 text-xs font-bold border border-slate-200/90 shadow-2xs hover:shadow-xs transition-all cursor-pointer">Audio &amp; Sound</a>
+                            <a href="{{ route('products.index', ['category' => 'Accessories']) }}" class="px-4 py-2 rounded-full bg-white hover:bg-slate-50 text-slate-700 hover:text-indigo-600 text-xs font-bold border border-slate-200/90 shadow-2xs hover:shadow-xs transition-all cursor-pointer">Accessories</a>
+                        @endif
                     </div>
                 </div>
 
@@ -683,9 +703,9 @@
                     @endphp
 
                     @forelse($displayProducts as $prod)
-                        <div class="rounded-3xl p-5 bg-white border-2 border-slate-200 hover:border-indigo-600 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-2 flex flex-col justify-between relative overflow-hidden group">
+                        <div class="rounded-3xl p-5 bg-white border border-slate-200/90 hover:border-indigo-400 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between relative overflow-hidden group">
                             <div>
-                                <div class="relative w-full aspect-square rounded-2xl overflow-hidden bg-slate-100 mb-4 border border-slate-200">
+                                <div class="relative w-full aspect-square rounded-2xl overflow-hidden bg-slate-100 mb-4 border border-slate-100">
                                     <img 
                                         src="{{ $prod->image_url ?: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600' }}" 
                                         alt="{{ $prod->name }}" 
@@ -783,36 +803,33 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                     
                     <!-- 1. SSLCommerz Payment Gateway -->
-                    <div class="rounded-3xl p-6 bg-indigo-50 border-2 border-indigo-200 hover:border-indigo-600 shadow-xl shadow-indigo-950/5 hover:shadow-2xl hover:shadow-indigo-500/25 transition-all duration-300 hover:-translate-y-2 flex flex-col justify-between relative overflow-hidden group">
-
+                    <div class="rounded-3xl p-6 bg-white border border-slate-200/90 hover:border-indigo-300 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between relative overflow-hidden group">
                         <div>
                             <!-- Header Row with High-Contrast Icon & Brand Pills -->
                             <div class="flex items-center justify-between mb-5">
-                                <div class="w-14 h-14 rounded-2xl flex items-center justify-center border-2 border-indigo-400 shadow-lg shadow-indigo-600/35 group-hover:scale-110 transition-transform shrink-0" style="background-color: #4338ca; color: #ffffff;">
-                                    <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="color: #ffffff; stroke: #ffffff;">
-                                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill="rgba(255, 255, 255, 0.25)" />
-                                        <path d="m9 12 2 2 4-4" stroke-width="2.8" />
+                                <div class="w-12 h-12 rounded-2xl flex items-center justify-center bg-indigo-50 text-indigo-600 border border-indigo-100 group-hover:scale-110 transition-transform shadow-2xs shrink-0">
+                                    <svg class="w-6 h-6 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill="rgba(79, 70, 229, 0.12)" />
+                                        <path d="m9 12 2 2 4-4" stroke-width="2.5" />
                                     </svg>
                                 </div>
-                                <div class="flex items-center gap-1.5">
-                                    <span class="px-2.5 py-1 rounded-lg border text-[10px] font-black tracking-wider shadow-2xs" style="background-color: #e0e7ff; color: #312e81; border-color: #a5b4fc;">
-                                        GATEWAY
-                                    </span>
-                                </div>
+                                <span class="px-2.5 py-1 rounded-lg text-[10px] font-black tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                    GATEWAY
+                                </span>
                             </div>
 
-                            <h3 class="text-xl font-black text-slate-900 mb-1 group-hover:text-indigo-600 transition">
+                            <h3 class="text-lg font-black text-slate-900 mb-1 group-hover:text-indigo-600 transition">
                                 SSLCommerz Gateway
                             </h3>
-                            <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider text-indigo-700 mb-2.5">
+                            <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-indigo-600 mb-2">
                                 Automated IPN Callback
                             </span>
-                            <p class="text-xs text-slate-600 font-medium leading-relaxed mb-4">
+                            <p class="text-xs text-slate-500 font-medium leading-relaxed mb-4">
                                 Bangladesh's pioneer licensed payment gateway. Direct instant automated IPN order confirmation with zero manual delay.
                             </p>
 
                             <!-- Key Benefit Bullets -->
-                            <div class="space-y-2 pt-2 border-t border-indigo-200/60 mb-4 text-xs font-bold text-slate-700">
+                            <div class="space-y-2 pt-3 border-t border-slate-100 mb-4 text-xs font-semibold text-slate-700">
                                 <div class="flex items-center gap-2">
                                     <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
@@ -829,58 +846,57 @@
                         </div>
 
                         <!-- Card Footer -->
-                        <div class="pt-4 mt-2 border-t-2 border-indigo-200/80 flex items-center justify-between text-[11px] font-black text-indigo-950">
-                            <span class="flex items-center gap-1.5">
-                                <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
+                        <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] font-bold text-slate-600">
+                            <span class="flex items-center gap-1.5 text-emerald-600 font-black">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                                 Instant Verified
                             </span>
-                            <span class="px-2 py-0.5 rounded-md bg-indigo-200/80 text-indigo-900 border border-indigo-300 text-[10px]">PCI-DSS</span>
+                            <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-bold">PCI-DSS</span>
                         </div>
                     </div>
 
                     <!-- 2. bKash & Nagad (Via SSLCommerz) -->
-                    <div class="rounded-3xl p-6 bg-pink-50 border-2 border-pink-200 hover:border-pink-600 shadow-xl shadow-pink-950/5 hover:shadow-2xl hover:shadow-pink-500/25 transition-all duration-300 hover:-translate-y-2 flex flex-col justify-between relative overflow-hidden group">
-
+                    <div class="rounded-3xl p-6 bg-white border border-slate-200/90 hover:border-pink-300 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between relative overflow-hidden group">
                         <div>
                             <!-- Header Row with High-Contrast Icon & Brand Pills -->
                             <div class="flex items-center justify-between mb-5">
-                                <div class="w-14 h-14 rounded-2xl flex items-center justify-center border-2 border-pink-400 shadow-lg shadow-pink-600/35 group-hover:scale-110 transition-transform shrink-0" style="background-color: #e11d48; color: #ffffff;">
-                                    <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="color: #ffffff; stroke: #ffffff;">
-                                        <rect x="5" y="2" width="14" height="20" rx="3" fill="rgba(255, 255, 255, 0.25)" />
-                                        <circle cx="12" cy="18" r="1.3" fill="#ffffff" stroke="none" />
-                                        <path d="M9 7h6M9 10.5h4" stroke-width="2.5" />
+                                <div class="w-12 h-12 rounded-2xl flex items-center justify-center bg-pink-50 text-pink-600 border border-pink-100 group-hover:scale-110 transition-transform shadow-2xs shrink-0">
+                                    <svg class="w-6 h-6 text-pink-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="5" y="2" width="14" height="20" rx="3" fill="rgba(219, 39, 119, 0.12)" />
+                                        <circle cx="12" cy="18" r="1.3" fill="currentColor" stroke="none" />
+                                        <path d="M9 7h6M9 10.5h4" stroke-width="2.2" />
                                     </svg>
                                 </div>
                                 <div class="flex items-center gap-1">
-                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-black tracking-wide border shadow-2xs" style="background-color: #fdf2f8; color: #be185d; border-color: #fbcfe8;">
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-black tracking-wide bg-pink-50 text-pink-700 border border-pink-200">
                                         bKash
                                     </span>
-                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-black tracking-wide border shadow-2xs" style="background-color: #fff7ed; color: #c2410c; border-color: #fed7aa;">
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-black tracking-wide bg-amber-50 text-amber-700 border border-amber-200">
                                         Nagad
                                     </span>
                                 </div>
                             </div>
 
-                            <h3 class="text-xl font-black text-slate-900 mb-1 group-hover:text-pink-600 transition">
+                            <h3 class="text-lg font-black text-slate-900 mb-1 group-hover:text-pink-600 transition">
                                 bKash &amp; Nagad
                             </h3>
-                            <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider text-pink-700 mb-2.5">
+                            <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-pink-600 mb-2">
                                 Seamless OTP/PIN Checkout
                             </span>
-                            <p class="text-xs text-slate-600 font-medium leading-relaxed mb-4">
+                            <p class="text-xs text-slate-500 font-medium leading-relaxed mb-4">
                                 Fast mobile wallet checkout. Automated pop-up with your official OTP and PIN; no manual TrxID entry required.
                             </p>
 
                             <!-- Key Benefit Bullets -->
-                            <div class="space-y-2 pt-2 border-t border-pink-200/60 mb-4 text-xs font-bold text-slate-700">
+                            <div class="space-y-2 pt-3 border-t border-slate-100 mb-4 text-xs font-semibold text-slate-700">
                                 <div class="flex items-center gap-2">
-                                    <svg class="w-4 h-4 text-pink-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                                    <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                                     </svg>
                                     <span>Direct Mobile Wallet Flow</span>
                                 </div>
                                 <div class="flex items-center gap-2">
-                                    <svg class="w-4 h-4 text-pink-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                                    <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                                     </svg>
                                     <span>0% Extra Payment Fee</span>
@@ -889,60 +905,58 @@
                         </div>
 
                         <!-- Card Footer -->
-                        <div class="pt-4 mt-2 border-t-2 border-pink-200/80 flex items-center justify-between text-[11px] font-black text-pink-950">
-                            <span class="flex items-center gap-1.5">
-                                <span class="w-2 h-2 rounded-full bg-pink-600 animate-pulse"></span>
+                        <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] font-bold text-slate-600">
+                            <span class="flex items-center gap-1.5 text-pink-600 font-black">
+                                <span class="w-2 h-2 rounded-full bg-pink-500 animate-pulse"></span>
                                 OTP / PIN Flow
                             </span>
-                            <span class="px-2 py-0.5 rounded-md bg-pink-200/80 text-pink-900 border border-pink-300 text-[10px]">MFS Instant</span>
+                            <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-bold">MFS Instant</span>
                         </div>
                     </div>
 
                     <!-- 3. Visa, Mastercard & Internet Banking -->
-                    <div class="rounded-3xl p-6 bg-sky-50 border-2 border-sky-200 hover:border-sky-600 shadow-xl shadow-sky-950/5 hover:shadow-2xl hover:shadow-sky-500/25 transition-all duration-300 hover:-translate-y-2 flex flex-col justify-between relative overflow-hidden group">
-
+                    <div class="rounded-3xl p-6 bg-white border border-slate-200/90 hover:border-sky-300 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between relative overflow-hidden group">
                         <div>
                             <!-- Header Row with High-Contrast Icon & Brand Pills -->
                             <div class="flex items-center justify-between mb-5">
-                                <div class="w-14 h-14 rounded-2xl flex items-center justify-center border-2 border-sky-400 shadow-lg shadow-sky-600/35 group-hover:scale-110 transition-transform shrink-0" style="background-color: #0284c7; color: #ffffff;">
-                                    <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="color: #ffffff; stroke: #ffffff;">
-                                        <rect x="2" y="5" width="20" height="14" rx="3" fill="rgba(255, 255, 255, 0.25)" />
-                                        <line x1="2" y1="10" x2="22" y2="10" stroke-width="2.8" />
-                                        <rect x="5" y="14" width="4" height="2.5" rx="0.5" fill="#ffffff" stroke="none" />
-                                        <circle cx="15" cy="15.25" r="1.5" fill="#ffffff" stroke="none" />
-                                        <circle cx="17.5" cy="15.25" r="1.5" fill="rgba(255, 255, 255, 0.7)" stroke="none" />
+                                <div class="w-12 h-12 rounded-2xl flex items-center justify-center bg-sky-50 text-sky-600 border border-sky-100 group-hover:scale-110 transition-transform shadow-2xs shrink-0">
+                                    <svg class="w-6 h-6 text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="2" y="5" width="20" height="14" rx="3" fill="rgba(2, 132, 199, 0.12)" />
+                                        <line x1="2" y1="10" x2="22" y2="10" stroke-width="2.2" />
+                                        <circle cx="15" cy="15" r="1.5" fill="currentColor" stroke="none" />
+                                        <circle cx="17.5" cy="15" r="1.5" fill="rgba(2, 132, 199, 0.6)" stroke="none" />
                                     </svg>
                                 </div>
                                 <div class="flex items-center gap-1">
-                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-black tracking-wide border shadow-2xs" style="background-color: #eff6ff; color: #1d4ed8; border-color: #bfdbfe;">
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-black tracking-wide bg-sky-50 text-sky-700 border border-sky-200">
                                         VISA
                                     </span>
-                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-black tracking-wide border shadow-2xs" style="background-color: #fff1f2; color: #be123c; border-color: #fecdd3;">
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-black tracking-wide bg-rose-50 text-rose-700 border border-rose-200">
                                         MC
                                     </span>
                                 </div>
                             </div>
 
-                            <h3 class="text-xl font-black text-slate-900 mb-1 group-hover:text-sky-600 transition">
+                            <h3 class="text-lg font-black text-slate-900 mb-1 group-hover:text-sky-600 transition">
                                 Cards &amp; NetBanking
                             </h3>
-                            <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider text-sky-700 mb-2.5">
+                            <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-sky-600 mb-2">
                                 Debit, Credit &amp; Banking
                             </span>
-                            <p class="text-xs text-slate-600 font-medium leading-relaxed mb-4">
+                            <p class="text-xs text-slate-500 font-medium leading-relaxed mb-4">
                                 Supports all Bangladeshi local and international bank cards, with 3D-Secure two-factor SMS OTP authentication.
                             </p>
 
                             <!-- Key Benefit Bullets -->
-                            <div class="space-y-2 pt-2 border-t border-sky-200/60 mb-4 text-xs font-bold text-slate-700">
+                            <div class="space-y-2 pt-3 border-t border-slate-100 mb-4 text-xs font-semibold text-slate-700">
                                 <div class="flex items-center gap-2">
-                                    <svg class="w-4 h-4 text-sky-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                                    <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                                     </svg>
                                     <span>Visa, Mastercard &amp; AMEX</span>
                                 </div>
                                 <div class="flex items-center gap-2">
-                                    <svg class="w-4 h-4 text-sky-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                                    <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                                     </svg>
                                     <span>Bank-Grade 3D-Secure 2.0</span>
@@ -951,48 +965,45 @@
                         </div>
 
                         <!-- Card Footer -->
-                        <div class="pt-4 mt-2 border-t-2 border-sky-200/80 flex items-center justify-between text-[11px] font-black text-sky-950">
-                            <span class="flex items-center gap-1.5">
-                                <span class="w-2 h-2 rounded-full bg-sky-600 animate-pulse"></span>
+                        <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] font-bold text-slate-600">
+                            <span class="flex items-center gap-1.5 text-sky-600 font-black">
+                                <span class="w-2 h-2 rounded-full bg-sky-500 animate-pulse"></span>
                                 3D-Secure 2.0
                             </span>
-                            <span class="px-2 py-0.5 rounded-md bg-sky-200/80 text-sky-900 border border-sky-300 text-[10px]">All BD Banks</span>
+                            <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-bold">All BD Banks</span>
                         </div>
                     </div>
 
                     <!-- 4. Cash on Delivery (COD) -->
-                    <div class="rounded-3xl p-6 bg-emerald-50 border-2 border-emerald-200 hover:border-emerald-600 shadow-xl shadow-emerald-950/5 hover:shadow-2xl hover:shadow-emerald-500/25 transition-all duration-300 hover:-translate-y-2 flex flex-col justify-between relative overflow-hidden group">
-
+                    <div class="rounded-3xl p-6 bg-white border border-slate-200/90 hover:border-emerald-300 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between relative overflow-hidden group">
                         <div>
                             <!-- Header Row with High-Contrast Icon & Brand Pills -->
                             <div class="flex items-center justify-between mb-5">
-                                <div class="w-14 h-14 rounded-2xl flex items-center justify-center border-2 border-emerald-400 shadow-lg shadow-emerald-600/35 group-hover:scale-110 transition-transform shrink-0" style="background-color: #059669; color: #ffffff;">
-                                    <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="color: #ffffff; stroke: #ffffff;">
-                                        <rect x="2" y="6" width="20" height="12" rx="2.5" fill="rgba(255, 255, 255, 0.25)" />
-                                        <circle cx="12" cy="12" r="3" fill="rgba(255, 255, 255, 0.4)" stroke-width="2.2" />
-                                        <line x1="6" y1="9.5" x2="6" y2="14.5" stroke-width="2.5" />
-                                        <line x1="18" y1="9.5" x2="18" y2="14.5" stroke-width="2.5" />
+                                <div class="w-12 h-12 rounded-2xl flex items-center justify-center bg-emerald-50 text-emerald-600 border border-emerald-100 group-hover:scale-110 transition-transform shadow-2xs shrink-0">
+                                    <svg class="w-6 h-6 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="2" y="6" width="20" height="12" rx="2.5" fill="rgba(5, 150, 105, 0.12)" />
+                                        <circle cx="12" cy="12" r="3" fill="rgba(5, 150, 105, 0.3)" stroke-width="2" />
+                                        <line x1="6" y1="9.5" x2="6" y2="14.5" stroke-width="2.2" />
+                                        <line x1="18" y1="9.5" x2="18" y2="14.5" stroke-width="2.2" />
                                     </svg>
                                 </div>
-                                <div class="flex items-center gap-1.5">
-                                    <span class="px-2.5 py-1 rounded-lg border text-[10px] font-black tracking-wider shadow-2xs" style="background-color: #d1fae5; color: #065f46; border-color: #a7f3d0;">
-                                        DOORSTEP PAY
-                                    </span>
-                                </div>
+                                <span class="px-2.5 py-1 rounded-lg text-[10px] font-black tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    DOORSTEP PAY
+                                </span>
                             </div>
 
-                            <h3 class="text-xl font-black text-slate-900 mb-1 group-hover:text-emerald-600 transition">
+                            <h3 class="text-lg font-black text-slate-900 mb-1 group-hover:text-emerald-600 transition">
                                 Cash on Delivery
                             </h3>
-                            <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 mb-2.5">
+                            <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-emerald-600 mb-2">
                                 Pay Upon Delivery
                             </span>
-                            <p class="text-xs text-slate-600 font-medium leading-relaxed mb-4">
+                            <p class="text-xs text-slate-500 font-medium leading-relaxed mb-4">
                                 Inspect your parcel first upon rider arrival, verify your products, and pay in cash directly. Zero advance risk.
                             </p>
 
                             <!-- Key Benefit Bullets -->
-                            <div class="space-y-2 pt-2 border-t border-emerald-200/60 mb-4 text-xs font-bold text-slate-700">
+                            <div class="space-y-2 pt-3 border-t border-slate-100 mb-4 text-xs font-semibold text-slate-700">
                                 <div class="flex items-center gap-2">
                                     <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
@@ -1009,82 +1020,72 @@
                         </div>
 
                         <!-- Card Footer -->
-                        <div class="pt-4 mt-2 border-t-2 border-emerald-200/80 flex items-center justify-between text-[11px] font-black text-emerald-950">
-                            <span class="flex items-center gap-1.5">
-                                <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
+                        <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] font-bold text-slate-600">
+                            <span class="flex items-center gap-1.5 text-emerald-600 font-black">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                                 Zero Advance
                             </span>
-                            <span class="px-2 py-0.5 rounded-md bg-emerald-200/80 text-emerald-900 border border-emerald-300 text-[10px]">Nationwide</span>
+                            <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-bold">Nationwide</span>
                         </div>
                     </div>
 
                 </div>
 
                 <!-- Bottom Security & Trust Ribbon -->
-                <div class="mt-8 rounded-3xl p-5 sm:p-6 bg-indigo-50 border-2 border-indigo-200 shadow-lg shadow-indigo-950/5 flex flex-wrap items-center justify-between gap-5 relative overflow-hidden">
-
+                <div class="mt-8 rounded-3xl p-6 bg-white border border-slate-200/90 shadow-sm flex flex-wrap items-center justify-between gap-5 relative overflow-hidden">
                     <div class="flex items-center gap-4 relative z-10">
-                        <div class="w-13 h-13 rounded-2xl flex items-center justify-center border-2 border-emerald-400 shadow-md shadow-emerald-600/30 shrink-0" style="background-color: #059669; color: #ffffff; width: 52px; height: 52px;">
-                            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke-width="2.4" stroke="currentColor" style="color: #ffffff;">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center shrink-0 shadow-2xs">
+                            <svg class="w-6 h-6 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
                             </svg>
                         </div>
                         <div>
-                            <h4 class="text-sm sm:text-base font-black text-slate-900 flex items-center gap-2 flex-wrap">
-                                <span>100% Bank-Grade Encrypted &amp; Secured Transactions</span>
-                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black border tracking-wide" style="background-color: #d1fae5; color: #065f46; border-color: #a7f3d0;">
-                                    VERIFIED
-                                </span>
-                            </h4>
-                            <p class="text-xs text-slate-600 font-semibold mt-0.5">
-                                All digital payments are processed through SSLCommerz with 256-bit SSL encryption. We never store customer card PIN or CVV.
-                            </p>
+                            <h4 class="text-sm font-black text-slate-900 tracking-tight">100% Protected Transactions</h4>
+                            <p class="text-xs text-slate-500 font-medium mt-0.5">TLS 1.3 256-bit SSL encrypted • Instant SMS &amp; Email order notifications</p>
                         </div>
                     </div>
 
-                    <div class="flex items-center gap-2.5 text-xs font-black relative z-10 flex-wrap">
-                        <span class="px-3.5 py-2 rounded-xl border shadow-2xs flex items-center gap-2" style="background-color: #e0e7ff; color: #312e81; border-color: #a5b4fc;">
-                            <span class="w-2 h-2 rounded-full bg-indigo-600 animate-pulse"></span>
+                    <div class="flex flex-wrap items-center gap-2 relative z-10 text-xs font-bold text-slate-700">
+                        <span class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/90 flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                            SSLCommerz Certified
+                        </span>
+                        <span class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/90 flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                             PCI-DSS Compliant
                         </span>
-                        <span class="px-3.5 py-2 rounded-xl border shadow-2xs flex items-center gap-2" style="background-color: #d1fae5; color: #065f46; border-color: #a7f3d0;">
-                            <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                        <span class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/90 flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                             Bangladesh Bank Regulated
                         </span>
                     </div>
                 </div>
             </div>
 
-            <!-- Call to Action Banner: Clean High-Contrast Light Theme -->
-            <div class="relative rounded-3xl overflow-hidden p-6 sm:p-10 lg:p-12 mb-6 sm:mb-8 bg-indigo-50 border-2 border-indigo-200 shadow-2xl shadow-indigo-950/10">
-                
+            <!-- Call to Action Banner: Premium Modern Dark Slate Theme -->
+            <div class="relative rounded-3xl overflow-hidden p-8 sm:p-12 mb-8 bg-slate-900 text-white border border-slate-800 shadow-2xl">
                 <div class="relative z-10 max-w-2xl">
-                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-black tracking-wide bg-indigo-200/90 text-indigo-950 border border-indigo-300 shadow-xs mb-4">
-                        <span class="w-2 h-2 rounded-full bg-indigo-600 animate-pulse"></span>
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wide bg-indigo-950/80 text-indigo-400 border border-indigo-800/80 shadow-xs mb-4">
+                        <span class="w-2 h-2 rounded-full bg-indigo-400 animate-pulse"></span>
                         <span>Digitalizing Offline Retail &bull; Seamless E-Commerce</span>
                     </div>
 
-                    <h2 class="text-3xl sm:text-5xl font-black font-display text-slate-900 mb-4 leading-tight tracking-tight">
+                    <h2 class="text-2xl sm:text-4xl font-black font-display text-white mb-3 leading-tight tracking-tight">
                         Experience hassle-free retail shopping today
                     </h2>
 
-                    <p class="text-sm sm:text-base text-slate-600 font-semibold mb-6 leading-relaxed">
+                    <p class="text-xs sm:text-sm text-slate-300 font-medium mb-6 leading-relaxed">
                         Say goodbye to store visit queues and unavailable items. Check live stock, place orders from home, and enjoy fast home delivery.
                     </p>
                     
-                    <div class="flex flex-wrap items-center gap-4">
-                        <a href="{{ route('register') }}" class="group inline-flex items-center gap-3 px-8 py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm sm:text-base border-2 border-emerald-500 hover:border-emerald-400 shadow-xl shadow-emerald-600/35 hover:shadow-2xl hover:shadow-emerald-600/50 hover:-translate-y-1 hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer" style="background-color: #059669; color: #ffffff;" title="Create Free Account">
-                            <span class="tracking-tight">Create Free Account</span>
-                            <div class="w-6 h-6 rounded-lg bg-white/20 flex items-center justify-center group-hover:translate-x-1.5 transition-all duration-300">
-                                <svg class="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke-width="2.8" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-                                </svg>
-                            </div>
-                        </a>
-                        <a href="{{ route('login') }}" class="inline-flex items-center gap-2.5 px-8 py-4 rounded-2xl bg-indigo-100/90 hover:bg-indigo-200 text-indigo-950 font-black text-sm sm:text-base border-2 border-indigo-300/90 hover:border-indigo-400 shadow-md hover:shadow-xl hover:shadow-indigo-600/30 transition-all duration-300 hover:-translate-y-1 hover:scale-105 active:scale-95 cursor-pointer group/signin" style="background-color: #e0e7ff; color: #1e1b4b;" title="Customer Sign In">
-                            <svg class="w-4 h-4 text-indigo-600 group-hover/signin:text-indigo-950 transition-colors" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
+                    <div class="flex flex-wrap items-center gap-3">
+                        <a href="{{ route('register') }}" class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-indigo-600/30 transition-all duration-200 cursor-pointer" title="Create Free Account">
+                            <span>Create Free Account</span>
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
                             </svg>
+                        </a>
+                        <a href="{{ route('login') }}" class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs sm:text-sm border border-white/20 transition-all duration-200 cursor-pointer" title="Customer Sign In">
                             <span>Customer Sign In</span>
                         </a>
                     </div>
@@ -1094,28 +1095,27 @@
         </div>
     </main>
 
-    <!-- Footer: Premium High-Contrast Light Theme Footer (BAUST CSE 3200) -->
-    <footer class="border-t-2 py-14 sm:py-16 text-xs text-slate-800 relative overflow-hidden" style="background-color: #e8edf3; border-color: #cbd5e1;">
-
+    <!-- Footer: Clean Modern Platform Footer (BAUST CSE 3200) -->
+    <footer class="bg-white border-t border-slate-200 py-14 sm:py-16 text-xs text-slate-600 relative overflow-hidden">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <div class="grid grid-cols-1 md:grid-cols-4 gap-8 lg:gap-10 mb-12">
                 
                 <!-- Column 1: Brand & Offline Retail Mission -->
                 <div class="md:col-span-1">
                     <a href="{{ url('/') }}" class="flex items-center gap-2.5 mb-4 group inline-flex">
-                        <div class="w-10 h-10 rounded-2xl flex items-center justify-center font-black text-white text-base border-2 shadow-md shrink-0" style="background-color: #4338ca; color: #ffffff; border-color: #6366f1;">
+                        <div class="w-10 h-10 rounded-2xl flex items-center justify-center font-black text-white text-base bg-indigo-600 border border-indigo-500 shadow-xs shrink-0">
                             SN
                         </div>
                         <span class="text-2xl font-black font-display text-slate-900 tracking-tight">
                             Shop<span class="text-indigo-600">Next</span>
                         </span>
                     </a>
-                    <p class="text-xs text-slate-700 font-semibold leading-relaxed mb-4">
+                    <p class="text-xs text-slate-500 font-medium leading-relaxed mb-4">
                         {{ $siteSettings['site_description'] ?? 'A Web-Based E-Commerce Platform for Digitalizing an Offline Retail Shop. Bridging physical retail store presence with 24/7 online shopping.' }}
                     </p>
                     <div class="flex flex-wrap gap-1.5 mt-3">
-                        <span class="px-2.5 py-1 rounded-lg border text-[10px] font-black shadow-2xs" style="background-color: #e0e7ff; color: #1e1b4b; border-color: #818cf8;">Live In-Store Stock</span>
-                        <span class="px-2.5 py-1 rounded-lg border text-[10px] font-black shadow-2xs" style="background-color: #e0e7ff; color: #1e1b4b; border-color: #818cf8;">1-Click Buy Now</span>
+                        <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200/80">Live In-Store Stock</span>
+                        <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200/80">1-Click Buy Now</span>
                     </div>
                 </div>
 
@@ -1127,29 +1127,29 @@
                     </div>
                     <ul class="space-y-3">
                         <li>
-                            <a href="#products" class="hover:text-indigo-600 text-slate-800 font-extrabold transition flex items-center gap-2 group">
-                                <span class="w-2 h-2 rounded-full bg-indigo-600 group-hover:scale-125 transition-transform"></span>
+                            <a href="#products" class="hover:text-indigo-600 text-slate-600 font-semibold transition flex items-center gap-2 group">
+                                <span class="w-1.5 h-1.5 rounded-full bg-slate-300 group-hover:bg-indigo-600 transition-colors"></span>
                                 <span>Browse In-Store Products</span>
                             </a>
                         </li>
                         <li>
-                            <a href="{{ auth()->check() ? route('orders.track') : '#track-order' }}" class="hover:text-indigo-600 text-slate-800 font-extrabold transition flex items-center justify-between group">
+                            <a href="{{ auth()->check() ? route('orders.track') : '#track-order' }}" class="hover:text-indigo-600 text-slate-600 font-semibold transition flex items-center justify-between group">
                                 <span class="flex items-center gap-2">
-                                    <span class="w-2 h-2 rounded-full bg-emerald-600 group-hover:scale-125 transition-transform"></span>
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                                     <span>Track Order by ID</span>
                                 </span>
-                                <span class="text-[10px] font-black px-2.5 py-0.5 rounded-md border shadow-2xs" style="background-color: #059669; color: #ffffff; border-color: #10b981;">LIVE</span>
+                                <span class="text-[10px] font-black px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">LIVE</span>
                             </a>
                         </li>
                         <li>
-                            <a href="{{ route('register') }}" class="hover:text-indigo-600 text-slate-800 font-extrabold transition flex items-center gap-2 group">
-                                <span class="w-2 h-2 rounded-full bg-indigo-600 group-hover:scale-125 transition-transform"></span>
+                            <a href="{{ route('register') }}" class="hover:text-indigo-600 text-slate-600 font-semibold transition flex items-center gap-2 group">
+                                <span class="w-1.5 h-1.5 rounded-full bg-slate-300 group-hover:bg-indigo-600 transition-colors"></span>
                                 <span>Customer Sign Up (Free)</span>
                             </a>
                         </li>
                         <li>
-                            <a href="{{ route('login') }}" class="hover:text-indigo-600 text-slate-800 font-extrabold transition flex items-center gap-2 group">
-                                <span class="w-2 h-2 rounded-full bg-indigo-600 group-hover:scale-125 transition-transform"></span>
+                            <a href="{{ route('login') }}" class="hover:text-indigo-600 text-slate-600 font-semibold transition flex items-center gap-2 group">
+                                <span class="w-1.5 h-1.5 rounded-full bg-slate-300 group-hover:bg-indigo-600 transition-colors"></span>
                                 <span>Customer Sign In</span>
                             </a>
                         </li>
@@ -1164,21 +1164,21 @@
                     </div>
                     <ul class="space-y-3">
                         <li>
-                            <a href="#payments" class="hover:text-indigo-600 text-slate-800 font-extrabold transition flex items-center justify-between group">
+                            <a href="#payments" class="hover:text-indigo-600 text-slate-600 font-semibold transition flex items-center justify-between group">
                                 <span class="flex items-center gap-2">
-                                    <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+                                    <span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span>
                                     <span>SSLCommerz</span>
                                 </span>
-                                <span class="text-[10px] font-black px-2 py-0.5 rounded-md border shadow-2xs" style="background-color: #e0e7ff; color: #1e1b4b; border-color: #6366f1;">Online</span>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200">Online</span>
                             </a>
                         </li>
                         <li>
-                            <a href="#payments" class="hover:text-emerald-600 text-slate-800 font-extrabold transition flex items-center justify-between group">
+                            <a href="#payments" class="hover:text-emerald-600 text-slate-600 font-semibold transition flex items-center justify-between group">
                                 <span class="flex items-center gap-2">
-                                    <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
                                     <span>Cash on Delivery (COD)</span>
                                 </span>
-                                <span class="text-[10px] font-black px-2 py-0.5 rounded-md border shadow-2xs" style="background-color: #d1fae5; color: #022c22; border-color: #059669;">COD</span>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">COD</span>
                             </a>
                         </li>
                     </ul>
@@ -1190,7 +1190,7 @@
                         <span class="w-1.5 h-4 rounded-full bg-rose-600"></span>
                         <h4 class="font-black text-slate-900 uppercase tracking-wider text-xs">Project Information</h4>
                     </div>
-                    <div class="rounded-2xl p-4 border-2 shadow-sm" style="background-color: #e0e7ff; border-color: #818cf8;">
+                    <div class="rounded-2xl p-4 border border-indigo-100 bg-indigo-50/50 shadow-2xs">
                         <p class="text-xs text-indigo-950 font-bold mb-1.5">
                             <strong class="text-indigo-950 font-black">Course:</strong> {{ $siteSettings['course_code'] ?? 'CSE 3200 (Web Engineering)' }}
                         </p>
@@ -1200,10 +1200,10 @@
                         <p class="text-xs text-indigo-950 font-bold mb-3">
                             <strong class="text-indigo-950 font-black">Group:</strong> {{ $siteSettings['academic_group'] ?? 'Group 03 (Section A, Level 3, Term II)' }}
                         </p>
-                        <div class="pt-2.5 border-t border-indigo-300">
-                            <a href="{{ url('/admin/dashboard') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-white font-black text-xs border-2 shadow-md hover:scale-105 active:scale-95 transition-all" style="background-color: #e11d48; color: #ffffff; border-color: #f43f5e;" title="Admin Access Panel">
+                        <div class="pt-2.5 border-t border-indigo-200/60">
+                            <a href="{{ url('/admin/dashboard') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-white font-extrabold text-xs bg-slate-900 hover:bg-slate-800 shadow-sm transition-all" title="Admin Access Panel">
                                 <span>Admin Access Panel</span>
-                                <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                                <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
                                 </svg>
                             </a>
@@ -1214,9 +1214,9 @@
             </div>
 
             <!-- Bottom Sub-Footer Bar -->
-            <div class="pt-8 border-t-2 flex items-center justify-center text-center" style="border-color: #cbd5e1;">
-                <p class="text-slate-800 font-bold text-xs text-center">
-                    &copy; {{ date('Y') }} <span class="text-indigo-950 font-black">ShopNext</span>. All rights reserved.
+            <div class="pt-8 border-t border-slate-100 flex items-center justify-center text-center">
+                <p class="text-slate-500 font-medium text-xs text-center">
+                    &copy; {{ date('Y') }} <span class="text-slate-800 font-black">{{ $siteSettings['site_name'] ?? 'ShopNext' }}</span>. All rights reserved.
                 </p>
             </div>
         </div>
