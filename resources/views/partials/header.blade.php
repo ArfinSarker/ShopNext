@@ -1,12 +1,13 @@
 <!-- ShopNext Premium Unified Application Navigation Header -->
 <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs transition-all duration-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3 lg:gap-4">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3 lg:gap-6">
         
-        <!-- Left: Sidebar Drawer Toggle & Brand Logo -->
+        <!-- Left: Mobile Sidebar Drawer Toggle & Brand Logo -->
         <div class="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
+            <!-- Mobile Toggle Button (Visible only on mobile/tablet where left sidebar is not docked) -->
             <button type="button" 
                     onclick="toggleShopNextSidebar()" 
-                    class="p-2.5 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 border border-slate-200 transition flex items-center justify-center shrink-0 cursor-pointer shadow-xs group" 
+                    class="lg:hidden p-2.5 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 border border-slate-200 transition flex items-center justify-center shrink-0 cursor-pointer shadow-xs group" 
                     title="Open Navigation Menu">
                 <svg class="w-5 h-5 text-slate-700 group-hover:text-indigo-600 transition" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5M3.75 17.25h16.5" />
@@ -35,23 +36,23 @@
             </a>
         </div>
 
-        <!-- Center-Left: Controlled Search Bar (Desktop) -->
-        <form action="{{ route('products.index') }}" method="GET" class="hidden md:flex items-center shrink-0">
-            <div class="relative w-40 lg:w-48 xl:w-56">
+        <!-- Center: Search Bar (Desktop) -->
+        <form action="{{ route('products.index') }}" method="GET" class="hidden md:flex items-center flex-1 max-w-xs xl:max-w-sm">
+            <div class="relative w-full">
                 <input 
                     type="text" 
                     name="search" 
                     value="{{ request('search') }}"
-                    placeholder="Search products..." 
-                    class="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-100/90 border border-slate-200 focus:border-indigo-500 focus:bg-white text-slate-800 placeholder:text-slate-400 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition shadow-inner"
+                    placeholder="Search products, brands..." 
+                    class="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-100/90 border border-slate-200 focus:border-indigo-500 focus:bg-white text-slate-800 placeholder:text-slate-400 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition shadow-inner"
                 >
-                <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
                 </svg>
             </div>
         </form>
 
-        <!-- Center: Clean Cohesive Pill Navigation Links with Icons -->
+        <!-- Center-Right: Core Store Navigation Links -->
         <nav class="hidden lg:flex items-center gap-1.5 xl:gap-2">
             <a href="{{ route('home') }}" class="h-9 px-3 rounded-xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap {{ request()->routeIs('home') ? 'bg-indigo-600 text-white shadow-xs' : 'bg-slate-100 hover:bg-slate-200/80 text-slate-700 hover:text-indigo-600 border border-slate-200/50' }}">
                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
@@ -76,22 +77,10 @@
                 <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                 <span>Track Order</span>
             </a>
-            <a href="{{ url('/#roles') }}" class="hidden xl:flex h-9 px-3 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200/80 text-slate-700 hover:text-indigo-600 border border-slate-200/50 transition items-center gap-1.5 whitespace-nowrap">
-                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
-                </svg>
-                <span>How It Works</span>
-            </a>
-            <a href="{{ url('/#payments') }}" class="hidden xl:flex h-9 px-3 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200/80 text-slate-700 hover:text-indigo-600 border border-slate-200/50 transition items-center gap-1.5 whitespace-nowrap">
-                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" />
-                </svg>
-                <span>Payments</span>
-            </a>
         </nav>
 
         <!-- Right: Cart & Authentication Actions -->
-        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
             @php
                 $globalCartCount = 0;
                 if (auth()->check()) {
@@ -104,9 +93,9 @@
             <!-- Cart Button -->
             <a href="{{ route('cart.index') }}" 
                id="quickCartBtn"
-               class="relative h-9 w-9 sm:h-10 sm:w-10 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 hover:text-indigo-600 transition flex items-center justify-center shrink-0 border border-slate-200/70" 
+               class="relative h-10 w-10 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 hover:text-indigo-600 transition flex items-center justify-center shrink-0 border border-slate-200/70" 
                title="View Shopping Cart">
-                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.148a.75.75 0 00-.718-.977H5.25m2.25 8.125l-1.05-5.25m0 0l-.383-1.437M7.5 14.25L5.106 5.25m0 0H3.75M16.5 19.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zm-7.5 0a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" />
                 </svg>
                 @if($globalCartCount > 0)
@@ -117,32 +106,8 @@
             </a>
 
             @auth
-                @if(auth()->user()->isAdmin())
-                    <a href="{{ route('admin.dashboard') }}" class="h-9 sm:h-10 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-xs transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
-                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6a7.5 7.5 0 107.5 7.5h-7.5V6z" />
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5H21A7.5 7.5 0 0013.5 3v7.5z" />
-                        </svg>
-                        <span>Admin Panel</span>
-                    </a>
-                @elseif(auth()->user()->isSeller())
-                    <a href="{{ route('seller.dashboard') }}" class="h-9 sm:h-10 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-xs transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
-                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 21v-7.5a.75.75 0 01.75-.75h3a.75.75 0 01.75.75V21m-4.5 0H2.36m11.14 0H18m0 0h3.64m-1.39 0V9.349m-16.5 11.651V9.35m0 0a3.001 3.001 0 003.75-.614A2.993 2.993 0 009 9.35c.75 0 1.453-.277 2-.741a2.993 2.993 0 002 .741 2.993 2.993 0 002-.741 3.001 3.001 0 003.75.614z" />
-                        </svg>
-                        <span>Seller Hub</span>
-                    </a>
-                @else
-                    <a href="{{ route('customer.dashboard') }}" class="h-9 sm:h-10 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
-                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
-                        </svg>
-                        <span>My Dashboard</span>
-                    </a>
-                @endif
-
                 <!-- User Profile Chip -->
-                <a href="{{ route('customer.profile') }}" class="hidden md:inline-flex items-center gap-1.5 h-9 sm:h-10 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200/70 transition shrink-0 group" title="View Profile">
+                <a href="{{ route('customer.profile') }}" class="inline-flex items-center gap-2 h-10 px-3 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200/70 transition shrink-0 group" title="View Profile">
                     <div class="w-6 h-6 rounded-full font-bold text-[10px] text-white flex items-center justify-center shrink-0 {{ auth()->user()->isAdmin() ? 'bg-rose-600' : (auth()->user()->isSeller() ? 'bg-purple-600' : 'bg-indigo-600') }}">
                         {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
                     </div>
@@ -152,7 +117,7 @@
                 <!-- Logout Button -->
                 <form action="{{ route('logout') }}" method="POST" class="inline m-0 shrink-0">
                     @csrf
-                    <button type="submit" class="h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-600 border border-slate-200/70 hover:border-rose-200 text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer" title="Log Out">
+                    <button type="submit" class="h-10 px-3 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-600 border border-slate-200/70 hover:border-rose-200 text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer" title="Log Out">
                         <svg class="w-4 h-4 text-slate-500 hover:text-rose-600 transition" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
                         </svg>
@@ -160,10 +125,10 @@
                     </button>
                 </form>
             @else
-                <a href="{{ route('login') }}" class="h-9 sm:h-10 px-3.5 rounded-xl text-xs font-bold text-slate-700 hover:text-indigo-600 hover:bg-slate-100 transition whitespace-nowrap shrink-0 flex items-center">
+                <a href="{{ route('login') }}" class="h-10 px-3.5 rounded-xl text-xs font-bold text-slate-700 hover:text-indigo-600 hover:bg-slate-100 transition whitespace-nowrap shrink-0 flex items-center">
                     Sign In
                 </a>
-                <a href="{{ route('register') }}" class="h-9 sm:h-10 px-3.5 rounded-xl text-xs font-bold text-white shadow-xs transition hover:bg-indigo-700 bg-indigo-600 whitespace-nowrap shrink-0 flex items-center">
+                <a href="{{ route('register') }}" class="h-10 px-3.5 rounded-xl text-xs font-bold text-white shadow-xs transition hover:bg-indigo-700 bg-indigo-600 whitespace-nowrap shrink-0 flex items-center">
                     Register
                 </a>
             @endauth
