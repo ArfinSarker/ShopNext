@@ -133,7 +133,7 @@
     <!-- Main Content Body -->
     <main class="flex-1 ambient-light-bg relative overflow-hidden">
         
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-8 pb-8 sm:pb-10 relative z-10">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-8 pb-8 sm:pb-10 relative z-10">
 
             @if(session('success'))
                 <div class="mb-6 p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-300 text-emerald-900 text-sm font-bold flex items-center justify-between shadow-sm">
@@ -1115,7 +1115,7 @@
 
     <!-- Footer: Clean Modern Platform Footer (BAUST CSE 3200) -->
     <footer class="bg-white border-t border-slate-200 py-14 sm:py-16 text-xs text-slate-600 relative overflow-hidden">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <div class="grid grid-cols-1 md:grid-cols-4 gap-8 lg:gap-10 mb-12">
                 
                 <!-- Column 1: Brand & Offline Retail Mission -->

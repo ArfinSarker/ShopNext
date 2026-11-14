@@ -70,7 +70,7 @@
     @include('partials.header')
 
     <!-- Flash Messages (MVC Session Notifications) -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4 w-full">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-4 w-full">
         @if (session('success'))
             <div class="p-4 mb-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-emerald-900 flex items-center justify-between shadow-sm">
                 <div class="flex items-center gap-3">
@@ -116,13 +116,13 @@
     </div>
 
     <!-- Main Content Slot -->
-    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         @yield('content')
     </main>
 
     <!-- Footer (Section 4.23 & 4.24) -->
     <footer class="mt-auto bg-white border-t border-slate-200 py-12 w-full">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
                 <div>
                     <div class="flex items-center text-xl font-black font-display text-slate-900 mb-3">

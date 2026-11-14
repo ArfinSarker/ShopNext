@@ -3,7 +3,7 @@
 @section('title', 'Admin Centralized Control Hub - ShopNext')
 
 @section('content')
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
     <!-- Top Admin Header -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8 rounded-3xl p-6 sm:p-8 text-white bg-slate-900 border border-slate-800 shadow-xl">

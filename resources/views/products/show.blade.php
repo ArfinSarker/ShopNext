@@ -3,7 +3,7 @@
 @section('title', $product->name . ' - ShopNext')
 
 @section('content')
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
     <!-- Breadcrumbs Navigation -->
     <nav class="flex items-center gap-2 text-xs font-semibold text-slate-500 mb-6">

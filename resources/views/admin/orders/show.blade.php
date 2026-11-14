@@ -3,7 +3,7 @@
 @section('title', 'Manage Order #' . $order->order_number . ' - ShopNext Admin')
 
 @section('content')
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <div class="flex items-center justify-between mb-8">
         <div>
             <div class="text-xs font-bold text-slate-500 mb-1">
