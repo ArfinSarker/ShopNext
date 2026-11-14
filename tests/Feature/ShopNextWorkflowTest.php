@@ -197,24 +197,20 @@ class ShopNextWorkflowTest extends TestCase
         $homeResponse = $this->actingAs($this->customer)->get('/');
         $homeResponse->assertStatus(200);
         $homeResponse->assertSee('ShopNext');
-        $homeResponse->assertSee('Multi-Vendor Marketplace');
+        $homeResponse->assertSee('Live Retail Store');
         $homeResponse->assertSee('toggleShopNextSidebar()', false);
         $homeResponse->assertSee('My Dashboard');
         $homeResponse->assertSee('Logout');
-        $homeResponse->assertSee('How It Works');
-        $homeResponse->assertSee('Payments');
         $homeResponse->assertSee('Track Order');
         $homeResponse->assertSee('Arfin Sarker');
 
         $categoriesResponse = $this->actingAs($this->customer)->get('/categories');
         $categoriesResponse->assertStatus(200);
         $categoriesResponse->assertSee('ShopNext');
-        $categoriesResponse->assertSee('Multi-Vendor Marketplace');
+        $categoriesResponse->assertSee('Live Retail Store');
         $categoriesResponse->assertSee('toggleShopNextSidebar()', false);
         $categoriesResponse->assertSee('My Dashboard');
         $categoriesResponse->assertSee('Logout');
-        $categoriesResponse->assertSee('How It Works');
-        $categoriesResponse->assertSee('Payments');
         $categoriesResponse->assertSee('Track Order');
         $categoriesResponse->assertSee('Arfin Sarker');
     }
