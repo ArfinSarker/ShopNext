@@ -115,22 +115,10 @@
         @endif
     </div>
 
-    <!-- Two-Column Application Layout: Left Sidebar + Main Content -->
-    <div class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col lg:flex-row gap-6 lg:gap-8 items-start">
-        
-        <!-- Permanent Left Sidebar Navigation (Desktop) -->
-        <aside class="hidden lg:block w-72 shrink-0">
-            <div class="sticky top-24 bg-slate-900 text-slate-100 rounded-3xl p-5 shadow-sm border border-slate-800">
-                @include('partials.sidebar-nav')
-            </div>
-        </aside>
-
-        <!-- Dynamic Main Content Area -->
-        <main class="flex-1 min-w-0 w-full">
-            @yield('content')
-        </main>
-
-    </div>
+    <!-- Main Content Slot -->
+    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        @yield('content')
+    </main>
 
     <!-- Footer (Section 4.23 & 4.24) -->
     <footer class="mt-auto bg-white border-t border-slate-200 py-12 w-full">

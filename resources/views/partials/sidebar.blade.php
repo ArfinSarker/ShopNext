@@ -1,13 +1,13 @@
-<!-- ShopNext Mobile Slide-Over Left Sidebar Navigation Drawer -->
+<!-- ShopNext Slide-Over Left Sidebar Navigation Drawer -->
 <div id="shopnextSidebarBackdrop" 
      onclick="toggleShopNextSidebar()" 
-     class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 transition-opacity duration-300 opacity-0 pointer-events-none lg:hidden"
+     class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 transition-opacity duration-300 opacity-0 pointer-events-none"
      aria-hidden="true">
 </div>
 
 <aside id="shopnextSidebar" 
-       class="fixed top-0 left-0 bottom-0 w-80 max-w-[85vw] bg-slate-900 text-slate-100 z-50 shadow-2xl flex flex-col transform -translate-x-full transition-transform duration-300 ease-in-out border-r border-slate-800 lg:hidden"
-       aria-label="Mobile Sidebar Navigation">
+       class="fixed top-0 left-0 bottom-0 w-80 max-w-[85vw] bg-slate-900 text-slate-100 z-50 shadow-2xl flex flex-col transform -translate-x-full transition-transform duration-300 ease-in-out border-r border-slate-800"
+       aria-label="Sidebar Navigation">
     
     <!-- Sidebar Header -->
     <div class="p-5 border-b border-slate-800 flex items-center justify-between gap-3 bg-slate-950/80 shrink-0">
