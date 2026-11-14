@@ -290,5 +290,9 @@ class ShopNextWorkflowTest extends TestCase
         $homeResponse = $this->get('/');
         $homeResponse->assertStatus(200);
         $homeResponse->assertSee($uniqueTagline);
+
+        // 6. Restore original settings so tests do not pollute live database storefront
+        \App\Models\PlatformSetting::set('site_tagline', 'Your Favorite Retail Shop, Now Online 24/7');
+        \App\Models\PlatformSetting::set('contact_phone', '01700000000');
     }
 }
