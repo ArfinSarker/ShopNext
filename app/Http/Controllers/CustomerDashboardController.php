@@ -142,7 +142,12 @@ class CustomerDashboardController extends Controller
     public function profile()
     {
         $user = Auth::user();
-        return view('customer.profile', compact('user'));
+        $counts = [
+            'all' => Order::where('customer_id', $user->id)->count(),
+            'cart' => CartItem::where('user_id', $user->id)->sum('quantity'),
+            'reviews' => Review::where('user_id', $user->id)->count(),
+        ];
+        return view('customer.profile', compact('user', 'counts'));
     }
 
     public function updateProfile(Request $request)
