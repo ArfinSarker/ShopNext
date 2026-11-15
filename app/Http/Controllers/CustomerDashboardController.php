@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Models\Review;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 
 class CustomerDashboardController extends Controller
 {
@@ -157,7 +158,31 @@ class CustomerDashboardController extends Controller
 
         $user->update($request->only('name', 'phone', 'address', 'city'));
 
-        return back()->with('success', 'Your profile details have been saved successfully.');
+        return back()->with('success', 'Your profile details have been saved successfully.')->with('profile_success', 'Your profile details have been saved successfully.');
+    }
+
+    /**
+     * Update Account Password (Security)
+     */
+    public function updatePassword(Request $request)
+    {
+        $request->validate([
+            'current_password' => ['required', 'current_password'],
+            'password' => ['required', 'string', 'min:6', 'confirmed'],
+        ], [
+            'current_password.required' => 'Please enter your current password.',
+            'current_password.current_password' => 'The provided current password does not match our records.',
+            'password.required' => 'Please enter a new password.',
+            'password.min' => 'The new password must be at least 6 characters.',
+            'password.confirmed' => 'The password confirmation does not match.',
+        ]);
+
+        $user = Auth::user();
+        $user->update([
+            'password' => Hash::make($request->password),
+        ]);
+
+        return back()->with('password_success', 'Your password has been changed successfully!');
     }
 
     /**

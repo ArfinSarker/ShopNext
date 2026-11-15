@@ -364,4 +364,45 @@ class ShopNextWorkflowTest extends TestCase
         // Clean up
         \App\Models\CartItem::where('user_id', $this->customer->id)->delete();
     }
+
+    public function test_customer_can_change_password_with_valid_current_password(): void
+    {
+        $this->actingAs($this->customer);
+
+        // 1. Invalid current password fails
+        $wrongCurrent = $this->post('/customer/password', [
+            'current_password' => 'wrong_password_123',
+            'password' => 'brandnewpass123',
+            'password_confirmation' => 'brandnewpass123',
+        ]);
+        $wrongCurrent->assertSessionHasErrors('current_password');
+
+        // 2. Mismatched confirmation fails
+        $mismatched = $this->post('/customer/password', [
+            'current_password' => 'secret',
+            'password' => 'brandnewpass123',
+            'password_confirmation' => 'does_not_match',
+        ]);
+        $mismatched->assertSessionHasErrors('password');
+
+        // 3. Valid current password and confirmation succeeds
+        $success = $this->post('/customer/password', [
+            'current_password' => 'secret',
+            'password' => 'brandnewpass123',
+            'password_confirmation' => 'brandnewpass123',
+        ]);
+        $success->assertRedirect();
+        $success->assertSessionHas('password_success');
+
+        // 4. Verify user can log in with new password
+        $this->post('/logout');
+        $loginWithNewPass = $this->post('/login', [
+            'email' => $this->customer->email,
+            'password' => 'brandnewpass123',
+        ]);
+        $loginWithNewPass->assertRedirect();
+
+        // 5. Restore original password for test consistency
+        $this->customer->update(['password' => \Illuminate\Support\Facades\Hash::make('secret')]);
+    }
 }

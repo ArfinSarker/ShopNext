@@ -72,6 +72,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/customer/orders/{order}/cancel', [CustomerDashboardController::class, 'cancelOrder'])->name('customer.orders.cancel');
     Route::get('/customer/profile', [CustomerDashboardController::class, 'profile'])->name('customer.profile');
     Route::post('/customer/profile', [CustomerDashboardController::class, 'updateProfile'])->name('customer.profile.update');
+    Route::post('/customer/password', [CustomerDashboardController::class, 'updatePassword'])->name('customer.password.update');
     Route::get('/customer/reviews', [CustomerDashboardController::class, 'reviews'])->name('customer.reviews');
     Route::post('/customer/reviews', [CustomerDashboardController::class, 'submitReview'])->name('customer.reviews.submit');
 
