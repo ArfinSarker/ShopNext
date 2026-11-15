@@ -304,7 +304,7 @@
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
+            <table class="w-full text-left text-xs min-w-[880px]">
                 <thead class="bg-slate-50/80 text-slate-500 uppercase tracking-wider font-extrabold text-[11px] border-b border-slate-100">
                     <tr>
                         <th class="px-6 py-4">Order ID &amp; Date</th>
@@ -319,41 +319,48 @@
                 </thead>
                 <tbody class="divide-y divide-slate-100 font-medium text-slate-700">
                     @forelse($recentOrderItems as $item)
+                        @php
+                            $productUrl = $item->product ? route('products.show', $item->product) : '#';
+                        @endphp
                         <tr class="hover:bg-slate-50/60 transition-colors">
-                            <td class="px-6 py-4">
+                            <td class="px-6 py-4 whitespace-nowrap">
                                 <span class="font-extrabold text-slate-900 block font-mono text-xs">
                                     #{{ $item->order->order_number ?? 'N/A' }}
                                 </span>
-                                <span class="text-[10px] text-slate-400 font-medium">
-                                    {{ $item->created_at->format('M d, Y &bull; h:i A') }}
+                                <span class="text-[11px] text-slate-400 font-medium flex items-center gap-1 mt-0.5">
+                                    <span>{{ $item->created_at->format('M d, Y') }}</span>
+                                    <span>&bull;</span>
+                                    <span>{{ $item->created_at->format('h:i A') }}</span>
                                 </span>
                             </td>
-                            <td class="px-6 py-4">
-                                <div class="font-bold text-slate-900 line-clamp-1 max-w-xs hover:text-purple-600 transition">
+                            <td class="px-6 py-4 min-w-[200px] max-w-xs">
+                                <a href="{{ $productUrl }}" class="font-bold text-slate-900 line-clamp-2 hover:text-purple-600 transition leading-snug">
                                     {{ $item->product_name }}
-                                </div>
-                                <div class="text-[10px] text-slate-400 font-mono mt-0.5">
-                                    SKU: {{ $item->product_sku ?? 'N/A' }}
+                                </a>
+                                <div class="text-[10px] text-slate-400 font-mono mt-1">
+                                    <span class="bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded border border-slate-200/80">SKU: {{ $item->product_sku ?? 'N/A' }}</span>
                                 </div>
                             </td>
-                            <td class="px-6 py-4 text-slate-600">
-                                <span class="font-bold text-slate-800">{{ $item->quantity }} pcs</span>
-                                @if($item->selected_size)
-                                    <span class="ml-1 px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-slate-700 text-[10px] font-bold">
-                                        {{ $item->selected_size }}
-                                    </span>
-                                @endif
+                            <td class="px-6 py-4 text-slate-600 whitespace-nowrap">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="font-extrabold text-slate-900 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200/70">{{ $item->quantity }} pcs</span>
+                                    @if($item->selected_size)
+                                        <span class="px-2 py-1 rounded-lg bg-purple-50 text-purple-700 border border-purple-200 text-[10px] font-bold">
+                                            {{ $item->selected_size }}
+                                        </span>
+                                    @endif
+                                </div>
                             </td>
-                            <td class="px-6 py-4 font-black text-slate-900 tracking-tight tabular-nums">
+                            <td class="px-6 py-4 font-black text-slate-900 tracking-tight tabular-nums whitespace-nowrap">
                                 <span class="text-xs font-bold text-slate-400 select-none mr-0.5">৳</span>{{ number_format($item->subtotal, 2) }}
                             </td>
-                            <td class="px-6 py-4 text-rose-600 font-bold tracking-tight tabular-nums">
+                            <td class="px-6 py-4 text-rose-600 font-bold tracking-tight tabular-nums whitespace-nowrap">
                                 -<span class="text-xs font-bold select-none mr-0.5">৳</span>{{ number_format($item->commission_fee, 2) }}
                             </td>
-                            <td class="px-6 py-4 font-black text-emerald-600 tracking-tight tabular-nums">
+                            <td class="px-6 py-4 font-black text-emerald-600 tracking-tight tabular-nums whitespace-nowrap">
                                 <span class="text-xs font-bold select-none mr-0.5">৳</span>{{ number_format($item->seller_earning, 2) }}
                             </td>
-                            <td class="px-6 py-4">
+                            <td class="px-6 py-4 whitespace-nowrap">
                                 @php
                                     $orderStatus = $item->order->order_status ?? 'pending';
                                     $statusPill = match($orderStatus) {
@@ -370,11 +377,11 @@
                                     <span>{{ str_replace('_', ' ', $orderStatus) }}</span>
                                 </span>
                             </td>
-                            <td class="px-6 py-4 text-right">
+                            <td class="px-6 py-4 text-right whitespace-nowrap">
                                 @if($item->order && $item->order->order_status !== 'delivered' && $item->order->order_status !== 'cancelled')
-                                    <form action="{{ route('seller.orders.status', $item->order) }}" method="POST" class="inline-flex items-center gap-1.5">
+                                    <form action="{{ route('seller.orders.status', $item->order) }}" method="POST" class="inline-flex items-center justify-end gap-1.5">
                                         @csrf
-                                        <select name="order_status" class="text-xs rounded-xl border border-slate-200 py-1.5 px-2 bg-white font-semibold text-slate-700 focus:border-purple-600 outline-none shadow-2xs">
+                                        <select name="order_status" class="text-xs rounded-xl border border-slate-200 py-1.5 px-2.5 bg-white font-semibold text-slate-700 focus:border-purple-600 outline-none shadow-2xs">
                                             <option value="processing" {{ $item->order->order_status === 'processing' ? 'selected' : '' }}>Packing</option>
                                             <option value="shipped" {{ $item->order->order_status === 'shipped' ? 'selected' : '' }}>Shipped</option>
                                             <option value="delivered" {{ $item->order->order_status === 'delivered' ? 'selected' : '' }}>Delivered</option>
@@ -384,7 +391,10 @@
                                         </button>
                                     </form>
                                 @else
-                                    <span class="text-[11px] text-slate-400 font-semibold">Completed</span>
+                                    <span class="inline-flex items-center gap-1 text-[11px] text-slate-400 font-bold">
+                                        <svg class="w-3.5 h-3.5 text-emerald-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                                        <span>Completed</span>
+                                    </span>
                                 @endif
                             </td>
                         </tr>
@@ -430,7 +440,7 @@
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
+            <table class="w-full text-left text-xs min-w-[880px]">
                 <thead class="bg-slate-50/80 text-slate-500 uppercase tracking-wider font-extrabold text-[11px] border-b border-slate-100">
                     <tr>
                         <th class="px-6 py-4">Product Specs &amp; SKU</th>
@@ -466,16 +476,16 @@
                                     {{ $prod->category }}
                                 </span>
                             </td>
-                            <td class="px-6 py-4 font-black text-slate-900 tracking-tight tabular-nums text-sm">
+                            <td class="px-6 py-4 font-black text-slate-900 tracking-tight tabular-nums text-sm whitespace-nowrap">
                                 <span class="text-xs font-bold text-slate-400 select-none mr-0.5">৳</span>{{ number_format($prod->price, 2) }}
                             </td>
-                            <td class="px-6 py-4 text-slate-600 font-bold tracking-tight tabular-nums">
+                            <td class="px-6 py-4 text-slate-600 font-bold tracking-tight tabular-nums whitespace-nowrap">
                                 <span class="text-xs font-bold text-slate-400 select-none mr-0.5">৳</span>{{ number_format($prod->cost_price, 2) }}
                             </td>
-                            <td class="px-6 py-4 font-black text-emerald-600 tracking-tight tabular-nums">
+                            <td class="px-6 py-4 font-black text-emerald-600 tracking-tight tabular-nums whitespace-nowrap">
                                 <span class="text-xs font-bold select-none mr-0.5">৳</span>{{ number_format($prod->price - ($prod->price * ($seller->commission_rate/100)) - $prod->cost_price, 2) }}
                             </td>
-                            <td class="px-6 py-4">
+                            <td class="px-6 py-4 whitespace-nowrap">
                                 @if($prod->stock > 5)
                                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-bold text-[11px] border border-emerald-200">
                                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
