@@ -107,15 +107,33 @@
                     @foreach($order->items as $item)
                         <div class="py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                             <div class="flex items-center gap-4">
-                                <img src="{{ $item->product_image ?? 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=150' }}" class="w-16 h-16 rounded-2xl object-cover bg-slate-100 border border-slate-100">
-                                <div>
-                                    <div class="font-bold text-sm text-slate-900">{{ $item->product_name }}</div>
-                                    <div class="text-xs text-slate-500 mt-0.5">
-                                        Qty: {{ $item->quantity }} &bull; Unit: ৳{{ number_format($item->unit_price, 2) }}
-                                        @if($item->selected_size) &bull; <span class="font-semibold text-slate-700">Size: {{ $item->selected_size }}</span> @endif
+                                @if($item->product)
+                                    <a href="{{ route('products.show', $item->product) }}" class="shrink-0 group">
+                                        <img src="{{ $item->product_image ?? 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=150' }}" 
+                                             alt="{{ $item->product_name }}"
+                                             class="w-16 h-16 rounded-2xl object-cover bg-slate-100 border border-slate-100 group-hover:scale-105 transition-transform duration-200 shadow-2xs">
+                                    </a>
+                                    <div>
+                                        <a href="{{ route('products.show', $item->product) }}" class="font-bold text-sm text-slate-900 hover:text-indigo-600 transition-colors">
+                                            {{ $item->product_name }}
+                                        </a>
+                                        <div class="text-xs text-slate-500 mt-0.5">
+                                            Qty: {{ $item->quantity }} &bull; Unit: ৳{{ number_format($item->unit_price, 2) }}
+                                            @if($item->selected_size) &bull; <span class="font-semibold text-slate-700">Size: {{ $item->selected_size }}</span> @endif
+                                        </div>
+                                        <div class="text-[11px] text-slate-400">SKU: {{ $item->product_sku ?? 'N/A' }}</div>
                                     </div>
-                                    <div class="text-[11px] text-slate-400">SKU: {{ $item->product_sku ?? 'N/A' }}</div>
-                                </div>
+                                @else
+                                    <img src="{{ $item->product_image ?? 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=150' }}" class="w-16 h-16 rounded-2xl object-cover bg-slate-100 border border-slate-100 shadow-2xs">
+                                    <div>
+                                        <div class="font-bold text-sm text-slate-900">{{ $item->product_name }}</div>
+                                        <div class="text-xs text-slate-500 mt-0.5">
+                                            Qty: {{ $item->quantity }} &bull; Unit: ৳{{ number_format($item->unit_price, 2) }}
+                                            @if($item->selected_size) &bull; <span class="font-semibold text-slate-700">Size: {{ $item->selected_size }}</span> @endif
+                                        </div>
+                                        <div class="text-[11px] text-slate-400">SKU: {{ $item->product_sku ?? 'N/A' }}</div>
+                                    </div>
+                                @endif
                             </div>
 
                             <div class="text-right">

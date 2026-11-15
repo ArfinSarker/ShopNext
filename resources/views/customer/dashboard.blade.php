@@ -245,8 +245,17 @@
                             </div>
 
                             <!-- Items snippet -->
-                            <div class="text-xs text-slate-600 mt-2 font-medium">
-                                {{ $order->items->pluck('product_name')->join(', ') }}
+                            <div class="text-xs text-slate-600 mt-2 font-medium flex flex-wrap items-center gap-1.5">
+                                @foreach($order->items as $item)
+                                    @if($item->product)
+                                        <a href="{{ route('products.show', $item->product) }}" class="inline-flex items-center px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 border border-slate-200/70 transition-colors">
+                                            {{ $item->product_name }}
+                                        </a>
+                                    @else
+                                        <span class="text-slate-600">{{ $item->product_name }}</span>
+                                    @endif
+                                    @if(!$loop->last) <span class="text-slate-300">&bull;</span> @endif
+                                @endforeach
                             </div>
                             <div class="text-[11px] text-slate-400 mt-0.5">
                                 Delivery to: {{ $order->shipping_city }} &bull; Payment: <span class="uppercase font-semibold text-slate-600">{{ $order->payment_method }}</span>

@@ -155,6 +155,16 @@ class ShopNextWorkflowTest extends TestCase
         $response = $this->actingAs($this->customer)->get('/customer/orders');
         $response->assertStatus(200);
         $response->assertSee('My Orders');
+
+        $order = \App\Models\Order::where('customer_id', $this->customer->id)->first();
+        if ($order && $order->items->first() && $order->items->first()->product) {
+            $product = $order->items->first()->product;
+            $response->assertSee(route('products.show', $product));
+
+            $showResponse = $this->actingAs($this->customer)->get('/customer/orders/' . $order->id);
+            $showResponse->assertStatus(200);
+            $showResponse->assertSee(route('products.show', $product));
+        }
     }
 
     public function test_customer_profile_page_view(): void

@@ -65,6 +65,8 @@ class CustomerDashboardController extends Controller
             'confirmed' => Order::where('customer_id', Auth::id())->where('order_status', 'confirmed')->count(),
             'delivered' => Order::where('customer_id', Auth::id())->where('order_status', 'delivered')->count(),
             'cancelled' => Order::where('customer_id', Auth::id())->where('order_status', 'cancelled')->count(),
+            'cart' => CartItem::where('user_id', Auth::id())->sum('quantity'),
+            'reviews' => Review::where('user_id', Auth::id())->count(),
         ];
 
         return view('customer.orders.index', compact('orders', 'counts', 'status'));
