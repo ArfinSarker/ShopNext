@@ -1810,7 +1810,12 @@ class ApexMegaTech100ProductsSeeder extends Seeder
                 $slug = $slug . '-' . ($index + 1);
             }
 
-            $primaryImg = $item['images'][0] ?? 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=1000&auto=format&fit=crop&q=80';
+            // Generate 3 Direct Local High-Resolution Images on Disk (Not external image links!)
+            $directImage1 = $this->generateProductDirectImage($slug, $item['name'], $item['category'], 1, $item['short_description']);
+            $directImage2 = $this->generateProductDirectImage($slug, $item['name'], $item['category'], 2, $item['sizes'] ?? '');
+            $directImage3 = $this->generateProductDirectImage($slug, $item['name'], $item['category'], 3, $item['specifications'] ?? '');
+
+            $directImages = [$directImage1, $directImage2, $directImage3];
 
             Product::updateOrCreate(
                 ['name' => $item['name'], 'seller_id' => $seller->id],
@@ -1829,9 +1834,9 @@ class ApexMegaTech100ProductsSeeder extends Seeder
                     'sizes' => $item['sizes'],
                     'specifications' => $item['specifications'],
                     'description' => $item['description'],
-                    'image_url' => $primaryImg,
-                    'images' => $item['images'],
-                    'gallery_images' => json_encode($item['images']),
+                    'image_url' => $directImage1,
+                    'images' => $directImages,
+                    'gallery_images' => json_encode($directImages),
                     'status' => 'active',
                     'is_featured' => $item['is_featured'] ?? false,
                     'rating_avg' => round(4.5 + (mt_rand(0, 5) / 10), 1),
@@ -1841,6 +1846,161 @@ class ApexMegaTech100ProductsSeeder extends Seeder
             $insertedCount++;
         }
 
-        $this->command->info("Successfully created/updated {$insertedCount} unique products for Apex Mega Tech Store across 10 categories!");
+        $this->command->info("Successfully created/updated {$insertedCount} unique products with 300 DIRECT LOCAL IMAGES for Apex Mega Tech Store across 10 categories!");
+    }
+
+    /**
+     * Generate high-resolution, standalone direct SVG images saved on local disk in storage/app/public/products.
+     * Completely local with zero external web dependencies or broken image links.
+     */
+    protected function generateProductDirectImage(string $slug, string $name, string $category, int $angle, string $extraInfo = ''): string
+    {
+        $dir = storage_path('app/public/products');
+        if (!is_dir($dir)) {
+            mkdir($dir, 0755, true);
+        }
+
+        $filename = "apex_{$slug}_{$angle}.svg";
+        $filePath = $dir . DIRECTORY_SEPARATOR . $filename;
+        $webPath = "/storage/products/{$filename}";
+
+        $safeName = htmlspecialchars($name, ENT_QUOTES, 'UTF-8');
+        $safeCat = htmlspecialchars($category, ENT_QUOTES, 'UTF-8');
+        $safeExtra = htmlspecialchars(Str::limit(str_replace("\n", " • ", $extraInfo), 75), ENT_QUOTES, 'UTF-8');
+
+        // Color palettes & icons by category
+        $themes = [
+            'Cables & Charging Gear' => [
+                'c1' => '#082f49', 'c2' => '#0c4a6e', 'c3' => '#0284c7', 'accent' => '#38bdf8', 'icon' => '🔌',
+                'svgIcon' => '<path d="M360 280 L360 480 M440 280 L440 480 M320 380 L480 380" stroke="#38bdf8" stroke-width="12" stroke-linecap="round"/><circle cx="400" cy="400" r="140" fill="none" stroke="#38bdf8" stroke-width="8" stroke-dasharray="16 12"/>'
+            ],
+            'Fashion & Techwear' => [
+                'c1' => '#18181b', 'c2' => '#27272a', 'c3' => '#3f3f46', 'accent' => '#fbbf24', 'icon' => '👕',
+                'svgIcon' => '<path d="M340 300 L400 340 L460 300 L500 360 L460 400 L460 520 L340 520 L340 400 L300 360 Z" fill="none" stroke="#fbbf24" stroke-width="10" stroke-linejoin="round"/><line x1="400" y1="340" x2="400" y2="520" stroke="#fbbf24" stroke-width="6" stroke-dasharray="8 8"/>'
+            ],
+            'Smartphones & Gadgets' => [
+                'c1' => '#0b0f19', 'c2' => '#1e1b4b', 'c3' => '#312e81', 'accent' => '#818cf8', 'icon' => '📱',
+                'svgIcon' => '<rect x="330" y="270" width="140" height="260" rx="24" fill="none" stroke="#818cf8" stroke-width="10"/><circle cx="400" cy="300" r="6" fill="#818cf8"/><rect x="350" y="330" width="100" height="150" rx="8" fill="#818cf8" opacity="0.15"/>'
+            ],
+            'Laptops & Computers' => [
+                'c1' => '#090d16', 'c2' => '#164e63', 'c3' => '#083344', 'accent' => '#22d3ee', 'icon' => '💻',
+                'svgIcon' => '<rect x="320" y="300" width="160" height="110" rx="10" fill="none" stroke="#22d3ee" stroke-width="8"/><polygon points="290,440 510,440 480,410 320,410" fill="none" stroke="#22d3ee" stroke-width="8" stroke-linejoin="round"/>'
+            ],
+            'Footwear & Sneakers' => [
+                'c1' => '#180808', 'c2' => '#450a0a', 'c3' => '#7f1d1d', 'accent' => '#f87171', 'icon' => '👟',
+                'svgIcon' => '<path d="M300 440 Q320 400 360 400 L400 360 L450 360 L460 410 L490 430 Q510 450 490 460 L320 460 Z" fill="none" stroke="#f87171" stroke-width="9" stroke-linejoin="round"/><path d="M320 460 Q400 480 490 460" stroke="#f87171" stroke-width="6"/>'
+            ],
+            'Audio & Studio Sound' => [
+                'c1' => '#0f051d', 'c2' => '#3b0764', 'c3' => '#581c87', 'accent' => '#c084fc', 'icon' => '🎧',
+                'svgIcon' => '<path d="M320 400 A90 90 0 0 1 480 400" fill="none" stroke="#c084fc" stroke-width="12" stroke-linecap="round"/><rect x="300" y="380" width="35" height="70" rx="14" fill="#c084fc"/><rect x="465" y="380" width="35" height="70" rx="14" fill="#c084fc"/>'
+            ],
+            'Smart Home & Robotics' => [
+                'c1' => '#042f2e', 'c2' => '#134e4a', 'c3' => '#0f172a', 'accent' => '#2dd4bf', 'icon' => '🤖',
+                'svgIcon' => '<circle cx="400" cy="400" r="100" fill="none" stroke="#2dd4bf" stroke-width="10"/><circle cx="400" cy="380" r="30" fill="none" stroke="#2dd4bf" stroke-width="6"/><circle cx="400" cy="450" r="12" fill="#2dd4bf"/>'
+            ],
+            'Gaming & Esports' => [
+                'c1' => '#180424', 'c2' => '#4a044e', 'c3' => '#701a75', 'accent' => '#e879f9', 'icon' => '🎮',
+                'svgIcon' => '<rect x="310" y="330" width="180" height="110" rx="30" fill="none" stroke="#e879f9" stroke-width="9"/><circle cx="350" cy="385" r="18" fill="none" stroke="#e879f9" stroke-width="5"/><circle cx="450" cy="385" r="7" fill="#e879f9"/><circle cx="430" cy="370" r="7" fill="#e879f9"/>'
+            ],
+            'Wearable & Health Tech' => [
+                'c1' => '#022c22', 'c2' => '#064e3b', 'c3' => '#14532d', 'accent' => '#4ade80', 'icon' => '⌚',
+                'svgIcon' => '<rect x="340" y="340" width="120" height="130" rx="28" fill="none" stroke="#4ade80" stroke-width="10"/><path d="M370 340 L370 270 M430 340 L430 270 M370 470 L370 530 M430 470 L430 530" stroke="#4ade80" stroke-width="8" stroke-linecap="round"/><path d="M360 410 L380 410 L390 390 L405 425 L415 410 L440 410" fill="none" stroke="#4ade80" stroke-width="4" stroke-linecap="round"/>'
+            ],
+            'Cameras & Drones' => [
+                'c1' => '#1c1917', 'c2' => '#44403c', 'c3' => '#78350f', 'accent' => '#fbbf24', 'icon' => '📸',
+                'svgIcon' => '<rect x="320" y="340" width="160" height="110" rx="16" fill="none" stroke="#fbbf24" stroke-width="9"/><circle cx="400" cy="395" r="35" fill="none" stroke="#fbbf24" stroke-width="9"/><circle cx="445" cy="365" r="7" fill="#fbbf24"/>'
+            ]
+        ];
+
+        $theme = $themes[$category] ?? [
+            'c1' => '#0f172a', 'c2' => '#1e293b', 'c3' => '#334155', 'accent' => '#6366f1', 'icon' => '📦',
+            'svgIcon' => '<rect x="330" y="330" width="140" height="140" rx="20" fill="none" stroke="#6366f1" stroke-width="10"/>'
+        ];
+
+        $angleLabels = [
+            1 => 'HERO VIEW • PRIMARY SHOWCASE',
+            2 => 'DETAIL ANGLE 02 • HARDWARE & BUILD',
+            3 => 'SPECIFICATIONS & PERFORMANCE MATRIX'
+        ];
+        $angleLabel = $angleLabels[$angle] ?? "ANGLE {$angle}";
+
+        $svg = <<<SVG
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="{$theme['c1']}" />
+      <stop offset="60%" stop-color="{$theme['c2']}" />
+      <stop offset="100%" stop-color="{$theme['c3']}" />
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="{$theme['accent']}" />
+      <stop offset="100%" stop-color="#ffffff" />
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="35" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <!-- High-Tech Background Canvas -->
+  <rect width="800" height="800" fill="url(#bgGrad)" />
+
+  <!-- Ambient Ambient Glow Orbs -->
+  <circle cx="400" cy="400" r="220" fill="{$theme['accent']}" opacity="0.18" filter="url(#glow)" />
+  <circle cx="200" cy="180" r="160" fill="{$theme['accent']}" opacity="0.10" filter="url(#glow)" />
+  <circle cx="650" cy="620" r="190" fill="{$theme['accent']}" opacity="0.08" filter="url(#glow)" />
+
+  <!-- Technical Circuit Grid Lines -->
+  <g opacity="0.12" stroke="#ffffff" stroke-width="1">
+    <line x1="80" y1="120" x2="720" y2="120" />
+    <line x1="80" y1="680" x2="720" y2="680" />
+    <line x1="80" y1="120" x2="80" y2="680" />
+    <line x1="720" y1="120" x2="720" y2="680" />
+  </g>
+
+  <!-- Top Header Pill: Brand & Department -->
+  <g>
+    <rect x="80" y="60" width="310" height="42" rx="21" fill="#ffffff" fill-opacity="0.12" stroke="#ffffff" stroke-opacity="0.25" stroke-width="1.5" />
+    <circle cx="104" cy="81" r="7" fill="#10b981" />
+    <text x="122" y="87" fill="#ffffff" font-size="13" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-weight="800" letter-spacing="1.5">APEX MEGA TECH STORE</text>
+  </g>
+
+  <!-- Department & Angle Badge (Top Right) -->
+  <g>
+    <rect x="520" y="60" width="200" height="42" rx="21" fill="{$theme['accent']}" fill-opacity="0.2" stroke="{$theme['accent']}" stroke-opacity="0.4" stroke-width="1.5" />
+    <text x="620" y="87" fill="{$theme['accent']}" font-size="12" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-weight="800" text-anchor="middle" letter-spacing="1">{$angleLabel}</text>
+  </g>
+
+  <!-- Center Product Hologram Card -->
+  <rect x="180" y="160" width="440" height="440" rx="40" fill="#ffffff" fill-opacity="0.05" stroke="#ffffff" stroke-opacity="0.15" stroke-width="2" />
+  
+  <!-- Outer Decorative Ring -->
+  <circle cx="400" cy="380" r="170" fill="none" stroke="{$theme['accent']}" stroke-opacity="0.25" stroke-width="2" stroke-dasharray="10 8" />
+
+  <!-- Center Category Vector Illustration -->
+  <g>
+    {$theme['svgIcon']}
+  </g>
+
+  <!-- Department Emoji Stamp -->
+  <circle cx="400" cy="540" r="32" fill="#ffffff" fill-opacity="0.15" stroke="{$theme['accent']}" stroke-width="2" />
+  <text x="400" y="551" font-size="28" text-anchor="middle">{$theme['icon']}</text>
+
+  <!-- Product Title & Verified Label (Bottom Section) -->
+  <g>
+    <text x="400" y="635" fill="#ffffff" font-size="22" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-weight="900" text-anchor="middle">{$safeName}</text>
+    <text x="400" y="662" fill="{$theme['accent']}" font-size="14" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-weight="700" text-anchor="middle">{$safeCat} • Genuine Product</text>
+    <text x="400" y="725" fill="#94a3b8" font-size="12" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-weight="600" text-anchor="middle">{$safeExtra}</text>
+  </g>
+
+  <!-- Certified Genuine Micro-Watermark -->
+  <text x="80" y="755" fill="#64748b" font-size="11" font-family="monospace">DIRECT STORAGE ASSET: {$filename}</text>
+  <text x="720" y="755" fill="#64748b" font-size="11" font-family="monospace" text-anchor="end">100% OFFLINE READY</text>
+</svg>
+SVG;
+
+        file_put_contents($filePath, $svg);
+        return $webPath;
     }
 }
+
