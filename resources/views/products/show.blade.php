@@ -306,16 +306,17 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 @foreach($relatedProducts as $rel)
-                    <div class="group bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md transition">
+                    <div class="relative group bg-white rounded-2xl border border-slate-200/90 hover:border-indigo-400 overflow-hidden shadow-2xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-pointer">
+                        <a href="{{ route('products.show', $rel) }}" class="absolute inset-0 z-0" aria-label="View {{ $rel->name }}"></a>
                         <div class="h-44 bg-slate-100 overflow-hidden">
-                            <img src="{{ $rel->image_url ?: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400' }}" alt="{{ $rel->name }}" class="w-full h-full object-cover group-hover:scale-105 transition">
+                            <img src="{{ $rel->image_url ?: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400' }}" alt="{{ $rel->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out" loading="lazy">
                         </div>
                         <div class="p-4">
-                            <span class="text-[10px] font-bold text-indigo-600 uppercase">{{ $rel->category }}</span>
-                            <h4 class="text-xs font-bold text-slate-900 truncate mt-1">
-                                <a href="{{ route('products.show', $rel) }}">{{ $rel->name }}</a>
+                            <span class="text-[10px] font-bold text-indigo-600 uppercase bg-indigo-50 px-2 py-0.5 rounded border border-indigo-100/80">{{ $rel->category }}</span>
+                            <h4 class="text-xs font-bold text-slate-900 group-hover:text-indigo-600 transition-colors truncate mt-2">
+                                {{ $rel->name }}
                             </h4>
-                            <div class="text-sm font-black text-slate-900 mt-2">
+                            <div class="text-sm font-black text-slate-900 mt-2 font-display">
                                 ৳{{ number_format($rel->price, 2) }}
                             </div>
                         </div>

@@ -721,75 +721,94 @@
                     @endphp
 
                     @forelse($displayProducts as $prod)
-                        <div class="rounded-3xl p-5 bg-white border border-slate-200/90 hover:border-indigo-400 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between relative overflow-hidden group">
+                        <div class="rounded-3xl p-5 bg-white border border-slate-200/90 hover:border-indigo-400 shadow-2xs hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between relative overflow-hidden group cursor-pointer">
+                            <!-- Entire Card Clickable Link to Product Details -->
+                            <a href="{{ route('products.show', $prod) }}" class="absolute inset-0 z-0" aria-label="View details for {{ $prod->name }}"></a>
+
                             <div>
                                 <div class="relative w-full aspect-square rounded-2xl overflow-hidden bg-slate-100 mb-4 border border-slate-100">
                                     <img 
                                         src="{{ $prod->image_url ?: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600' }}" 
                                         alt="{{ $prod->name }}" 
-                                        class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
                                         loading="lazy"
                                     >
                                     @if($prod->hasDiscount())
-                                        <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[10px] font-black tracking-wide shadow-sm">
-                                            SAVE {{ $prod->discount_percent }}%
+                                        <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-rose-600/95 backdrop-blur-xs text-white text-[10px] font-black tracking-wide shadow-sm flex items-center gap-1 z-1 pointer-events-none">
+                                            <svg class="w-3 h-3 text-rose-200" fill="currentColor" viewBox="0 0 20 20">
+                                                <path fill-rule="evenodd" d="M17.707 9.293a1 1 0 010 1.414l-7 7a1 1 0 01-1.414 0l-7-7A.997.997 0 012 10V5a3 3 0 013-3h5c.256 0 .512.098.707.293l7 7zM5 6a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/>
+                                            </svg>
+                                            <span>SAVE {{ $prod->discount_percent }}%</span>
                                         </span>
                                     @endif
 
                                     <!-- Stock indicator -->
-                                    <span class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg {{ $prod->isAvailable() ? 'bg-emerald-100 text-emerald-950 border-emerald-300' : 'bg-slate-900 text-rose-300 border-slate-700' }} text-[10px] font-black flex items-center gap-1 shadow-sm border">
-                                        <span class="w-1.5 h-1.5 rounded-full {{ $prod->isAvailable() ? 'bg-emerald-600 animate-pulse' : 'bg-rose-500' }}"></span>
+                                    <span class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg {{ $prod->isAvailable() ? 'bg-white/95 text-emerald-700 border-emerald-200/80' : 'bg-slate-900/90 text-rose-300 border-slate-700' }} text-[10px] font-extrabold flex items-center gap-1.5 shadow-xs border backdrop-blur-xs z-1 pointer-events-none">
+                                        <span class="w-1.5 h-1.5 rounded-full {{ $prod->isAvailable() ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500' }}"></span>
                                         {{ $prod->isAvailable() ? 'In Stock (' . $prod->stock . ')' : 'Out of Stock' }}
                                     </span>
                                 </div>
 
-                                <div class="flex items-center justify-between text-xs mb-1.5">
-                                    <span class="text-indigo-700 font-extrabold uppercase text-[10px]">{{ $prod->category }}</span>
-                                    <span class="text-amber-600 font-extrabold flex items-center gap-1 text-[11px]">
-                                        ★ {{ number_format($prod->rating_avg, 1) }} ({{ $prod->reviews_count }})
+                                <div class="flex items-center justify-between text-xs mb-2 gap-2">
+                                    <span class="text-indigo-600 font-extrabold uppercase text-[10px] tracking-wider truncate bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-100/80">{{ $prod->category }}</span>
+                                    <span class="text-amber-500 font-extrabold flex items-center gap-1 text-[11px] shrink-0">
+                                        <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20">
+                                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                                        </svg>
+                                        {{ number_format($prod->rating_avg, 1) }} ({{ $prod->reviews_count }})
                                     </span>
                                 </div>
 
-                                <h3 class="font-extrabold text-slate-900 text-base leading-snug line-clamp-1 group-hover:text-indigo-600 transition">
-                                    <a href="{{ route('products.show', $prod) }}">
-                                        {{ $prod->name }}
-                                    </a>
+                                <h3 class="font-extrabold text-slate-900 text-base leading-snug line-clamp-1 group-hover:text-indigo-600 transition-colors">
+                                    {{ $prod->name }}
                                 </h3>
                                 <p class="text-xs text-slate-500 font-medium line-clamp-2 mt-1">
                                     {{ $prod->short_description ?? 'Available for immediate dispatch from verified seller store.' }}
                                 </p>
                             </div>
 
-                            <!-- Price & Dynamic Customer Action Buttons (Section 4.8 & 4.9) -->
-                            <div class="pt-4 mt-4 border-t border-slate-100">
+                            <!-- Price & Dynamic Customer Action Buttons -->
+                            <div class="pt-4 mt-4 border-t border-slate-100 relative z-10">
                                 <div class="flex items-baseline justify-between mb-3">
                                     <div>
-                                        <span class="text-xl font-extrabold text-slate-900 font-display">৳ {{ number_format($prod->price, 2) }}</span>
+                                        <span class="text-xl font-black text-slate-900 font-display tracking-tight">৳ {{ number_format($prod->price, 2) }}</span>
                                         @if($prod->hasDiscount())
                                             <span class="text-xs text-slate-400 font-semibold line-through ml-1.5">৳ {{ number_format($prod->original_price, 2) }}</span>
                                         @endif
                                     </div>
-                                    <span class="text-[10px] text-slate-400 font-semibold">By {{ $prod->seller->store_name ?? 'ShopNext' }}</span>
+                                    <span class="text-[10px] text-slate-400 font-semibold truncate max-w-[120px]">By {{ $prod->seller->store_name ?? 'ShopNext' }}</span>
                                 </div>
                                 
                                 <div class="grid grid-cols-2 gap-2">
-                                    <!-- Buy Now Form (Section 4.9) -->
-                                    <form action="{{ route('cart.buy-now') }}" method="POST">
+                                    <!-- Quick Add to Cart Form -->
+                                    <form action="{{ route('cart.add') }}" method="POST" class="m-0">
                                         @csrf
                                         <input type="hidden" name="product_id" value="{{ $prod->id }}">
                                         <input type="hidden" name="quantity" value="1">
-                                        <button type="submit" @if(!$prod->isAvailable()) disabled @endif class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 text-white font-black text-xs text-center shadow-sm transition flex items-center justify-center gap-1">
-                                            <span>⚡ Buy Now</span>
+                                        <button type="submit" 
+                                                @if(!$prod->isAvailable()) disabled @endif 
+                                                class="w-full h-10 px-2.5 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 active:bg-indigo-100 border border-slate-200/90 hover:border-indigo-200 text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-2xs hover:shadow-xs cursor-pointer disabled:bg-slate-100 disabled:text-slate-400 disabled:border-slate-200 disabled:cursor-not-allowed group/btn" 
+                                                title="Add to Shopping Cart">
+                                            <svg class="w-3.5 h-3.5 text-slate-500 group-hover/btn:text-indigo-600 transition shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.148a.75.75 0 00-.718-.977H5.25m2.25 8.125l-1.05-5.25m0 0l-.383-1.437M7.5 14.25L5.106 5.25m0 0H3.75M16.5 19.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zm-7.5 0a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" />
+                                            </svg>
+                                            <span>Add to Cart</span>
                                         </button>
                                     </form>
 
-                                    <!-- Add to Cart Form (Section 4.8) -->
-                                    <form action="{{ route('cart.add') }}" method="POST">
+                                    <!-- Quick Buy Now Form -->
+                                    <form action="{{ route('cart.buy-now') }}" method="POST" class="m-0">
                                         @csrf
                                         <input type="hidden" name="product_id" value="{{ $prod->id }}">
                                         <input type="hidden" name="quantity" value="1">
-                                        <button type="submit" @if(!$prod->isAvailable()) disabled @endif class="w-full py-2.5 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-600 text-indigo-900 hover:text-white disabled:bg-slate-200 font-bold text-xs text-center border border-indigo-200 hover:border-indigo-600 transition flex items-center justify-center gap-1">
-                                            <span>Cart</span>
+                                        <button type="submit" 
+                                                @if(!$prod->isAvailable()) disabled @endif 
+                                                class="w-full h-10 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-extrabold text-xs transition-all flex items-center justify-center gap-1.5 shadow-xs hover:shadow-md shadow-emerald-600/20 cursor-pointer disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none disabled:cursor-not-allowed group/btn" 
+                                                title="Instant Checkout">
+                                            <svg class="w-3.5 h-3.5 text-emerald-200 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                                <path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/>
+                                            </svg>
+                                            <span>Buy Now</span>
                                         </button>
                                     </form>
                                 </div>
