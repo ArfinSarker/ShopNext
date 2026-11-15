@@ -36,9 +36,10 @@
     </div>
 
     <!-- Filters, Search & Sort Toolbar (Section 4.4) -->
-    <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs mb-8">
-        <form method="GET" action="{{ route('products.index') }}" class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
-            
+    <div id="catalog-toolbar" class="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs mb-8 scroll-mt-24">
+        <form id="catalogFilterForm" method="GET" action="{{ route('products.index') }}#catalog-toolbar" class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+            <input type="hidden" name="scope" id="catalogScopeInput" value="{{ request('scope', 'all') }}">
+
             <!-- Search Input (Section 4.4 Item 3) -->
             <div class="relative flex-1">
                 <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
@@ -49,6 +50,7 @@
                 <input 
                     type="text" 
                     name="search" 
+                    id="catalogSearchInput"
                     value="{{ request('search') }}"
                     placeholder="Search products by name, description, brand..."
                     class="w-full pl-11 pr-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 text-xs sm:text-sm font-normal transition"
@@ -59,8 +61,8 @@
             <div class="flex flex-wrap items-center gap-3">
                 <select 
                     name="category" 
-                    onchange="this.form.submit()"
-                    class="px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-indigo-600 text-xs sm:text-sm font-bold text-slate-700 transition"
+                    id="catalogCategorySelect"
+                    class="catalog-filter-input px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-indigo-600 text-xs sm:text-sm font-bold text-slate-700 transition cursor-pointer"
                 >
                     <option value="All">All Categories</option>
                     @foreach($categories as $cat)
@@ -72,8 +74,8 @@
                 <!-- Sorting (Section 4.4 Item 5) -->
                 <select 
                     name="sort" 
-                    onchange="this.form.submit()"
-                    class="px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-indigo-600 text-xs sm:text-sm font-bold text-slate-700 transition"
+                    id="catalogSortSelect"
+                    class="catalog-filter-input px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-indigo-600 text-xs sm:text-sm font-bold text-slate-700 transition cursor-pointer"
                 >
                     <option value="latest" {{ request('sort') === 'latest' ? 'selected' : '' }}>Sort: Newest First</option>
                     <option value="price_low" {{ request('sort') === 'price_low' ? 'selected' : '' }}>Price: Low to High</option>
@@ -82,31 +84,31 @@
                 </select>
 
                 <!-- In Stock Checkbox (Section 4.4 Item 6) -->
-                <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer px-3 py-2.5 rounded-2xl bg-slate-50 border border-slate-200">
-                    <input type="checkbox" name="in_stock" value="1" onchange="this.form.submit()" {{ request('in_stock') == '1' ? 'checked' : '' }} class="rounded text-indigo-600">
+                <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer px-3 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 select-none">
+                    <input type="checkbox" name="in_stock" id="catalogInStockCheckbox" value="1" {{ request('in_stock') == '1' ? 'checked' : '' }} class="catalog-filter-input rounded text-indigo-600 cursor-pointer">
                     <span>In Stock Only</span>
                 </label>
 
                 <!-- Seller Scope -->
                 @auth
                     @if(auth()->user()->isSeller() || auth()->user()->isAdmin())
-                        <div class="flex items-center bg-slate-100 p-1 rounded-2xl border border-slate-200">
-                            <a href="{{ route('products.index', array_merge(request()->except('scope'), ['scope' => 'all'])) }}" class="px-3 py-1.5 rounded-xl text-xs font-bold transition {{ request('scope') !== 'my' ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600' }}">
+                        <div class="catalog-scope-wrapper flex items-center bg-slate-100 p-1 rounded-2xl border border-slate-200">
+                            <button type="button" onclick="setCatalogScope(event, 'all')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer {{ request('scope') !== 'my' ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600 hover:text-slate-900' }}">
                                 All
-                            </a>
-                            <a href="{{ route('products.index', array_merge(request()->except('scope'), ['scope' => 'my'])) }}" class="px-3 py-1.5 rounded-xl text-xs font-bold transition {{ request('scope') === 'my' ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600' }}">
+                            </button>
+                            <button type="button" onclick="setCatalogScope(event, 'my')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer {{ request('scope') === 'my' ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900' }}">
                                 My Products
-                            </a>
+                            </button>
                         </div>
                     @endif
                 @endauth
 
-                <button type="submit" class="px-5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm transition">
+                <button type="submit" class="px-5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm transition cursor-pointer">
                     Filter
                 </button>
 
                 @if(request('search') || (request('category') && request('category') !== 'All') || request('sort') || request('in_stock') || request('scope'))
-                    <a href="{{ route('products.index') }}" class="px-3 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs transition">
+                    <a href="{{ route('products.index') }}#catalog-toolbar" onclick="resetCatalogFilters(event)" class="px-3 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs transition cursor-pointer">
                         ✕ Reset
                     </a>
                 @endif
@@ -115,17 +117,29 @@
         </form>
     </div>
 
-    <!-- Products Grid (Section 4.4) -->
-    @if($products->isEmpty())
-        <div class="bg-white rounded-3xl p-12 text-center border border-slate-200 shadow-sm max-w-md mx-auto">
-            <div class="text-4xl mb-3">🔍</div>
-            <h3 class="text-base font-bold text-slate-900 mb-1">No Products Found</h3>
-            <p class="text-xs text-slate-500 mb-4">Try adjusting your search keywords or category filters.</p>
-            <a href="{{ route('products.index') }}" class="inline-flex px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 transition">
-                Clear Filters
-            </a>
+    <!-- Products Catalog Results Container -->
+    <div id="products-catalog-results" class="relative min-h-[350px]">
+        <!-- Subtle Loading Indicator Overlay -->
+        <div id="catalog-loading-overlay" class="hidden absolute inset-0 bg-white/70 backdrop-blur-2xs z-30 rounded-3xl flex items-center justify-center transition-all duration-200">
+            <div class="flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-slate-900 text-white text-xs font-bold shadow-2xl border border-slate-700">
+                <svg class="animate-spin w-4 h-4 text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <span>Updating results...</span>
+            </div>
         </div>
-    @else
+
+        @if($products->isEmpty())
+            <div class="bg-white rounded-3xl p-12 text-center border border-slate-200 shadow-sm max-w-md mx-auto">
+                <div class="text-4xl mb-3">🔍</div>
+                <h3 class="text-base font-bold text-slate-900 mb-1">No Products Found</h3>
+                <p class="text-xs text-slate-500 mb-4">Try adjusting your search keywords or category filters.</p>
+                <a href="{{ route('products.index') }}#catalog-toolbar" onclick="resetCatalogFilters(event)" class="inline-flex px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 transition cursor-pointer">
+                    Clear Filters
+                </a>
+            </div>
+        @else
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             @foreach($products as $product)
                 <div onclick="if(!event.target.closest('button, form, input')) { window.location.href='{{ route('products.show', $product) }}'; }"
@@ -252,6 +266,178 @@
             {{ $products->links() }}
         </div>
     @endif
+    </div>
 
 </div>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('catalogFilterForm');
+    const resultsContainer = document.getElementById('products-catalog-results');
+    const loadingOverlay = document.getElementById('catalog-loading-overlay');
+    const searchInput = document.getElementById('catalogSearchInput');
+    const scopeInput = document.getElementById('catalogScopeInput');
+
+    // On page load with filter parameters, smoothly align with the catalog toolbar
+    if (window.location.hash === '#catalog-toolbar' || (window.location.search && !sessionStorage.getItem('suppressCatalogScroll'))) {
+        const toolbar = document.getElementById('catalog-toolbar');
+        if (toolbar) {
+            setTimeout(() => {
+                toolbar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 120);
+        }
+    }
+
+    // Live Scope (All vs My Products) Switcher
+    window.setCatalogScope = function (e, scopeVal) {
+        if (e) e.preventDefault();
+        if (scopeInput) {
+            scopeInput.value = scopeVal;
+            fetchFilteredCatalog();
+        }
+    };
+
+    // Live Filter Reset
+    window.resetCatalogFilters = function (e) {
+        if (e) e.preventDefault();
+        if (searchInput) searchInput.value = '';
+        if (scopeInput) scopeInput.value = 'all';
+
+        const catSelect = document.getElementById('catalogCategorySelect');
+        if (catSelect) catSelect.value = 'All';
+
+        const sortSelect = document.getElementById('catalogSortSelect');
+        if (sortSelect) sortSelect.value = 'latest';
+
+        const inStockCheckbox = document.getElementById('catalogInStockCheckbox');
+        if (inStockCheckbox) inStockCheckbox.checked = false;
+
+        fetchFilteredCatalog("{{ route('products.index') }}");
+    };
+
+    let debounceTimer = null;
+    let isFetching = false;
+
+    function fetchFilteredCatalog(customUrl, updateHistory = true) {
+        if (!resultsContainer || isFetching) return;
+
+        let url;
+        if (customUrl) {
+            url = customUrl;
+        } else {
+            const formData = new FormData(form);
+            const params = new URLSearchParams();
+            for (const [key, val] of formData.entries()) {
+                if (val && val !== 'All') {
+                    params.set(key, val);
+                }
+            }
+            const cleanAction = form.getAttribute('action').split('#')[0];
+            const qs = params.toString();
+            url = cleanAction + (qs ? '?' + qs : '');
+        }
+
+        isFetching = true;
+        if (loadingOverlay) loadingOverlay.classList.remove('hidden');
+
+        fetch(url, {
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => {
+            if (!response.ok) throw new Error('Network error: ' + response.status);
+            return response.text();
+        })
+        .then(html => {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            const newResults = doc.getElementById('products-catalog-results');
+            const newToolbar = doc.getElementById('catalog-toolbar');
+
+            if (newResults && resultsContainer) {
+                resultsContainer.innerHTML = newResults.innerHTML;
+            }
+
+            // Sync scope pill active styles if toolbar was returned
+            if (newToolbar) {
+                const currentScopePills = form.querySelector('.catalog-scope-wrapper');
+                const newScopePills = newToolbar.querySelector('.catalog-scope-wrapper');
+                if (currentScopePills && newScopePills) {
+                    currentScopePills.innerHTML = newScopePills.innerHTML;
+                }
+            }
+
+            if (updateHistory) {
+                window.history.pushState({ path: url }, '', url);
+            }
+
+            attachPaginationListeners();
+        })
+        .catch(err => {
+            console.warn('Seamless filter update fallback:', err);
+            form.submit();
+        })
+        .finally(() => {
+            isFetching = false;
+            const liveOverlay = document.getElementById('catalog-loading-overlay');
+            if (liveOverlay) liveOverlay.classList.add('hidden');
+        });
+    }
+
+    function attachPaginationListeners() {
+        if (!resultsContainer) return;
+        const paginationLinks = resultsContainer.querySelectorAll('nav a, .pagination a');
+        paginationLinks.forEach(link => {
+            link.addEventListener('click', function (e) {
+                e.preventDefault();
+                const pageUrl = this.getAttribute('href');
+                if (pageUrl) {
+                    fetchFilteredCatalog(pageUrl);
+                    // Smoothly scroll to toolbar so new page's items start right below the filter
+                    const toolbar = document.getElementById('catalog-toolbar');
+                    if (toolbar) {
+                        toolbar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                }
+            });
+        });
+    }
+
+    // Intercept form submit button
+    if (form) {
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            fetchFilteredCatalog();
+        });
+
+        // Auto filter on Select / Checkbox change without full page reload
+        const filterInputs = form.querySelectorAll('.catalog-filter-input');
+        filterInputs.forEach(input => {
+            input.addEventListener('change', function () {
+                fetchFilteredCatalog();
+            });
+        });
+
+        // Debounced search as user types
+        if (searchInput) {
+            searchInput.addEventListener('input', function () {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(() => {
+                    fetchFilteredCatalog();
+                }, 380);
+            });
+        }
+    }
+
+    // Support browser Back and Forward navigation
+    window.addEventListener('popstate', function () {
+        fetchFilteredCatalog(window.location.href, false);
+    });
+
+    attachPaginationListeners();
+});
+</script>
+@endpush
