@@ -135,30 +135,6 @@
         
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-8 pb-8 sm:pb-10 relative z-10">
 
-            @if(session('success'))
-                <div class="mb-6 p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-300 text-emerald-900 text-sm font-bold flex items-center justify-between shadow-sm">
-                    <div class="flex items-center gap-3">
-                        <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                        <span>{{ session('success') }}</span>
-                    </div>
-                    <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700 hover:text-emerald-900">&times;</button>
-                </div>
-            @endif
-
-            @if(session('info'))
-                <div class="mb-6 p-4 rounded-2xl bg-blue-50 border-2 border-blue-300 text-blue-900 text-sm font-bold flex items-center justify-between shadow-sm">
-                    <div class="flex items-center gap-3">
-                        <svg class="w-5 h-5 text-blue-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
-                        </svg>
-                        <span>{{ session('info') }}</span>
-                    </div>
-                    <button type="button" onclick="this.parentElement.remove()" class="text-blue-700 hover:text-blue-900">&times;</button>
-                </div>
-            @endif
-            
             <!-- Hero Header Section: High-End Clean Professional Style -->
             <div class="text-center max-w-4xl mx-auto mb-16 sm:mb-20">
                 

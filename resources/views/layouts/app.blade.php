@@ -70,43 +70,70 @@
     @include('partials.header')
 
     <!-- Flash Messages (MVC Session Notifications) -->
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-4 w-full">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4 w-full">
         @if (session('success'))
-            <div class="p-4 mb-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-emerald-900 flex items-center justify-between shadow-sm">
+            <div class="flash-banner p-4 mb-4 rounded-2xl bg-emerald-50/90 border border-emerald-200/90 text-emerald-950 flex items-center justify-between shadow-2xs backdrop-blur-sm transition-all duration-300">
                 <div class="flex items-center gap-3">
-                    <span class="w-8 h-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center font-bold text-sm">✓</span>
-                    <span class="text-sm font-bold">{{ session('success') }}</span>
+                    <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm shadow-emerald-600/25">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                        </svg>
+                    </div>
+                    <span class="text-xs sm:text-sm font-bold">{{ session('success') }}</span>
                 </div>
-                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700 hover:text-emerald-900 font-bold text-lg leading-none">&times;</button>
+                <button type="button" onclick="this.closest('.flash-banner').remove()" class="p-1.5 rounded-xl hover:bg-emerald-100 text-emerald-700 hover:text-emerald-900 transition-colors cursor-pointer" title="Dismiss">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
             </div>
         @endif
 
         @if (session('info'))
-            <div class="p-4 mb-4 rounded-2xl bg-blue-50 border border-blue-300 text-blue-900 flex items-center justify-between shadow-sm">
+            <div class="flash-banner p-4 mb-4 rounded-2xl bg-blue-50/90 border border-blue-200/90 text-blue-950 flex items-center justify-between shadow-2xs backdrop-blur-sm transition-all duration-300">
                 <div class="flex items-center gap-3">
-                    <span class="w-8 h-8 rounded-xl bg-blue-500 text-white flex items-center justify-center font-bold text-sm">ℹ</span>
-                    <span class="text-sm font-bold">{{ session('info') }}</span>
+                    <div class="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm shadow-blue-600/25">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
+                        </svg>
+                    </div>
+                    <span class="text-xs sm:text-sm font-bold">{{ session('info') }}</span>
                 </div>
-                <button type="button" onclick="this.parentElement.remove()" class="text-blue-700 hover:text-blue-900 font-bold text-lg leading-none">&times;</button>
+                <button type="button" onclick="this.closest('.flash-banner').remove()" class="p-1.5 rounded-xl hover:bg-blue-100 text-blue-700 hover:text-blue-900 transition-colors cursor-pointer" title="Dismiss">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
             </div>
         @endif
 
         @if (session('error'))
-            <div class="p-4 mb-4 rounded-2xl bg-rose-50 border border-rose-300 text-rose-900 flex items-center justify-between shadow-sm">
+            <div class="flash-banner p-4 mb-4 rounded-2xl bg-rose-50/90 border border-rose-200/90 text-rose-950 flex items-center justify-between shadow-2xs backdrop-blur-sm transition-all duration-300">
                 <div class="flex items-center gap-3">
-                    <span class="w-8 h-8 rounded-xl bg-rose-500 text-white flex items-center justify-center font-bold text-sm">✕</span>
-                    <span class="text-sm font-bold">{{ session('error') }}</span>
+                    <div class="w-8 h-8 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 shadow-sm shadow-rose-600/25">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </div>
+                    <span class="text-xs sm:text-sm font-bold">{{ session('error') }}</span>
                 </div>
-                <button type="button" onclick="this.parentElement.remove()" class="text-rose-700 hover:text-rose-900 font-bold text-lg leading-none">&times;</button>
+                <button type="button" onclick="this.closest('.flash-banner').remove()" class="p-1.5 rounded-xl hover:bg-rose-100 text-rose-700 hover:text-rose-900 transition-colors cursor-pointer" title="Dismiss">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
             </div>
         @endif
 
         @if ($errors->any())
-            <div class="p-4 mb-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 shadow-sm">
-                <div class="flex items-center gap-2 mb-2 font-bold text-sm text-amber-950">
-                    <span>⚠️ Please check the following:</span>
+            <div class="flash-banner p-4 mb-4 rounded-2xl bg-amber-50/90 border border-amber-200/90 text-amber-950 shadow-2xs">
+                <div class="flex items-center gap-2 mb-2 font-bold text-xs sm:text-sm text-amber-950">
+                    <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                    </svg>
+                    <span>Please review the following issues:</span>
                 </div>
-                <ul class="list-disc list-inside text-xs space-y-1 text-amber-800 font-medium">
+                <ul class="list-disc list-inside text-xs space-y-1 text-amber-900 font-medium ml-1">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
                     @endforeach
