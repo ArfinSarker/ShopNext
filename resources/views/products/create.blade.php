@@ -26,7 +26,7 @@
                 Add New Product Listing
             </h1>
             <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-2xl">
-                Configure your retail product listing with pricing, multiple high-res gallery images, real-time warehouse inventory, and customer variant options.
+                Configure your retail product listing with pricing, multiple high-res gallery images, real-time inventory, and fully customizable colors, sizes, and technical attributes.
             </p>
         </div>
 
@@ -48,13 +48,17 @@
 
                 <!-- Section 1: Basic Information -->
                 <div class="border-b border-slate-100 pb-7 mb-7">
-                    <div class="flex items-center gap-2 mb-1">
-                        <span class="w-7 h-7 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-xs">01</span>
+                    <div class="flex items-center gap-2.5 mb-1">
+                        <div class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                            </svg>
+                        </div>
                         <h2 class="text-base font-black text-slate-900 font-display">
                             Basic Product Information
                         </h2>
                     </div>
-                    <p class="text-xs text-slate-500 mb-5 ml-9">Core naming, categorization, and unique SKU code</p>
+                    <p class="text-xs text-slate-500 mb-5 ml-10">Product title, department category, and SKU barcode identifier</p>
 
                     <!-- Product Name -->
                     <div class="mb-4">
@@ -76,33 +80,40 @@
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <!-- Category -->
+                        <!-- Category Dropdown + Add Category Modal Trigger -->
                         <div>
                             <div class="flex items-center justify-between mb-1.5">
                                 <label for="category" class="block text-xs font-bold text-slate-700">
-                                    Category <span class="text-rose-500">*</span>
+                                    Product Category <span class="text-rose-500">*</span>
                                 </label>
                                 <button type="button" onclick="document.getElementById('quick-add-category-modal').classList.remove('hidden')" class="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 transition cursor-pointer">
-                                    <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-                                    <span>New Category</span>
+                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                                    <span>+ New Category</span>
                                 </button>
                             </div>
-                            <input 
-                                list="categoryList"
-                                name="category" 
-                                id="category" 
-                                value="{{ old('category', 'Smartphones & Gadgets') }}" 
-                                placeholder="Choose or type new category"
-                                required
-                                class="w-full px-4 py-3 rounded-2xl bg-slate-50 border @error('category') border-rose-500 @else border-slate-200 @enderror focus:bg-white focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 text-sm font-semibold transition"
-                            >
-                            <datalist id="categoryList">
-                                @foreach($categories as $cat)
-                                    @php $cName = is_object($cat) ? $cat->name : $cat; @endphp
-                                    <option value="{{ $cName }}">
-                                @endforeach
-                            </datalist>
-                            <p class="text-[11px] text-slate-400 mt-1">Select an existing department or type any new name.</p>
+                            <div class="relative">
+                                <select 
+                                    name="category" 
+                                    id="category" 
+                                    required
+                                    class="w-full px-4 py-3 rounded-2xl bg-slate-50 border @error('category') border-rose-500 @else border-slate-200 @enderror focus:bg-white focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 text-sm font-bold text-slate-800 transition cursor-pointer appearance-none"
+                                >
+                                    <option value="" disabled {{ old('category') ? '' : 'selected' }}>-- Choose Product Category --</option>
+                                    @foreach($categories as $cat)
+                                        @php 
+                                            $cName = is_object($cat) ? $cat->name : $cat;
+                                            $cIcon = is_object($cat) && !empty($cat->icon) ? $cat->icon : '📦';
+                                        @endphp
+                                        <option value="{{ $cName }}" {{ old('category') === $cName ? 'selected' : '' }}>
+                                            {{ $cIcon }} {{ $cName }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-400">
+                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-1">Select from existing departments or click "+ New Category".</p>
                             @error('category')
                                 <p class="text-xs text-rose-600 mt-1 font-semibold">{{ $message }}</p>
                             @enderror
@@ -131,13 +142,17 @@
 
                 <!-- Section 2: Pricing & Stock Inventory -->
                 <div class="border-b border-slate-100 pb-7 mb-7">
-                    <div class="flex items-center gap-2 mb-1">
-                        <span class="w-7 h-7 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-xs">02</span>
+                    <div class="flex items-center gap-2.5 mb-1">
+                        <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
                         <h2 class="text-base font-black text-slate-900 font-display">
                             Pricing, Cost &amp; Warehouse Inventory
                         </h2>
                     </div>
-                    <p class="text-xs text-slate-500 mb-5 ml-9">Set retail price, promotional discounts, and physical stock count</p>
+                    <p class="text-xs text-slate-500 mb-5 ml-10">Set retail price, promotional discounts, and physical stock count</p>
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
                         <!-- Selling Price -->
@@ -149,7 +164,7 @@
                                 <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center font-bold text-slate-400 text-sm pointer-events-none">৳</span>
                                 <input 
                                     type="number" 
-                                    step="0.01"
+                                    step="0.01" 
                                     min="0"
                                     name="price" 
                                     id="price" 
@@ -173,7 +188,7 @@
                                 <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center font-bold text-slate-400 text-sm pointer-events-none">৳</span>
                                 <input 
                                     type="number" 
-                                    step="0.01"
+                                    step="0.01" 
                                     min="0"
                                     name="original_price" 
                                     id="original_price" 
@@ -194,7 +209,7 @@
                                 <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center font-bold text-slate-400 text-sm pointer-events-none">৳</span>
                                 <input 
                                     type="number" 
-                                    step="0.01"
+                                    step="0.01" 
                                     min="0"
                                     name="cost_price" 
                                     id="cost_price" 
@@ -251,18 +266,22 @@
                 <!-- Section 3: Product Images & Media (File Upload + URL Support) -->
                 <div class="border-b border-slate-100 pb-7 mb-7">
                     <div class="flex items-center justify-between mb-1">
-                        <div class="flex items-center gap-2">
-                            <span class="w-7 h-7 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold text-xs">03</span>
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                </svg>
+                            </div>
                             <h2 class="text-base font-black text-slate-900 font-display">
                                 Product Images &amp; Gallery
                             </h2>
                         </div>
-                        <span class="text-[11px] font-bold text-purple-600 bg-purple-50 px-2.5 py-0.5 rounded-full border border-purple-200">
+                        <span class="text-[11px] font-bold text-purple-700 bg-purple-50 px-2.5 py-0.5 rounded-full border border-purple-200">
                             Single or Multiple Images
                         </span>
                     </div>
-                    <p class="text-xs text-slate-500 mb-5 ml-9">
-                        Upload direct image files from your computer/device OR provide direct image URLs. Multiple images will automatically form an interactive slideshow gallery with zoom capability!
+                    <p class="text-xs text-slate-500 mb-5 ml-10">
+                        Upload direct images from your device OR enter image URLs. Multiple images will automatically form an interactive slideshow gallery with zoom capability!
                     </p>
 
                     <!-- Direct File Upload Dropzone -->
@@ -292,7 +311,7 @@
                                 Click to browse or drag &amp; drop product images
                             </h3>
                             <p class="text-xs text-slate-400 mt-1">
-                                PNG, JPG, WebP, GIF &bull; Upload 1 or up to 8 images &bull; Max 10MB per file
+                                PNG, JPG, WebP, GIF &bull; Upload 1 or multiple images &bull; Max 10MB per file
                             </p>
                         </div>
 
@@ -318,16 +337,16 @@
                                 <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
                                 </svg>
-                                <span>Or Enter Image URLs (Direct Web Links)</span>
+                                <span>Or Enter Direct Image URLs (Optional)</span>
                             </label>
-                            <span class="text-[10px] text-slate-400 font-medium">Unsplash / CDN</span>
+                            <span class="text-[10px] text-slate-400 font-medium">Local / CDN URL</span>
                         </div>
                         <input 
                             type="text" 
                             name="image_url" 
                             id="image_url" 
                             value="{{ old('image_url') }}" 
-                            placeholder="https://images.unsplash.com/photo-... (Main or comma-separated URLs)"
+                            placeholder="e.g. /storage/products/my-item.jpg or https://..."
                             class="w-full px-4 py-2.5 rounded-xl bg-white border @error('image_url') border-rose-500 @else border-slate-200 @enderror focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 text-xs font-mono transition"
                         >
                         <div class="mt-2.5">
@@ -338,520 +357,230 @@
                                 name="gallery_urls" 
                                 id="gallery_urls" 
                                 rows="2" 
-                                placeholder="https://example.com/photo-side-view.jpg&#10;https://example.com/photo-back-view.jpg"
+                                placeholder="/storage/products/view-angle2.jpg&#10;/storage/products/view-angle3.jpg"
                                 class="w-full px-4 py-2 rounded-xl bg-white border border-slate-200 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 text-xs font-mono transition"
                             >{{ old('gallery_urls') }}</textarea>
                         </div>
-                        <p class="text-[11px] text-slate-400 mt-1.5">
-                            Tip: You can both upload files and add URLs &mdash; all images will be combined into your product's interactive gallery.
-                        </p>
                     </div>
                 </div>
 
-                <!-- Section 4: Specifications, Variations & Descriptions (Dynamic Multi-Product Engine) -->
+                <!-- Section 4: Variations, Colors & Technical Specifications (Fully Customizable Studio) -->
                 <div class="border-b border-slate-100 pb-7 mb-7">
                     <div class="flex items-center justify-between mb-1">
-                        <div class="flex items-center gap-2">
-                            <span class="w-7 h-7 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-xs">04</span>
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/>
+                                </svg>
+                            </div>
                             <h2 class="text-base font-black text-slate-900 font-display">
-                                Dedicated Product Attributes &amp; Specifications
+                                Product Colors, Variations &amp; Specifications
                             </h2>
                         </div>
-                        <span class="text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-200">
-                            Smart Multi-Product Engine
+                        <span class="text-[11px] font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200">
+                            Customizable Studio
                         </span>
                     </div>
-                    <p class="text-xs text-slate-500 mb-4 ml-9">
-                        Select your product type to reveal dedicated input fields (e.g. Wire length &amp; thickness for cables, Size &amp; color for garments, RAM &amp; storage for phones).
+                    <p class="text-xs text-slate-500 mb-5 ml-10">
+                        Choose or create any custom colors, sizes, and technical attributes for your product. Nothing is forced or locked.
                     </p>
 
-                    <!-- Product Type Quick Selector Tabs -->
-                    <div class="p-3 sm:p-3.5 rounded-2xl bg-slate-100/80 border border-slate-200/90 mb-5">
+                    <!-- PART A: Color Studio (Pick or Create Any Color) -->
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/90 mb-5">
                         <div class="flex items-center justify-between mb-2">
-                            <span class="text-xs font-black text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                                <span>🏷️</span> Select Product Department / Type:
-                            </span>
-                            <span class="text-[10px] text-slate-400 font-medium">Reveals custom-tailored fields</span>
-                        </div>
-                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2" id="productTypeTabContainer">
-                            <button type="button" onclick="switchProductType('wire')" id="tab-wire" class="type-tab-btn py-2.5 px-2 rounded-xl bg-white border border-slate-200 hover:border-indigo-500 text-xs font-bold text-slate-700 transition flex flex-col items-center gap-1 shadow-2xs cursor-pointer">
-                                <span class="text-base">🔌</span>
-                                <span class="truncate">Wires &amp; Cables</span>
-                            </button>
-                            <button type="button" onclick="switchProductType('clothing')" id="tab-clothing" class="type-tab-btn py-2.5 px-2 rounded-xl bg-white border border-slate-200 hover:border-indigo-500 text-xs font-bold text-slate-700 transition flex flex-col items-center gap-1 shadow-2xs cursor-pointer">
-                                <span class="text-base">👕</span>
-                                <span class="truncate">Clothes &amp; Apparel</span>
-                            </button>
-                            <button type="button" onclick="switchProductType('phone')" id="tab-phone" class="type-tab-btn py-2.5 px-2 rounded-xl bg-indigo-600 text-white border border-indigo-600 text-xs font-bold transition flex flex-col items-center gap-1 shadow-xs cursor-pointer">
-                                <span class="text-base">📱</span>
-                                <span class="truncate">Phones &amp; Gadgets</span>
-                            </button>
-                            <button type="button" onclick="switchProductType('laptop')" id="tab-laptop" class="type-tab-btn py-2.5 px-2 rounded-xl bg-white border border-slate-200 hover:border-indigo-500 text-xs font-bold text-slate-700 transition flex flex-col items-center gap-1 shadow-2xs cursor-pointer">
-                                <span class="text-base">💻</span>
-                                <span class="truncate">Laptops &amp; PC</span>
-                            </button>
-                            <button type="button" onclick="switchProductType('footwear')" id="tab-footwear" class="type-tab-btn py-2.5 px-2 rounded-xl bg-white border border-slate-200 hover:border-indigo-500 text-xs font-bold text-slate-700 transition flex flex-col items-center gap-1 shadow-2xs cursor-pointer">
-                                <span class="text-base">👟</span>
-                                <span class="truncate">Footwear &amp; Shoes</span>
-                            </button>
-                            <button type="button" onclick="switchProductType('audio')" id="tab-audio" class="type-tab-btn py-2.5 px-2 rounded-xl bg-white border border-slate-200 hover:border-indigo-500 text-xs font-bold text-slate-700 transition flex flex-col items-center gap-1 shadow-2xs cursor-pointer">
-                                <span class="text-base">🎧</span>
-                                <span class="truncate">Audio &amp; Studio</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- DEDICATED FIELDSET PANELS (Dynamically Swapped) -->
-                    <div id="dedicatedFieldsContainer" class="mb-6 p-4 sm:p-5 rounded-2xl bg-indigo-50/30 border border-indigo-100 shadow-2xs">
-
-                        <!-- ============================================== -->
-                        <!-- 1. WIRES & CABLES DEDICATED PANEL -->
-                        <!-- ============================================== -->
-                        <div id="panel-wire" class="product-type-panel hidden space-y-4">
-                            <div class="flex items-center justify-between pb-2 border-b border-indigo-100">
-                                <div class="flex items-center gap-2">
-                                    <span class="text-lg">🔌</span>
-                                    <div>
-                                        <h4 class="text-xs font-extrabold text-slate-900 uppercase tracking-wide">Wire, Cable &amp; Charging Attributes</h4>
-                                        <p class="text-[11px] text-slate-500">Configure cable thickness, length, wattage, and connector terminals</p>
-                                    </div>
-                                </div>
-                                <span class="text-[10px] font-bold text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded-full">Cable Mode</span>
-                            </div>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <!-- Cable Length -->
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">
-                                        Cable Length (দৈর্ঘ্য) <span class="text-rose-500">*</span>
-                                    </label>
-                                    <input type="text" id="wire_length" value="2 Meters (6.6 ft)" placeholder="e.g. 1 Meter, 2 Meters, 3 Meters" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold focus:border-indigo-600 outline-none">
-                                    <div class="flex flex-wrap gap-1 mt-1.5 text-[10px]">
-                                        <span class="text-slate-400 font-bold self-center">Quick:</span>
-                                        <button type="button" onclick="setWireLength('0.5 Meter (1.6 ft)')" class="px-2 py-0.5 rounded-md bg-white border border-slate-200 hover:border-indigo-500 font-semibold cursor-pointer">0.5m</button>
-                                        <button type="button" onclick="setWireLength('1.0 Meter (3.3 ft)')" class="px-2 py-0.5 rounded-md bg-white border border-slate-200 hover:border-indigo-500 font-semibold cursor-pointer">1.0m</button>
-                                        <button type="button" onclick="setWireLength('2.0 Meters (6.6 ft)')" class="px-2 py-0.5 rounded-md bg-white border border-slate-200 hover:border-indigo-500 font-semibold cursor-pointer">2.0m</button>
-                                        <button type="button" onclick="setWireLength('3.0 Meters (10 ft)')" class="px-2 py-0.5 rounded-md bg-white border border-slate-200 hover:border-indigo-500 font-semibold cursor-pointer">3.0m</button>
-                                        <button type="button" onclick="setWireLength('5.0 Meters (16.4 ft)')" class="px-2 py-0.5 rounded-md bg-white border border-slate-200 hover:border-indigo-500 font-semibold cursor-pointer">5.0m</button>
-                                    </div>
-                                </div>
-
-                                <!-- Thickness / Wire Gauge -->
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">
-                                        Thickness / Wire Gauge (পুরুত্ব / AWG) <span class="text-rose-500">*</span>
-                                    </label>
-                                    <select id="wire_gauge" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-800 focus:border-indigo-600 outline-none cursor-pointer">
-                                        <option value="16 AWG (Extra Heavy-Duty Power Conductors)" selected>16 AWG (Extra Thick / Heavy-Duty Fast Charge)</option>
-                                        <option value="20 AWG (High-Speed Power Delivery)">20 AWG (Standard Fast Charging)</option>
-                                        <option value="24 AWG (Balanced Flexible Wire)">24 AWG (Standard Slim Profile)</option>
-                                        <option value="28 AWG (Ultra-Thin Flexible)">28 AWG (Ultra-Thin / Portable)</option>
-                                    </select>
-                                    <p class="text-[10px] text-slate-400 mt-1">16 AWG has lower electrical resistance for maximum 100W/240W throughput.</p>
-                                </div>
-                            </div>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <!-- Connector Type -->
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">Connector Terminal (উভয় প্রান্তের পোর্ট)</label>
-                                    <select id="wire_connector" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-800 focus:border-indigo-600 outline-none cursor-pointer">
-                                        <option value="USB Type-C to USB Type-C (Gold Plated)" selected>USB Type-C to USB Type-C</option>
-                                        <option value="USB Type-A to USB Type-C">USB Type-A to USB Type-C</option>
-                                        <option value="USB Type-C to Lightning (Apple MFi)">USB Type-C to Lightning (Apple)</option>
-                                        <option value="HDMI 2.1 Ultra High Speed (8K 60Hz)">HDMI 2.1 Ultra High Speed</option>
-                                        <option value="DisplayPort 1.4 to DisplayPort">DisplayPort 1.4 to DisplayPort</option>
-                                    </select>
-                                </div>
-
-                                <!-- Max Wattage / Power -->
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">Max Power Rating / Wattage (পাওয়ার)</label>
-                                    <select id="wire_wattage" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-800 focus:border-indigo-600 outline-none cursor-pointer">
-                                        <option value="100W Power Delivery (20V/5A E-Marker)" selected>100W PD (20V/5A E-Marker Chip)</option>
-                                        <option value="240W EPR Ultra Fast Charge (48V/5A)">240W EPR (48V/5A Next-Gen)</option>
-                                        <option value="140W Fast Charge (28V/5A PD 3.1)">140W PD 3.1 (MacBook Pro)</option>
-                                        <option value="60W Standard Fast Charge (20V/3A)">60W Standard (20V/3A)</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <!-- Conductor Material -->
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">Conductor Material (কন্ডাক্টর উপাদান)</label>
-                                    <input type="text" id="wire_conductor" value="99.99% Oxygen-Free Pure Copper (OFC)" placeholder="e.g. 99.99% Oxygen-Free Copper" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold focus:border-indigo-600 outline-none">
-                                </div>
-
-                                <!-- Jacket & Shielding -->
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">Jacket Braiding (বাইরের আবরণ)</label>
-                                    <input type="text" id="wire_jacket" value="Double-Braided Ballistic Nylon (25,000+ Bends)" placeholder="e.g. Double-Braided Ballistic Nylon" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold focus:border-indigo-600 outline-none">
-                                </div>
-                            </div>
-
-                            <!-- Color Options for Cable -->
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Selectable Cable Colors (ভ্যারিয়েন্ট কালার):</label>
-                                <div class="flex flex-wrap gap-1.5" id="wireColorsContainer">
-                                    <button type="button" onclick="toggleMultiOptionChip(this, 'wire_colors', 'Matte Black')" class="opt-chip px-3 py-1 rounded-xl bg-indigo-600 text-white border border-indigo-600 text-xs font-bold cursor-pointer">⚫ Matte Black</button>
-                                    <button type="button" onclick="toggleMultiOptionChip(this, 'wire_colors', 'Titanium Gray')" class="opt-chip px-3 py-1 rounded-xl bg-indigo-600 text-white border border-indigo-600 text-xs font-bold cursor-pointer">🔘 Titanium Gray</button>
-                                    <button type="button" onclick="toggleMultiOptionChip(this, 'wire_colors', 'Snow White')" class="opt-chip px-3 py-1 rounded-xl bg-white text-slate-700 border border-slate-200 hover:border-indigo-500 text-xs font-bold cursor-pointer">⚪ Snow White</button>
-                                    <button type="button" onclick="toggleMultiOptionChip(this, 'wire_colors', 'Crimson Red')" class="opt-chip px-3 py-1 rounded-xl bg-white text-slate-700 border border-slate-200 hover:border-indigo-500 text-xs font-bold cursor-pointer">🔴 Crimson Red</button>
-                                    <button type="button" onclick="toggleMultiOptionChip(this, 'wire_colors', 'Navy Blue')" class="opt-chip px-3 py-1 rounded-xl bg-white text-slate-700 border border-slate-200 hover:border-indigo-500 text-xs font-bold cursor-pointer">🔵 Navy Blue</button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- ============================================== -->
-                        <!-- 2. CLOTHING & APPAREL DEDICATED PANEL -->
-                        <!-- ============================================== -->
-                        <div id="panel-clothing" class="product-type-panel hidden space-y-4">
-                            <div class="flex items-center justify-between pb-2 border-b border-indigo-100">
-                                <div class="flex items-center gap-2">
-                                    <span class="text-lg">👕</span>
-                                    <div>
-                                        <h4 class="text-xs font-extrabold text-slate-900 uppercase tracking-wide">Apparel, Garment &amp; Fashion Attributes</h4>
-                                        <p class="text-[11px] text-slate-500">Select sizes, colorways, fabric composition, GSM, and streetwear fit</p>
-                                    </div>
-                                </div>
-                                <span class="text-[10px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">Fashion Mode</span>
-                            </div>
-
-                            <!-- Sizes Checkbox Chips -->
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1.5">
-                                    Available Garment Sizes (সাইজ সমূহ - Click to toggle) <span class="text-rose-500">*</span>
-                                </label>
-                                <div class="flex flex-wrap gap-1.5" id="clothingSizesContainer">
-                                    <button type="button" onclick="toggleMultiOptionChip(this, 'clothing_sizes', 'S')" class="opt-chip px-3 py-1.5 rounded-xl bg-indigo-600 text-white border border-indigo-600 text-xs font-bold cursor-pointer">S</button>
-                                    <button type="button" onclick="toggleMultiOptionChip(this, 'clothing_sizes', 'M')" class="opt-chip px-3 py-1.5 rounded-xl bg-indigo-600 text-white border border-indigo-600 text-xs font-bold cursor-pointer">M</button>
-                                    <button type="button" onclick="toggleMultiOptionChip(this, 'clothing_sizes', 'L')" class="opt-chip px-3 py-1.5 rounded-xl bg-indigo-600 text-white border border-indigo-600 text-xs font-bold cursor-pointer">L</button>
-                                    <button type="button" onclick="toggleMultiOptionChip(this, 'clothing_sizes', 'XL')" class="opt-chip px-3 py-1.5 rounded-xl bg-indigo-600 text-white border border-indigo-600 text-xs font-bold cursor-pointer">XL</button>
-                                    <button type="button" onclick="toggleMultiOptionChip(this, 'clothing_sizes', '2XL')" class="opt-chip px-3 py-1.5 rounded-xl bg-white text-slate-700 border border-slate-200 hover:border-indigo-500 text-xs font-bold cursor-pointer">2XL</button>
-                                    <button type="button" onclick="toggleMultiOptionChip(this, 'clothing_sizes', '3XL')" class="opt-chip px-3 py-1.5 rounded-xl bg-white text-slate-700 border border-slate-200 hover:border-indigo-500 text-xs font-bold cursor-pointer">3XL</button>
-                                </div>
-                            </div>
-
-                            <!-- Available Colors Swatches -->
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1.5">
-                                    Available Colors (রঙ সমূহ - Click to toggle) <span class="text-rose-500">*</span>
-                                </label>
-                                <div class="flex flex-wrap gap-1.5" id="clothingColorsContainer">
-                                    <button type="button" onclick="toggleMultiOptionChip(this, 'clothing_colors', 'Pitch Black')" class="opt-chip px-3 py-1 rounded-xl bg-indigo-600 text-white border border-indigo-600 text-xs font-bold cursor-pointer">⚫ Pitch Black</button>
-                                    <button type="button" onclick="toggleMultiOptionChip(this, 'clothing_colors', 'Heather Gray')" class="opt-chip px-3 py-1 rounded-xl bg-indigo-600 text-white border border-indigo-600 text-xs font-bold cursor-pointer">🔘 Heather Gray</button>
-                                    <button type="button" onclick="toggleMultiOptionChip(this, 'clothing_colors', 'Navy Blue')" class="opt-chip px-3 py-1 rounded-xl bg-white text-slate-700 border border-slate-200 hover:border-indigo-500 text-xs font-bold cursor-pointer">🔵 Navy Blue</button>
-                                    <button type="button" onclick="toggleMultiOptionChip(this, 'clothing_colors', 'Olive Green')" class="opt-chip px-3 py-1 rounded-xl bg-white text-slate-700 border border-slate-200 hover:border-indigo-500 text-xs font-bold cursor-pointer">🟢 Olive Green</button>
-                                    <button type="button" onclick="toggleMultiOptionChip(this, 'clothing_colors', 'Pure White')" class="opt-chip px-3 py-1 rounded-xl bg-white text-slate-700 border border-slate-200 hover:border-indigo-500 text-xs font-bold cursor-pointer">⚪ Pure White</button>
-                                </div>
-                            </div>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                                <!-- Fabric Material -->
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">Fabric Material (কাপড়)</label>
-                                    <input type="text" id="clothing_fabric" value="100% Combed Ring-spun Cotton" placeholder="e.g. 100% Cotton" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold focus:border-indigo-600 outline-none">
-                                </div>
-
-                                <!-- GSM / Weight -->
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">Fabric Weight / GSM (পুরুত্ব)</label>
-                                    <select id="clothing_gsm" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-800 focus:border-indigo-600 outline-none cursor-pointer">
-                                        <option value="240 GSM (Heavyweight Streetwear)" selected>240 GSM (Heavyweight)</option>
-                                        <option value="180 GSM (Lightweight Summer)">180 GSM (Lightweight)</option>
-                                        <option value="220 GSM (Premium Regular)">220 GSM (Standard)</option>
-                                        <option value="320 GSM (French Terry Fleece)">320 GSM (Warm Fleece)</option>
-                                    </select>
-                                </div>
-
-                                <!-- Fit Type -->
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">Fit Style (ফিটিং)</label>
-                                    <select id="clothing_fit" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-800 focus:border-indigo-600 outline-none cursor-pointer">
-                                        <option value="Relaxed Oversized Fit" selected>Relaxed Oversized Fit</option>
-                                        <option value="Regular Standard Fit">Regular Fit</option>
-                                        <option value="Slim Modern Fit">Slim Fit</option>
-                                        <option value="Boxy Drop-Shoulder">Boxy Drop-Shoulder</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- ============================================== -->
-                        <!-- 3. PHONES & GADGETS DEDICATED PANEL -->
-                        <!-- ============================================== -->
-                        <div id="panel-phone" class="product-type-panel space-y-4">
-                            <div class="flex items-center justify-between pb-2 border-b border-indigo-100">
-                                <div class="flex items-center gap-2">
-                                    <span class="text-lg">📱</span>
-                                    <div>
-                                        <h4 class="text-xs font-extrabold text-slate-900 uppercase tracking-wide">Smartphone &amp; Gadget Attributes</h4>
-                                        <p class="text-[11px] text-slate-500">Configure storage/RAM variants, processor, display, cameras, and battery</p>
-                                    </div>
-                                </div>
-                                <span class="text-[10px] font-bold text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded-full">Phone Mode</span>
-                            </div>
-
-                            <!-- Storage & RAM Variants -->
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1.5">
-                                    Storage &amp; RAM Variants (ভেরিয়েন্ট সমূহ - Click to toggle) <span class="text-rose-500">*</span>
-                                </label>
-                                <div class="flex flex-wrap gap-1.5" id="phoneVariantsContainer">
-                                    <button type="button" onclick="toggleMultiOptionChip(this, 'phone_variants', '12GB/256GB')" class="opt-chip px-3 py-1.5 rounded-xl bg-indigo-600 text-white border border-indigo-600 text-xs font-bold cursor-pointer">12GB / 256GB</button>
-                                    <button type="button" onclick="toggleMultiOptionChip(this, 'phone_variants', '12GB/512GB')" class="opt-chip px-3 py-1.5 rounded-xl bg-indigo-600 text-white border border-indigo-600 text-xs font-bold cursor-pointer">12GB / 512GB</button>
-                                    <button type="button" onclick="toggleMultiOptionChip(this, 'phone_variants', '16GB/1TB')" class="opt-chip px-3 py-1.5 rounded-xl bg-white text-slate-700 border border-slate-200 hover:border-indigo-500 text-xs font-bold cursor-pointer">16GB / 1TB</button>
-                                    <button type="button" onclick="toggleMultiOptionChip(this, 'phone_variants', '8GB/128GB')" class="opt-chip px-3 py-1.5 rounded-xl bg-white text-slate-700 border border-slate-200 hover:border-indigo-500 text-xs font-bold cursor-pointer">8GB / 128GB</button>
-                                </div>
-                            </div>
-
-                            <!-- Colorways -->
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Available Colorways (ফোনের রঙ):</label>
-                                <div class="flex flex-wrap gap-1.5" id="phoneColorsContainer">
-                                    <button type="button" onclick="toggleMultiOptionChip(this, 'phone_colors', 'Titanium Black')" class="opt-chip px-3 py-1 rounded-xl bg-indigo-600 text-white border border-indigo-600 text-xs font-bold cursor-pointer">⚫ Titanium Black</button>
-                                    <button type="button" onclick="toggleMultiOptionChip(this, 'phone_colors', 'Natural Titanium')" class="opt-chip px-3 py-1 rounded-xl bg-indigo-600 text-white border border-indigo-600 text-xs font-bold cursor-pointer">🔘 Natural Titanium</button>
-                                    <button type="button" onclick="toggleMultiOptionChip(this, 'phone_colors', 'Phantom White')" class="opt-chip px-3 py-1 rounded-xl bg-white text-slate-700 border border-slate-200 hover:border-indigo-500 text-xs font-bold cursor-pointer">⚪ Phantom White</button>
-                                    <button type="button" onclick="toggleMultiOptionChip(this, 'phone_colors', 'Emerald Green')" class="opt-chip px-3 py-1 rounded-xl bg-white text-slate-700 border border-slate-200 hover:border-indigo-500 text-xs font-bold cursor-pointer">🟢 Emerald Green</button>
-                                </div>
-                            </div>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">Processor / SoC (প্রসেসর)</label>
-                                    <input type="text" id="phone_cpu" value="Qualcomm Snapdragon 8 Gen 3 (4nm)" placeholder="e.g. Snapdragon 8 Gen 3" class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold focus:border-indigo-600 outline-none">
-                                </div>
-
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">Display Screen (ডিসপ্লে)</label>
-                                    <input type="text" id="phone_display" value="6.8-inch Dynamic AMOLED 2X 120Hz LTPO (2600 nits)" placeholder="e.g. 6.8 inch 120Hz AMOLED" class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold focus:border-indigo-600 outline-none">
-                                </div>
-                            </div>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">Battery &amp; Charging (ব্যাটারি)</label>
-                                    <input type="text" id="phone_battery" value="5,000 mAh with 45W Fast Charging & 15W Qi" placeholder="e.g. 5000 mAh 45W" class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold focus:border-indigo-600 outline-none">
-                                </div>
-
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">Rear Camera Setup (ক্যামেরা)</label>
-                                    <input type="text" id="phone_camera" value="200MP Main (OIS) + 50MP 5x Periscope + 12MP Ultra-wide" placeholder="e.g. 200MP + 50MP + 12MP" class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold focus:border-indigo-600 outline-none">
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- ============================================== -->
-                        <!-- 4. LAPTOPS & PC DEDICATED PANEL -->
-                        <!-- ============================================== -->
-                        <div id="panel-laptop" class="product-type-panel hidden space-y-4">
-                            <div class="flex items-center justify-between pb-2 border-b border-indigo-100">
-                                <div class="flex items-center gap-2">
-                                    <span class="text-lg">💻</span>
-                                    <div>
-                                        <h4 class="text-xs font-extrabold text-slate-900 uppercase tracking-wide">Laptop &amp; Computer Attributes</h4>
-                                        <p class="text-[11px] text-slate-500">Configure CPU, Dedicated GPU, RAM, NVMe SSD, and high refresh display</p>
-                                    </div>
-                                </div>
-                                <span class="text-[10px] font-bold text-cyan-700 bg-cyan-100 px-2 py-0.5 rounded-full">PC Mode</span>
-                            </div>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">Processor (CPU)</label>
-                                    <input type="text" id="laptop_cpu" value="Intel Core i7-14700HX (20 Cores, 5.5GHz)" class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold focus:border-indigo-600 outline-none">
-                                </div>
-
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">Dedicated Graphics (GPU)</label>
-                                    <input type="text" id="laptop_gpu" value="NVIDIA GeForce RTX 4070 8GB GDDR6 (140W TGP)" class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold focus:border-indigo-600 outline-none">
-                                </div>
-                            </div>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">RAM &amp; Storage Options (Click to toggle):</label>
-                                    <div class="flex flex-wrap gap-1.5" id="laptopVariantsContainer">
-                                        <button type="button" onclick="toggleMultiOptionChip(this, 'laptop_variants', '16GB RAM / 1TB SSD')" class="opt-chip px-3 py-1.5 rounded-xl bg-indigo-600 text-white border border-indigo-600 text-xs font-bold cursor-pointer">16GB / 1TB</button>
-                                        <button type="button" onclick="toggleMultiOptionChip(this, 'laptop_variants', '32GB RAM / 1TB SSD')" class="opt-chip px-3 py-1.5 rounded-xl bg-indigo-600 text-white border border-indigo-600 text-xs font-bold cursor-pointer">32GB / 1TB</button>
-                                        <button type="button" onclick="toggleMultiOptionChip(this, 'laptop_variants', '64GB RAM / 2TB SSD')" class="opt-chip px-3 py-1.5 rounded-xl bg-white text-slate-700 border border-slate-200 hover:border-indigo-500 text-xs font-bold cursor-pointer">64GB / 2TB</button>
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">Display Screen</label>
-                                    <input type="text" id="laptop_display" value="16.0-inch QHD+ 240Hz 100% DCI-P3 Anti-Glare" class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold focus:border-indigo-600 outline-none">
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- ============================================== -->
-                        <!-- 5. FOOTWEAR DEDICATED PANEL -->
-                        <!-- ============================================== -->
-                        <div id="panel-footwear" class="product-type-panel hidden space-y-4">
-                            <div class="flex items-center justify-between pb-2 border-b border-indigo-100">
-                                <div class="flex items-center gap-2">
-                                    <span class="text-lg">👟</span>
-                                    <div>
-                                        <h4 class="text-xs font-extrabold text-slate-900 uppercase tracking-wide">Footwear &amp; Sneaker Attributes</h4>
-                                        <p class="text-[11px] text-slate-500">Configure shoe sizes, midsole cushioning, carbon plates, and upper mesh</p>
-                                    </div>
-                                </div>
-                                <span class="text-[10px] font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-full">Footwear Mode</span>
-                            </div>
-
-                            <!-- Shoe Sizes -->
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1.5">
-                                    Available Shoe Sizes (সাইজ সমূহ - Click to toggle) <span class="text-rose-500">*</span>
-                                </label>
-                                <div class="flex flex-wrap gap-1.5" id="shoeSizesContainer">
-                                    <button type="button" onclick="toggleMultiOptionChip(this, 'shoe_sizes', 'EU 40')" class="opt-chip px-3 py-1.5 rounded-xl bg-indigo-600 text-white border border-indigo-600 text-xs font-bold cursor-pointer">EU 40</button>
-                                    <button type="button" onclick="toggleMultiOptionChip(this, 'shoe_sizes', 'EU 41')" class="opt-chip px-3 py-1.5 rounded-xl bg-indigo-600 text-white border border-indigo-600 text-xs font-bold cursor-pointer">EU 41</button>
-                                    <button type="button" onclick="toggleMultiOptionChip(this, 'shoe_sizes', 'EU 42')" class="opt-chip px-3 py-1.5 rounded-xl bg-indigo-600 text-white border border-indigo-600 text-xs font-bold cursor-pointer">EU 42</button>
-                                    <button type="button" onclick="toggleMultiOptionChip(this, 'shoe_sizes', 'EU 43')" class="opt-chip px-3 py-1.5 rounded-xl bg-indigo-600 text-white border border-indigo-600 text-xs font-bold cursor-pointer">EU 43</button>
-                                    <button type="button" onclick="toggleMultiOptionChip(this, 'shoe_sizes', 'EU 44')" class="opt-chip px-3 py-1.5 rounded-xl bg-white text-slate-700 border border-slate-200 hover:border-indigo-500 text-xs font-bold cursor-pointer">EU 44</button>
-                                    <button type="button" onclick="toggleMultiOptionChip(this, 'shoe_sizes', 'EU 45')" class="opt-chip px-3 py-1.5 rounded-xl bg-white text-slate-700 border border-slate-200 hover:border-indigo-500 text-xs font-bold cursor-pointer">EU 45</button>
-                                </div>
-                            </div>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">Upper Mesh Material</label>
-                                    <input type="text" id="shoe_upper" value="Engineered Breathable Monofilament Tech Mesh" class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold focus:border-indigo-600 outline-none">
-                                </div>
-
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">Midsole &amp; Cushioning Technology</label>
-                                    <input type="text" id="shoe_sole" value="Nitrogen-Infused Superfoam + Full-length Carbon Plate" class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold focus:border-indigo-600 outline-none">
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- ============================================== -->
-                        <!-- 6. AUDIO & SOUND DEDICATED PANEL -->
-                        <!-- ============================================== -->
-                        <div id="panel-audio" class="product-type-panel hidden space-y-4">
-                            <div class="flex items-center justify-between pb-2 border-b border-indigo-100">
-                                <div class="flex items-center gap-2">
-                                    <span class="text-lg">🎧</span>
-                                    <div>
-                                        <h4 class="text-xs font-extrabold text-slate-900 uppercase tracking-wide">Audio, Headphone &amp; Studio Attributes</h4>
-                                        <p class="text-[11px] text-slate-500">Configure acoustic drivers, Active Noise Canceling (ANC), and battery life</p>
-                                    </div>
-                                </div>
-                                <span class="text-[10px] font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full">Audio Mode</span>
-                            </div>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">Form Factor</label>
-                                    <select id="audio_type" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-800 focus:border-indigo-600 outline-none cursor-pointer">
-                                        <option value="Over-Ear Wireless Studio Headphones" selected>Over-Ear Wireless</option>
-                                        <option value="In-Ear TWS True Wireless Earbuds">In-Ear TWS Earbuds</option>
-                                        <option value="Open-Back Audiophile Studio Monitors">Open-Back Studio</option>
-                                        <option value="Portable Bluetooth Soundbar">Bluetooth Speaker</option>
-                                    </select>
-                                </div>
-
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">ANC Cancellation</label>
-                                    <select id="audio_anc" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-800 focus:border-indigo-600 outline-none cursor-pointer">
-                                        <option value="Hybrid Active Noise Cancellation (-42dB)" selected>Hybrid ANC (-42dB)</option>
-                                        <option value="Dual-Mic Feedback ANC (-35dB)">Dual-Mic ANC (-35dB)</option>
-                                        <option value="Passive Noise Isolation">Passive Isolation</option>
-                                    </select>
-                                </div>
-
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">Battery Playtime</label>
-                                    <input type="text" id="audio_battery" value="45 Hours (ANC On) / 60 Hours (ANC Off)" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold focus:border-indigo-600 outline-none">
-                                </div>
-                            </div>
-                        </div>
-
-                    </div>
-
-                    <!-- COMPILED CUSTOMER VARIATIONS INPUT -->
-                    <div class="mb-5 p-4 rounded-2xl bg-slate-50 border border-slate-200/90">
-                        <div class="flex items-center justify-between mb-1.5">
-                            <label for="sizes" class="block text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                                <span>🛒</span>
-                                <span>Customer Selectable Variations / Options (Auto-Compiled)</span>
+                            <label class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                                <span>🎨</span> Product Colors (Select or Create Custom Colors)
                             </label>
-                            <span class="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                                Live In Store
-                            </span>
+                            <button type="button" onclick="clearSelectedColors()" class="text-[11px] font-bold text-rose-500 hover:text-rose-700 transition cursor-pointer">
+                                Clear Colors
+                            </button>
+                        </div>
+
+                        <!-- Popular Swatches Palette -->
+                        <div class="mb-3">
+                            <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-1.5">Quick Palette (Click to add):</p>
+                            <div class="flex flex-wrap gap-1.5 text-xs">
+                                <button type="button" onclick="addColorChip('Black')" class="px-2.5 py-1 rounded-xl bg-white border border-slate-200 hover:border-indigo-500 text-slate-700 font-bold flex items-center gap-1 cursor-pointer"><span>⚫</span> Black</button>
+                                <button type="button" onclick="addColorChip('White')" class="px-2.5 py-1 rounded-xl bg-white border border-slate-200 hover:border-indigo-500 text-slate-700 font-bold flex items-center gap-1 cursor-pointer"><span>⚪</span> White</button>
+                                <button type="button" onclick="addColorChip('Gray')" class="px-2.5 py-1 rounded-xl bg-white border border-slate-200 hover:border-indigo-500 text-slate-700 font-bold flex items-center gap-1 cursor-pointer"><span>🔘</span> Gray</button>
+                                <button type="button" onclick="addColorChip('Navy Blue')" class="px-2.5 py-1 rounded-xl bg-white border border-slate-200 hover:border-indigo-500 text-slate-700 font-bold flex items-center gap-1 cursor-pointer"><span>🔵</span> Navy</button>
+                                <button type="button" onclick="addColorChip('Crimson Red')" class="px-2.5 py-1 rounded-xl bg-white border border-slate-200 hover:border-indigo-500 text-slate-700 font-bold flex items-center gap-1 cursor-pointer"><span>🔴</span> Red</button>
+                                <button type="button" onclick="addColorChip('Olive Green')" class="px-2.5 py-1 rounded-xl bg-white border border-slate-200 hover:border-indigo-500 text-slate-700 font-bold flex items-center gap-1 cursor-pointer"><span>🟢</span> Olive</button>
+                                <button type="button" onclick="addColorChip('Yellow')" class="px-2.5 py-1 rounded-xl bg-white border border-slate-200 hover:border-indigo-500 text-slate-700 font-bold flex items-center gap-1 cursor-pointer"><span>🟡</span> Yellow</button>
+                                <button type="button" onclick="addColorChip('Purple')" class="px-2.5 py-1 rounded-xl bg-white border border-slate-200 hover:border-indigo-500 text-slate-700 font-bold flex items-center gap-1 cursor-pointer"><span>🟣</span> Purple</button>
+                                <button type="button" onclick="addColorChip('Brown')" class="px-2.5 py-1 rounded-xl bg-white border border-slate-200 hover:border-indigo-500 text-slate-700 font-bold flex items-center gap-1 cursor-pointer"><span>🟤</span> Brown</button>
+                                <button type="button" onclick="addColorChip('Titanium Gold')" class="px-2.5 py-1 rounded-xl bg-white border border-slate-200 hover:border-indigo-500 text-slate-700 font-bold flex items-center gap-1 cursor-pointer"><span>🪙</span> Gold</button>
+                                <button type="button" onclick="addColorChip('Silver')" class="px-2.5 py-1 rounded-xl bg-white border border-slate-200 hover:border-indigo-500 text-slate-700 font-bold flex items-center gap-1 cursor-pointer"><span>🥈</span> Silver</button>
+                            </div>
+                        </div>
+
+                        <!-- Custom Color Input Creator -->
+                        <div class="flex items-center gap-2 mb-2.5">
+                            <input 
+                                type="text" 
+                                id="customColorInput" 
+                                placeholder="Type any custom color name (e.g. Titanium Gray, Desert Sand, Rose Gold)..." 
+                                class="flex-1 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold focus:border-indigo-600 outline-none"
+                                onkeydown="if(event.key === 'Enter'){ event.preventDefault(); addCustomColorFromInput(); }"
+                            >
+                            <button 
+                                type="button" 
+                                onclick="addCustomColorFromInput()" 
+                                class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center gap-1 shrink-0 cursor-pointer shadow-xs"
+                            >
+                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                                <span>+ Add Color</span>
+                            </button>
+                        </div>
+
+                        <!-- Active Selected Colors Tags -->
+                        <div class="pt-2 border-t border-slate-200/60">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-[11px] font-bold text-slate-600">Active Selected Colors:</span>
+                                <span id="colorCountBadge" class="text-[10px] text-slate-400 font-bold">0 added</span>
+                            </div>
+                            <div id="activeColorsContainer" class="flex flex-wrap gap-1.5 min-h-7 items-center">
+                                <span class="text-xs text-slate-400 italic" id="emptyColorsText">No colors added yet. Click above or type to create.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PART B: Sizes, Capacities & Variations Studio (Pick or Create Any Variant) -->
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/90 mb-5">
+                        <div class="flex items-center justify-between mb-2">
+                            <label class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                                <span>📏</span> Sizes, Capacities &amp; Options (Select or Create Custom Variations)
+                            </label>
+                            <button type="button" onclick="clearSelectedVariants()" class="text-[11px] font-bold text-rose-500 hover:text-rose-700 transition cursor-pointer">
+                                Clear Options
+                            </button>
+                        </div>
+
+                        <!-- Suggestion Category Presets (Click to load chips into library) -->
+                        <div class="mb-3">
+                            <div class="flex items-center gap-1 mb-1.5">
+                                <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Suggested Library:</span>
+                                <span class="text-[10px] text-slate-400">(Click any chip to add to your product)</span>
+                            </div>
+
+                            <div class="flex flex-wrap gap-1 text-xs" id="suggestionPillsStrip">
+                                <!-- Clothes -->
+                                <button type="button" onclick="addVariantChip('XS')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-500 font-bold text-slate-700 cursor-pointer">XS</button>
+                                <button type="button" onclick="addVariantChip('S')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-500 font-bold text-slate-700 cursor-pointer">S</button>
+                                <button type="button" onclick="addVariantChip('M')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-500 font-bold text-slate-700 cursor-pointer">M</button>
+                                <button type="button" onclick="addVariantChip('L')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-500 font-bold text-slate-700 cursor-pointer">L</button>
+                                <button type="button" onclick="addVariantChip('XL')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-500 font-bold text-slate-700 cursor-pointer">XL</button>
+                                <button type="button" onclick="addVariantChip('2XL')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-500 font-bold text-slate-700 cursor-pointer">2XL</button>
+                                <!-- Cables / Lengths / Gauges -->
+                                <button type="button" onclick="addVariantChip('1 Meter')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-500 font-bold text-slate-700 cursor-pointer">1 Meter</button>
+                                <button type="button" onclick="addVariantChip('2 Meters')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-500 font-bold text-slate-700 cursor-pointer">2 Meters</button>
+                                <button type="button" onclick="addVariantChip('3 Meters')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-500 font-bold text-slate-700 cursor-pointer">3 Meters</button>
+                                <button type="button" onclick="addVariantChip('16 AWG Heavy Duty')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-500 font-bold text-slate-700 cursor-pointer">16 AWG</button>
+                                <button type="button" onclick="addVariantChip('20 AWG')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-500 font-bold text-slate-700 cursor-pointer">20 AWG</button>
+                                <!-- Storage / Tech -->
+                                <button type="button" onclick="addVariantChip('128GB')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-500 font-bold text-slate-700 cursor-pointer">128GB</button>
+                                <button type="button" onclick="addVariantChip('256GB')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-500 font-bold text-slate-700 cursor-pointer">256GB</button>
+                                <button type="button" onclick="addVariantChip('512GB')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-500 font-bold text-slate-700 cursor-pointer">512GB</button>
+                                <button type="button" onclick="addVariantChip('1TB')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-500 font-bold text-slate-700 cursor-pointer">1TB</button>
+                                <!-- Shoes -->
+                                <button type="button" onclick="addVariantChip('EU 40')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-500 font-bold text-slate-700 cursor-pointer">EU 40</button>
+                                <button type="button" onclick="addVariantChip('EU 41')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-500 font-bold text-slate-700 cursor-pointer">EU 41</button>
+                                <button type="button" onclick="addVariantChip('EU 42')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-500 font-bold text-slate-700 cursor-pointer">EU 42</button>
+                                <button type="button" onclick="addVariantChip('EU 43')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-500 font-bold text-slate-700 cursor-pointer">EU 43</button>
+                            </div>
+                        </div>
+
+                        <!-- Custom Variant Input Creator -->
+                        <div class="flex items-center gap-2 mb-2.5">
+                            <input 
+                                type="text" 
+                                id="customVariantInput" 
+                                placeholder="Type any custom size / variant (e.g. 2m Ultra Thick, 500ml Pack, 16GB/1TB, Size 43.5)..." 
+                                class="flex-1 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold focus:border-indigo-600 outline-none"
+                                onkeydown="if(event.key === 'Enter'){ event.preventDefault(); addCustomVariantFromInput(); }"
+                            >
+                            <button 
+                                type="button" 
+                                onclick="addCustomVariantFromInput()" 
+                                class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center gap-1 shrink-0 cursor-pointer shadow-xs"
+                            >
+                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                                <span>+ Add Option</span>
+                            </button>
+                        </div>
+
+                        <!-- Active Selected Variants Tags -->
+                        <div class="pt-2 border-t border-slate-200/60">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-[11px] font-bold text-slate-600">Active Selected Sizes / Options:</span>
+                                <span id="variantCountBadge" class="text-[10px] text-slate-400 font-bold">0 added</span>
+                            </div>
+                            <div id="activeVariantsContainer" class="flex flex-wrap gap-1.5 min-h-7 items-center">
+                                <span class="text-xs text-slate-400 italic" id="emptyVariantsText">No options added yet. Click above or type to create.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PART C: Final Customer Selectable Options Field -->
+                    <div class="mb-5 p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                            <div>
+                                <label for="sizes" class="block text-xs font-extrabold text-slate-900">
+                                    Customer Selectable Variations (Direct / Comma Separated)
+                                </label>
+                                <p class="text-[11px] text-slate-400">Buyers choose from these buttons on your product page.</p>
+                            </div>
+                            <button 
+                                type="button" 
+                                onclick="combineColorsAndVariants()" 
+                                id="combineBtn"
+                                class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition flex items-center gap-1 self-start cursor-pointer border border-indigo-200"
+                            >
+                                <span>⚡</span> <span>Cross-Combine Colors &amp; Options</span>
+                            </button>
                         </div>
                         <input 
                             type="text" 
                             name="sizes" 
                             id="sizes" 
-                            value="{{ old('sizes', '12GB/256GB Titanium Black, 12GB/512GB Natural Titanium') }}" 
-                            placeholder="e.g. 1m Matte Black, 2m Matte Black OR S, M, L, XL OR 12GB/256GB Titanium Black"
-                            class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 focus:bg-white focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 text-xs font-semibold transition"
+                            value="{{ old('sizes') }}" 
+                            placeholder="e.g. S, M, L, XL or 2 Meters Black, 3 Meters White or 256GB Titanium"
+                            class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 text-xs font-semibold text-slate-800 transition"
                         >
-                        <p class="text-[11px] text-slate-400 mt-1">This text is compiled automatically from your selected options above and generates interactive buyer buttons.</p>
                     </div>
 
-                    <!-- Interactive Key-Value Technical Specification Sheet -->
+                    <!-- PART D: Interactive Technical Specification Sheet -->
                     <div class="mb-5">
-                        <div class="flex items-center justify-between mb-2">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
                             <div>
                                 <label class="block text-xs font-bold text-slate-800">
-                                    Technical Specifications Sheet (Compiled)
+                                    Technical Specifications Sheet
                                 </label>
-                                <p class="text-[11px] text-slate-400">Review compiled specs or add custom rows</p>
+                                <p class="text-[11px] text-slate-400">Add custom attribute rows (Key: Value) or load starting blueprint</p>
                             </div>
                             <div class="flex items-center gap-2">
-                                <button type="button" onclick="toggleSpecRawMode()" id="specRawToggleBtn" class="text-[11px] font-bold text-slate-500 hover:text-slate-800 transition cursor-pointer">
-                                    Raw Text View
-                                </button>
-                                <button type="button" onclick="addSpecRow()" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition flex items-center gap-1 cursor-pointer">
+                                <!-- Blueprint Suggestions Menu -->
+                                <select onchange="loadSpecBlueprint(this.value); this.value='';" class="text-[11px] font-bold text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 outline-none cursor-pointer hover:border-indigo-400">
+                                    <option value="" selected>💡 Quick Template Ideas...</option>
+                                    <option value="wire">🔌 Wire / Cable Specs (Length, Gauge, Conductor, Wattage)</option>
+                                    <option value="clothing">👕 Apparel Specs (Fabric, GSM, Fit, Care)</option>
+                                    <option value="phone">📱 Phone Specs (Processor, Display, Battery, Camera)</option>
+                                    <option value="laptop">💻 Laptop Specs (CPU, GPU, RAM, Storage)</option>
+                                    <option value="footwear">👟 Footwear Specs (Upper, Midsole, Outsole, Drop)</option>
+                                    <option value="audio">🎧 Audio Specs (Driver, ANC, Battery, Bluetooth)</option>
+                                    <option value="clear">🗑️ Clear All Specification Rows</option>
+                                </select>
+
+                                <button type="button" onclick="addSpecRow('', '', true)" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition flex items-center gap-1 cursor-pointer">
                                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-                                    <span>Add Custom Row</span>
+                                    <span>+ Add Row</span>
                                 </button>
                             </div>
                         </div>
 
                         <!-- Visual Interactive Spec Table Builder -->
                         <div id="specTableContainer" class="space-y-2 mb-2">
-                            <!-- Rows dynamically populated by JS -->
-                        </div>
-
-                        <!-- Hidden / Raw Textarea Sync Target -->
-                        <div id="specRawContainer" class="hidden mt-2">
-                            <textarea 
-                                name="specifications" 
-                                id="specifications" 
-                                rows="5" 
-                                class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 text-xs font-mono transition"
-                            >{{ old('specifications') }}</textarea>
-                            <p class="text-[10px] text-slate-400 mt-1">Format: One attribute per line as `Attribute Name: Value`</p>
-                        </div>
-                    </div>
-                        <div class="flex items-center justify-between mb-2">
-                            <div>
-                                <label class="block text-xs font-bold text-slate-800">
-                                    Product Specifications Sheet
-                                </label>
-                                <p class="text-[11px] text-slate-400">Add detailed specs (Length, Thickness, Material, Battery, etc.)</p>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <button type="button" onclick="toggleSpecRawMode()" id="specRawToggleBtn" class="text-[11px] font-bold text-slate-500 hover:text-slate-800 transition cursor-pointer">
-                                    Raw Text View
-                                </button>
-                                <button type="button" onclick="addSpecRow()" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition flex items-center gap-1 cursor-pointer">
-                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-                                    <span>Add Spec Row</span>
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Visual Interactive Spec Table Builder -->
-                        <div id="specTableContainer" class="space-y-2 mb-2">
-                            <!-- Rows dynamically populated by JS -->
+                            <!-- Rows populated dynamically -->
                         </div>
 
                         <!-- Hidden / Raw Textarea Sync Target -->
@@ -860,10 +589,10 @@
                                 name="specifications" 
                                 id="specifications" 
                                 rows="4" 
-                                placeholder="Brand: Apple&#10;Length: 2 Meters&#10;Wire Gauge: 16 AWG&#10;Color: Matte Black"
+                                placeholder="Attribute Name: Value (e.g. Length: 2 Meters)"
                                 class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 text-xs font-mono transition"
                             >{{ old('specifications') }}</textarea>
-                            <p class="text-[10px] text-slate-400 mt-1">Format: One attribute per line as `Attribute Name: Value`</p>
+                            <p class="text-[10px] text-slate-400 mt-1">One attribute per line as `Attribute Name: Value`</p>
                         </div>
                     </div>
 
@@ -877,7 +606,7 @@
                             name="short_description" 
                             id="short_description" 
                             value="{{ old('short_description') }}" 
-                            placeholder="e.g. Heavy-duty 100W braided USB-C cable with reinforced strain relief and 16 AWG power conductors."
+                            placeholder="e.g. Industry-leading wireless noise cancellation with 30-hour battery life and touch sensor controls."
                             maxlength="255"
                             class="w-full px-4 py-3 rounded-2xl bg-slate-50 border @error('short_description') border-rose-500 @else border-slate-200 @enderror focus:bg-white focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 text-sm font-semibold transition"
                         >
@@ -900,13 +629,18 @@
 
                 <!-- Section 5: Publishing Status & Promotion -->
                 <div class="mb-8">
-                    <div class="flex items-center gap-2 mb-1">
-                        <span class="w-7 h-7 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-xs">05</span>
+                    <div class="flex items-center gap-2.5 mb-1">
+                        <div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                            </svg>
+                        </div>
                         <h2 class="text-base font-black text-slate-900 font-display">
                             Visibility &amp; Storefront Status
                         </h2>
                     </div>
-                    <p class="text-xs text-slate-500 mb-5 ml-9">Control whether the listing is immediately visible to buyers</p>
+                    <p class="text-xs text-slate-500 mb-5 ml-10">Control whether the listing is immediately visible to buyers</p>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
@@ -944,10 +678,10 @@
 
                 <!-- Form Action Buttons -->
                 <div class="flex items-center justify-end gap-3 pt-5 border-t border-slate-100">
-                    <a href="{{ route('products.index', ['scope' => 'my']) }}" class="px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition">
+                    <a href="{{ route('products.index', ['scope' => 'my']) }}" class="px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition cursor-pointer">
                         Cancel
                     </a>
-                    <button type="submit" class="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-indigo-600/20 transition-all hover:scale-[1.02] flex items-center gap-2 cursor-pointer active:scale-[0.98]">
+                    <button type="submit" class="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-98 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-indigo-600/25 transition-all flex items-center gap-2 cursor-pointer">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                         </svg>
@@ -1000,65 +734,57 @@
                             </span>
                         </div>
 
-                        <!-- Gallery Dots / Counter for Multiple Images -->
-                        <div id="previewGalleryNav" class="hidden absolute bottom-3 inset-x-0 flex items-center justify-center gap-1.5 px-4 pointer-events-none">
-                            <div class="bg-slate-900/70 backdrop-blur-md px-2.5 py-1 rounded-full text-white text-[10px] font-bold flex items-center gap-1">
-                                <svg class="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                                <span id="previewGalleryCount">1 of 1</span>
-                            </div>
+                        <!-- Gallery Nav Indicators -->
+                        <div id="previewGalleryNav" class="hidden absolute bottom-3 inset-x-3 flex items-center justify-between pointer-events-none">
+                            <span id="previewGalleryCount" class="px-2 py-1 rounded-lg bg-slate-900/70 text-white text-[10px] font-bold backdrop-blur-xs">
+                                1 of 1
+                            </span>
                         </div>
                     </div>
 
-                    <!-- Mini Gallery Thumbnails Strip -->
-                    <div id="previewThumbnailStrip" class="hidden p-2.5 bg-slate-50 border-t border-slate-100 flex items-center gap-2 overflow-x-auto"></div>
+                    <!-- Thumbnails Strip -->
+                    <div id="previewThumbnailStrip" class="hidden p-3 bg-slate-50 border-t border-slate-100 flex items-center gap-2 overflow-x-auto scrollbar-none"></div>
 
                     <!-- Card Body -->
-                    <div class="p-5 flex flex-col">
-                        <div class="flex items-center justify-between text-xs mb-2">
-                            <span id="previewCat" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-extrabold text-[10px] border border-indigo-200/60 uppercase tracking-wider">
-                                Smartphones &amp; Gadgets
-                            </span>
-                            <span id="previewSku" class="font-mono text-[10px] text-slate-400">SKU: AUTO</span>
+                    <div class="p-5">
+                        <div class="flex items-center justify-between text-xs text-slate-500 mb-2">
+                            <span id="previewCat" class="font-bold text-indigo-600 truncate max-w-[150px]">Choose Category</span>
+                            <span id="previewSku" class="font-mono text-[11px] text-slate-400">SKU: AUTO</span>
                         </div>
 
-                        <div class="h-11 line-clamp-2">
-                            <h3 id="previewTitle" class="text-sm sm:text-base font-black text-slate-900 leading-snug">
-                                Your Product Title
-                            </h3>
-                        </div>
+                        <h3 id="previewTitle" class="text-base font-extrabold text-slate-900 line-clamp-2 leading-snug mb-2 font-display">
+                            Your Product Title
+                        </h3>
 
-                        <p id="previewDesc" class="text-xs text-slate-500 mt-2 line-clamp-2">
+                        <p id="previewDesc" class="text-xs text-slate-500 line-clamp-2 mb-4">
                             Your short description and highlights will appear here.
                         </p>
 
-                        <!-- Pricing Row Locked to Bottom -->
-                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-baseline gap-2">
-                            <span id="previewPrice" class="text-xl font-black text-slate-900 font-display">
-                                ৳ 0.00
-                            </span>
-                            <span id="previewOriginalPrice" class="hidden text-xs text-slate-400 line-through font-semibold">
-                                ৳ 0.00
-                            </span>
-                            <span id="previewUnit" class="text-[11px] text-slate-400 font-medium">/ piece</span>
+                        <!-- Price Row -->
+                        <div class="flex items-baseline gap-2 pt-3 border-t border-slate-100">
+                            <span id="previewPrice" class="text-xl font-black text-slate-900 font-display">৳ 0.00</span>
+                            <span id="previewOriginalPrice" class="hidden text-xs text-slate-400 line-through">৳ 0.00</span>
+                            <span id="previewUnit" class="text-xs text-slate-400 font-semibold">/ piece</span>
                         </div>
                     </div>
+
                 </div>
+
             </div>
 
-            <!-- Merchant Tips Card -->
-            <div class="bg-gradient-to-br from-indigo-50 to-purple-50 rounded-3xl p-5 border border-indigo-100 text-xs text-slate-700 space-y-2.5 shadow-2xs">
-                <div class="flex items-center gap-2 font-black text-indigo-950 font-display text-sm">
-                    <span class="text-base">📸</span>
-                    <span>Pro Merchant Photography Tips</span>
-                </div>
+            <!-- Pro Tips Card -->
+            <div class="bg-indigo-50/60 rounded-3xl p-5 border border-indigo-100/80 space-y-2">
+                <h4 class="text-xs font-bold text-indigo-900 flex items-center gap-1.5 uppercase tracking-wider">
+                    <span>💡</span> Pro Merchant Tips
+                </h4>
                 <p class="text-slate-600 leading-relaxed text-[11px]">
-                    &bull; <strong>Multiple Angles:</strong> Upload 3-5 images showing front, back, packaging, and scale next to common objects.
+                    &bull; <strong>Custom Colors &amp; Sizes:</strong> Add your exact product colorways and measurements without restriction.
                 </p>
                 <p class="text-slate-600 leading-relaxed text-[11px]">
-                    &bull; <strong>Square 1:1 Format:</strong> 1000&times;1000px or 1200&times;1200px images render best on both mobile and desktop screens.
+                    &bull; <strong>Technical Specifications:</strong> Detailed specs help shoppers trust your products and increase checkout conversions.
                 </p>
                 <p class="text-slate-600 leading-relaxed text-[11px]">
-                    &bull; <strong>Zoom Capability:</strong> High-resolution photos allow shoppers to click and inspect fine product details with the interactive lightbox.
+                    &bull; <strong>Multiple Images:</strong> Direct photos allow shoppers to click and inspect fine product details with the interactive lightbox.
                 </p>
             </div>
 
@@ -1066,7 +792,7 @@
 
     </div>
 
-    <!-- Quick Add Category Modal -->
+    <!-- Quick Add Category Modal (With Visual Emoji Picker) -->
     <div id="quick-add-category-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl p-6 sm:p-7 max-w-md w-full shadow-2xl border border-slate-200">
             <div class="flex items-center justify-between mb-4">
@@ -1179,34 +905,42 @@
         let currentSlideIndex = 0;
         let slideTimer = null;
 
+        // Selected colors & variants state arrays
+        let selectedColors = [];
+        let selectedVariants = [];
+
         // Drag & drop highlight
-        ['dragenter', 'dragover'].forEach(eventName => {
-            dropzone.addEventListener(eventName, (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                dropzone.classList.add('border-indigo-600', 'bg-indigo-50/60');
-            }, false);
-        });
+        if (dropzone) {
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropzone.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dropzone.classList.add('border-indigo-600', 'bg-indigo-50/60');
+                }, false);
+            });
 
-        ['dragleave', 'drop'].forEach(eventName => {
-            dropzone.addEventListener(eventName, (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                dropzone.classList.remove('border-indigo-600', 'bg-indigo-50/60');
-            }, false);
-        });
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropzone.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dropzone.classList.remove('border-indigo-600', 'bg-indigo-50/60');
+                }, false);
+            });
 
-        dropzone.addEventListener('drop', (e) => {
-            const dt = e.dataTransfer;
-            if (dt && dt.files && dt.files.length) {
-                fileInput.files = dt.files;
-                handleFilesSelected(dt.files);
-            }
-        });
+            dropzone.addEventListener('drop', (e) => {
+                const dt = e.dataTransfer;
+                if (dt && dt.files && dt.files.length) {
+                    fileInput.files = dt.files;
+                    handleFilesSelected(dt.files);
+                }
+            });
+        }
 
-        fileInput.addEventListener('change', function() {
-            handleFilesSelected(this.files);
-        });
+        if (fileInput) {
+            fileInput.addEventListener('change', function() {
+                handleFilesSelected(this.files);
+            });
+        }
 
         function handleFilesSelected(files) {
             if (!files || files.length === 0) {
@@ -1238,7 +972,7 @@
         }
 
         window.clearSelectedFiles = function() {
-            fileInput.value = '';
+            if (fileInput) fileInput.value = '';
             filePreviewContainer.classList.add('hidden');
             filePreviewGrid.innerHTML = '';
             selectedFileCount.textContent = '0';
@@ -1248,22 +982,22 @@
         function refreshPreviewImages() {
             previewImagesList = [];
 
-            // 1. Check uploaded files
-            if (fileInput.files && fileInput.files.length > 0) {
+            // 1. Uploaded files
+            if (fileInput && fileInput.files && fileInput.files.length > 0) {
                 const loadedImgs = filePreviewGrid.querySelectorAll('img');
                 loadedImgs.forEach(img => {
                     if (img.src) previewImagesList.push(img.src);
                 });
             }
 
-            // 2. Check direct URL input
-            if (imgInput.value.trim()) {
+            // 2. Direct URL input
+            if (imgInput && imgInput.value.trim()) {
                 const urls = imgInput.value.split(/[\r\n,]+/).map(u => u.trim()).filter(Boolean);
                 urls.forEach(u => previewImagesList.push(u));
             }
 
-            // 3. Check gallery URLs input
-            if (galleryUrlsInput.value.trim()) {
+            // 3. Gallery URLs input
+            if (galleryUrlsInput && galleryUrlsInput.value.trim()) {
                 const urls = galleryUrlsInput.value.split(/[\r\n,]+/).map(u => u.trim()).filter(Boolean);
                 urls.forEach(u => previewImagesList.push(u));
             }
@@ -1334,7 +1068,7 @@
 
         function updateFormPreview() {
             previewTitle.textContent = nameInput.value.trim() || 'Your Product Title';
-            previewCat.textContent = catInput.value.trim() || 'Smartphones & Gadgets';
+            previewCat.textContent = catInput.value.trim() || 'Choose Category';
             previewSku.textContent = skuInput.value.trim() ? 'SKU: ' + skuInput.value.trim().toUpperCase() : 'SKU: AUTO';
             
             const price = parseFloat(priceInput.value) || 0;
@@ -1373,6 +1107,7 @@
 
         [nameInput, catInput, skuInput, priceInput, origPriceInput, stockInput, unitInput, descInput, featInput].forEach(el => {
             if (el) el.addEventListener('input', updateFormPreview);
+            if (el) el.addEventListener('change', updateFormPreview);
         });
 
         [imgInput, galleryUrlsInput].forEach(el => {
@@ -1381,235 +1116,243 @@
             });
         });
 
-        updateFormPreview();
-        refreshPreviewImages();
-        startAutoSlide();
+        // ========================================================
+        // PART A: COLOR STUDIO (Custom Colors & Palette Selection)
+        // ========================================================
+        const activeColorsContainer = document.getElementById('activeColorsContainer');
+        const emptyColorsText = document.getElementById('emptyColorsText');
+        const colorCountBadge = document.getElementById('colorCountBadge');
+        const customColorInput = document.getElementById('customColorInput');
 
-        // ==========================================
-        // Dynamic Multi-Product Dedicated Engine
-        // ==========================================
-        let currentProductType = 'phone';
-        const dedicatedInputs = document.querySelectorAll('#dedicatedFieldsContainer input, #dedicatedFieldsContainer select');
-
-        window.switchProductType = function(type) {
-            currentProductType = type;
-
-            // 1. Update tab buttons visual state
-            document.querySelectorAll('.type-tab-btn').forEach(btn => {
-                btn.className = 'type-tab-btn py-2.5 px-2 rounded-xl bg-white border border-slate-200 hover:border-indigo-500 text-xs font-bold text-slate-700 transition flex flex-col items-center gap-1 shadow-2xs cursor-pointer';
-            });
-            const activeTab = document.getElementById('tab-' + type);
-            if (activeTab) {
-                activeTab.className = 'type-tab-btn py-2.5 px-2 rounded-xl bg-indigo-600 text-white border border-indigo-600 text-xs font-bold transition flex flex-col items-center gap-1 shadow-xs cursor-pointer';
-            }
-
-            // 2. Toggle active panel
-            document.querySelectorAll('.product-type-panel').forEach(panel => {
-                panel.classList.add('hidden');
-            });
-            const activePanel = document.getElementById('panel-' + type);
-            if (activePanel) {
-                activePanel.classList.remove('hidden');
-            }
-
-            // 3. Update category input if matching
-            const catMap = {
-                wire: 'Cables & Charging Gear',
-                clothing: 'Fashion & Techwear',
-                phone: 'Smartphones & Gadgets',
-                laptop: 'Laptops & Computers',
-                footwear: 'Footwear & Sneakers',
-                audio: 'Audio & Studio Sound'
-            };
-            if (catInput && catMap[type]) {
-                catInput.value = catMap[type];
-            }
-
-            compileDedicatedAttributes();
-            updateFormPreview();
+        window.addColorChip = function(colorName) {
+            colorName = colorName.trim();
+            if (!colorName || selectedColors.includes(colorName)) return;
+            selectedColors.push(colorName);
+            renderSelectedColors();
+            syncColorsAndVariantsToSizesInput();
         };
 
-        window.toggleMultiOptionChip = function(btn, groupName, value) {
-            const isActive = btn.classList.contains('bg-indigo-600');
-            if (isActive) {
-                btn.classList.remove('bg-indigo-600', 'text-white', 'border-indigo-600');
-                btn.classList.add('bg-white', 'text-slate-700', 'border-slate-200');
-            } else {
-                btn.classList.remove('bg-white', 'text-slate-700', 'border-slate-200');
-                btn.classList.add('bg-indigo-600', 'text-white', 'border-indigo-600');
-            }
-            compileDedicatedAttributes();
-        };
-
-        window.setWireLength = function(len) {
-            const input = document.getElementById('wire_length');
-            if (input) {
-                input.value = len;
-                compileDedicatedAttributes();
+        window.addCustomColorFromInput = function() {
+            if (!customColorInput) return;
+            const val = customColorInput.value.trim();
+            if (val) {
+                addColorChip(val);
+                customColorInput.value = '';
             }
         };
 
-        function getActiveChipsInContainer(containerId) {
-            const container = document.getElementById(containerId);
-            if (!container) return [];
-            const activeBtns = container.querySelectorAll('button.bg-indigo-600');
-            return Array.from(activeBtns).map(b => b.textContent.replace(/[⚫⚪🔵🔘🔴🟢🟤]/g, '').trim());
-        }
+        window.removeColorChip = function(colorName) {
+            selectedColors = selectedColors.filter(c => c !== colorName);
+            renderSelectedColors();
+            syncColorsAndVariantsToSizesInput();
+        };
 
-        function compileDedicatedAttributes() {
-            const sizesInput = document.getElementById('sizes');
-            const specTextarea = document.getElementById('specifications');
-            if (!sizesInput || !specTextarea) return;
+        window.clearSelectedColors = function() {
+            selectedColors = [];
+            renderSelectedColors();
+            syncColorsAndVariantsToSizesInput();
+        };
 
-            let compiledSizes = [];
-            let compiledSpecs = [];
-
-            if (currentProductType === 'wire') {
-                const len = document.getElementById('wire_length')?.value.trim() || '2 Meters';
-                const gauge = document.getElementById('wire_gauge')?.value || '16 AWG';
-                const conn = document.getElementById('wire_connector')?.value || 'USB Type-C to USB Type-C';
-                const watt = document.getElementById('wire_wattage')?.value || '100W PD';
-                const cond = document.getElementById('wire_conductor')?.value.trim() || 'Oxygen-Free Copper';
-                const jack = document.getElementById('wire_jacket')?.value.trim() || 'Double-Braided Nylon';
-                const colors = getActiveChipsInContainer('wireColorsContainer');
-
-                // Compile variants: e.g. "2m Matte Black, 2m Titanium Gray"
-                if (colors.length > 0) {
-                    colors.forEach(c => compiledSizes.push(`${len} ${c}`));
-                } else {
-                    compiledSizes = [len];
-                }
-
-                compiledSpecs = [
-                    `Length: ${len}`,
-                    `Wire Gauge (Thickness): ${gauge}`,
-                    `Connector Terminals: ${conn}`,
-                    `Max Power Delivery: ${watt}`,
-                    `Conductor Material: ${cond}`,
-                    `Jacket & Shielding: ${jack}`,
-                    `Bend Durability: 25,000+ Tested 90° Bends`,
-                    `Warranty: 1 Year Replacement Warranty`
-                ];
-
-            } else if (currentProductType === 'clothing') {
-                const sizes = getActiveChipsInContainer('clothingSizesContainer');
-                const colors = getActiveChipsInContainer('clothingColorsContainer');
-                const fabric = document.getElementById('clothing_fabric')?.value.trim() || '100% Combed Cotton';
-                const gsm = document.getElementById('clothing_gsm')?.value || '240 GSM';
-                const fit = document.getElementById('clothing_fit')?.value || 'Relaxed Fit';
-
-                compiledSizes = sizes.length > 0 ? sizes : ['S', 'M', 'L', 'XL'];
-                compiledSpecs = [
-                    `Fabric Composition: ${fabric}`,
-                    `Fabric Weight (Thickness): ${gsm}`,
-                    `Fit Style: ${fit}`,
-                    `Available Colors: ${colors.join(', ') || 'Pitch Black, Heather Gray'}`,
-                    `Pre-Shrunk: Yes (Less than 2% shrinkage)`,
-                    `Care Instructions: Machine wash cold inside-out, tumble dry low`
-                ];
-
-            } else if (currentProductType === 'phone') {
-                const variants = getActiveChipsInContainer('phoneVariantsContainer');
-                const colors = getActiveChipsInContainer('phoneColorsContainer');
-                const cpu = document.getElementById('phone_cpu')?.value.trim() || 'Snapdragon 8 Gen 3 (4nm)';
-                const display = document.getElementById('phone_display')?.value.trim() || '6.8" 120Hz LTPO AMOLED';
-                const battery = document.getElementById('phone_battery')?.value.trim() || '5,000 mAh 45W';
-                const camera = document.getElementById('phone_camera')?.value.trim() || '200MP Main + 50MP + 12MP';
-
-                // Combine first variant and colors or variants directly
-                if (variants.length > 0 && colors.length > 0) {
-                    variants.forEach(v => {
-                        colors.forEach(c => compiledSizes.push(`${v} ${c}`));
-                    });
-                } else if (variants.length > 0) {
-                    compiledSizes = variants;
-                } else {
-                    compiledSizes = ['12GB/256GB Titanium Black', '12GB/512GB Natural Titanium'];
-                }
-
-                compiledSpecs = [
-                    `Processor / SoC: ${cpu}`,
-                    `Display Screen: ${display}`,
-                    `Battery & Charging: ${battery}`,
-                    `Rear Camera System: ${camera}`,
-                    `Water & Dust Resistance: IP68 Certified (1.5m submerged 30 mins)`,
-                    `Operating System: Android 15 with Generative AI Suite`
-                ];
-
-            } else if (currentProductType === 'laptop') {
-                const cpu = document.getElementById('laptop_cpu')?.value.trim() || 'Intel Core i7-14700HX';
-                const gpu = document.getElementById('laptop_gpu')?.value.trim() || 'NVIDIA RTX 4070 8GB';
-                const variants = getActiveChipsInContainer('laptopVariantsContainer');
-                const display = document.getElementById('laptop_display')?.value.trim() || '16" QHD+ 240Hz';
-
-                compiledSizes = variants.length > 0 ? variants : ['16GB / 1TB', '32GB / 1TB'];
-                compiledSpecs = [
-                    `Processor (CPU): ${cpu}`,
-                    `Dedicated Graphics (GPU): ${gpu}`,
-                    `Display Screen: ${display}`,
-                    `Battery Pack: 90Wh High-Capacity Lithium-Polymer`,
-                    `Wireless Connectivity: Wi-Fi 7 + Bluetooth 5.4`,
-                    `Operating System: Windows 11 Home 64-bit Genuine`
-                ];
-
-            } else if (currentProductType === 'footwear') {
-                const shoeSizes = getActiveChipsInContainer('shoeSizesContainer');
-                const upper = document.getElementById('shoe_upper')?.value.trim() || 'Engineered Mesh';
-                const sole = document.getElementById('shoe_sole')?.value.trim() || 'Nitrogen Superfoam + Carbon Plate';
-
-                compiledSizes = shoeSizes.length > 0 ? shoeSizes : ['EU 40', 'EU 41', 'EU 42', 'EU 43'];
-                compiledSpecs = [
-                    `Upper Mesh Material: ${upper}`,
-                    `Midsole Technology: ${sole}`,
-                    `Outsole: Continental™ High-Abrasion Wet Traction Rubber`,
-                    `Heel-to-Toe Drop: 8mm Performance Offset`,
-                    `Shoe Weight: 245g (Per shoe, Size 42)`
-                ];
-
-            } else if (currentProductType === 'audio') {
-                const type = document.getElementById('audio_type')?.value || 'Over-Ear Wireless';
-                const anc = document.getElementById('audio_anc')?.value || 'Hybrid ANC (-42dB)';
-                const batt = document.getElementById('audio_battery')?.value.trim() || '45 Hours';
-
-                compiledSizes = ['Standard Wireless Edition', 'Pro Studio ANC Edition'];
-                compiledSpecs = [
-                    `Form Factor: ${type}`,
-                    `Active Noise Cancellation: ${anc}`,
-                    `Battery Playtime: ${batt}`,
-                    `Acoustic Driver: 40mm Custom High-Res Neodymium Driver`,
-                    `Codecs Supported: LDAC, AAC, SBC (Bluetooth 5.3 + 3.5mm Aux)`,
-                    `Microphone Array: 4-Mic Beamforming with Clear Voice AI`
-                ];
+        function renderSelectedColors() {
+            activeColorsContainer.innerHTML = '';
+            if (selectedColors.length === 0) {
+                activeColorsContainer.appendChild(emptyColorsText);
+                colorCountBadge.textContent = '0 added';
+                return;
             }
 
-            sizesInput.value = compiledSizes.join(', ');
-            specTextarea.value = compiledSpecs.join('\n');
-            parseSpecsFromTextarea();
-        }
-
-        // Attach change listeners to all dedicated inputs
-        dedicatedInputs.forEach(input => {
-            input.addEventListener('input', compileDedicatedAttributes);
-            input.addEventListener('change', compileDedicatedAttributes);
-        });
-
-        // Category input changes can also auto-switch type
-        if (catInput) {
-            catInput.addEventListener('input', function() {
-                const v = this.value.toLowerCase();
-                if (v.includes('cable') || v.includes('wire') || v.includes('charg')) switchProductType('wire');
-                else if (v.includes('cloth') || v.includes('fashion') || v.includes('apparel') || v.includes('shirt')) switchProductType('clothing');
-                else if (v.includes('phone') || v.includes('smart') || v.includes('gadget') || v.includes('mobile')) switchProductType('phone');
-                else if (v.includes('laptop') || v.includes('computer') || v.includes('pc')) switchProductType('laptop');
-                else if (v.includes('shoe') || v.includes('footwear') || v.includes('sneaker')) switchProductType('footwear');
-                else if (v.includes('audio') || v.includes('headphone') || v.includes('sound')) switchProductType('audio');
+            colorCountBadge.textContent = selectedColors.length + ' added';
+            selectedColors.forEach(color => {
+                const chip = document.createElement('span');
+                chip.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white border border-slate-300 text-slate-800 text-xs font-bold shadow-2xs';
+                chip.innerHTML = `
+                    <span>⚫</span>
+                    <span>${escapeHtml(color)}</span>
+                    <button type="button" onclick="removeColorChip('${escapeJs(color)}')" class="text-slate-400 hover:text-rose-600 transition font-black ml-0.5 cursor-pointer">&times;</button>
+                `;
+                activeColorsContainer.appendChild(chip);
             });
         }
 
+        // ========================================================
+        // PART B: VARIANT STUDIO (Custom Options & Sizes Selection)
+        // ========================================================
+        const activeVariantsContainer = document.getElementById('activeVariantsContainer');
+        const emptyVariantsText = document.getElementById('emptyVariantsText');
+        const variantCountBadge = document.getElementById('variantCountBadge');
+        const customVariantInput = document.getElementById('customVariantInput');
+
+        window.addVariantChip = function(variantName) {
+            variantName = variantName.trim();
+            if (!variantName || selectedVariants.includes(variantName)) return;
+            selectedVariants.push(variantName);
+            renderSelectedVariants();
+            syncColorsAndVariantsToSizesInput();
+        };
+
+        window.addCustomVariantFromInput = function() {
+            if (!customVariantInput) return;
+            const val = customVariantInput.value.trim();
+            if (val) {
+                addVariantChip(val);
+                customVariantInput.value = '';
+            }
+        };
+
+        window.removeVariantChip = function(variantName) {
+            selectedVariants = selectedVariants.filter(v => v !== variantName);
+            renderSelectedVariants();
+            syncColorsAndVariantsToSizesInput();
+        };
+
+        window.clearSelectedVariants = function() {
+            selectedVariants = [];
+            renderSelectedVariants();
+            syncColorsAndVariantsToSizesInput();
+        };
+
+        function renderSelectedVariants() {
+            activeVariantsContainer.innerHTML = '';
+            if (selectedVariants.length === 0) {
+                activeVariantsContainer.appendChild(emptyVariantsText);
+                variantCountBadge.textContent = '0 added';
+                return;
+            }
+
+            variantCountBadge.textContent = selectedVariants.length + ' added';
+            selectedVariants.forEach(variant => {
+                const chip = document.createElement('span');
+                chip.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs font-bold shadow-2xs';
+                chip.innerHTML = `
+                    <span>${escapeHtml(variant)}</span>
+                    <button type="button" onclick="removeVariantChip('${escapeJs(variant)}')" class="text-indigo-400 hover:text-rose-600 transition font-black ml-0.5 cursor-pointer">&times;</button>
+                `;
+                activeVariantsContainer.appendChild(chip);
+            });
+        }
+
+        // ========================================================
+        // PART C: SYNC & COMBINE TO #sizes
+        // ========================================================
+        const sizesInput = document.getElementById('sizes');
+
+        function syncColorsAndVariantsToSizesInput() {
+            if (!sizesInput) return;
+            
+            // If user only has variants
+            if (selectedVariants.length > 0 && selectedColors.length === 0) {
+                sizesInput.value = selectedVariants.join(', ');
+            }
+            // If user only has colors
+            else if (selectedColors.length > 0 && selectedVariants.length === 0) {
+                sizesInput.value = selectedColors.join(', ');
+            }
+            // If user has both, combine with space
+            else if (selectedVariants.length > 0 && selectedColors.length > 0) {
+                combineColorsAndVariants();
+            }
+        }
+
+        window.combineColorsAndVariants = function() {
+            if (!sizesInput) return;
+            if (selectedVariants.length === 0 && selectedColors.length === 0) return;
+
+            if (selectedVariants.length === 0) {
+                sizesInput.value = selectedColors.join(', ');
+                return;
+            }
+            if (selectedColors.length === 0) {
+                sizesInput.value = selectedVariants.join(', ');
+                return;
+            }
+
+            const combinations = [];
+            selectedVariants.forEach(v => {
+                selectedColors.forEach(c => {
+                    combinations.push(`${v} ${c}`);
+                });
+            });
+            sizesInput.value = combinations.join(', ');
+        };
+
+        // If sizes input is pre-populated from old()
+        if (sizesInput && sizesInput.value.trim()) {
+            const rawParts = sizesInput.value.split(',').map(s => s.trim()).filter(Boolean);
+            rawParts.forEach(p => {
+                if (!selectedVariants.includes(p)) selectedVariants.push(p);
+            });
+            renderSelectedVariants();
+        }
+
+        // ========================================================
+        // PART D: TECHNICAL SPECIFICATIONS BUILDER
+        // ========================================================
         const specTableContainer = document.getElementById('specTableContainer');
         const specTextarea = document.getElementById('specifications');
         const specRawContainer = document.getElementById('specRawContainer');
-        const specRawToggleBtn = document.getElementById('specRawToggleBtn');
+
+        const specBlueprints = {
+            wire: [
+                { key: 'Length', value: '2 Meters (6.6 ft)' },
+                { key: 'Wire Gauge (Thickness)', value: '16 AWG Heavy-Duty' },
+                { key: 'Connector Terminals', value: 'USB Type-C to USB Type-C' },
+                { key: 'Max Power Delivery', value: '100W Fast Charging (20V/5A)' },
+                { key: 'Conductor Material', value: '99.99% Oxygen-Free Copper (OFC)' },
+                { key: 'Jacket Material', value: 'Double-Braided Ballistic Nylon' },
+                { key: 'Warranty', value: '1 Year Official Replacement' }
+            ],
+            clothing: [
+                { key: 'Fabric Composition', value: '100% Combed Heavyweight Cotton' },
+                { key: 'Fabric Weight', value: '240 GSM Premium Streetwear' },
+                { key: 'Fit Style', value: 'Relaxed Oversized Fit' },
+                { key: 'Neckline', value: '1-inch Ribbed Spandex Crewneck' },
+                { key: 'Pre-Shrunk', value: 'Yes (Less than 2% wash shrinkage)' },
+                { key: 'Care Instructions', value: 'Machine wash cold inside-out' }
+            ],
+            phone: [
+                { key: 'Processor / SoC', value: 'Snapdragon 8 Gen 3 (4nm)' },
+                { key: 'Display Screen', value: '6.8-inch Dynamic AMOLED 2X 120Hz LTPO' },
+                { key: 'Rear Camera System', value: '200MP Main (OIS) + 50MP + 12MP Ultra-wide' },
+                { key: 'Battery & Charging', value: '5,000 mAh with 45W Fast Charging' },
+                { key: 'Water Resistance', value: 'IP68 Certified (1.5m submerged 30 mins)' },
+                { key: 'Operating System', value: 'Android 15' }
+            ],
+            laptop: [
+                { key: 'Processor (CPU)', value: 'Intel Core i7-14700HX (20 Cores)' },
+                { key: 'Dedicated Graphics (GPU)', value: 'NVIDIA GeForce RTX 4070 8GB GDDR6' },
+                { key: 'Display Screen', value: '16.0-inch QHD+ 240Hz 100% DCI-P3' },
+                { key: 'Battery Pack', value: '90Wh High-Capacity' },
+                { key: 'Operating System', value: 'Windows 11 Home 64-bit' }
+            ],
+            footwear: [
+                { key: 'Upper Material', value: 'Engineered Breathable Tech Mesh' },
+                { key: 'Midsole Technology', value: 'Nitrogen-Infused Superfoam + Carbon Plate' },
+                { key: 'Outsole', value: 'Continental™ High-Abrasion Wet Traction Rubber' },
+                { key: 'Heel-to-Toe Drop', value: '8mm Performance Offset' }
+            ],
+            audio: [
+                { key: 'Form Factor', value: 'Over-Ear Wireless Studio Headphones' },
+                { key: 'Active Noise Cancellation', value: 'Hybrid ANC (-42dB)' },
+                { key: 'Battery Playtime', value: '45 Hours (ANC On) / 60 Hours (ANC Off)' },
+                { key: 'Bluetooth Codecs', value: 'LDAC, AAC, SBC (Bluetooth 5.3)' }
+            ]
+        };
+
+        window.loadSpecBlueprint = function(type) {
+            if (type === 'clear') {
+                specTableContainer.innerHTML = '';
+                syncSpecsToTextarea();
+                return;
+            }
+            const blueprint = specBlueprints[type];
+            if (!blueprint) return;
+
+            specTableContainer.innerHTML = '';
+            blueprint.forEach(item => {
+                addSpecRow(item.key, item.value, false);
+            });
+            syncSpecsToTextarea();
+        };
 
         window.addSpecRow = function(key = '', value = '', shouldSync = true) {
             const row = document.createElement('div');
@@ -1676,20 +1419,6 @@
             }
         };
 
-        window.toggleSpecRawMode = function() {
-            if (specRawContainer.classList.contains('hidden')) {
-                syncSpecsToTextarea();
-                specRawContainer.classList.remove('hidden');
-                specTableContainer.classList.add('hidden');
-                specRawToggleBtn.textContent = 'Visual Table View';
-            } else {
-                parseSpecsFromTextarea();
-                specRawContainer.classList.add('hidden');
-                specTableContainer.classList.remove('hidden');
-                specRawToggleBtn.textContent = 'Raw Text View';
-            }
-        };
-
         window.selectCategoryEmoji = function(emoji) {
             const iconInput = document.getElementById('categoryIconInput');
             const iconPreview = document.getElementById('categoryEmojiPreview');
@@ -1707,8 +1436,16 @@
                 .replace(/'/g, "&#039;");
         }
 
-        // Initialize dedicated fields and spec table on load
-        compileDedicatedAttributes();
+        function escapeJs(text) {
+            if (!text) return '';
+            return text.replace(/'/g, "\\'").replace(/"/g, '\\"');
+        }
+
+        // Initialize Spec Table from existing text (if any)
+        parseSpecsFromTextarea();
+        updateFormPreview();
+        refreshPreviewImages();
+        startAutoSlide();
     });
 </script>
 @endpush
