@@ -3,7 +3,7 @@
 @section('title', 'My Orders - ShopNext')
 
 @section('content')
-<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+<div class="w-full">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div>
             <h1 class="text-2xl sm:text-3xl font-black text-slate-900 font-display">My Orders</h1>

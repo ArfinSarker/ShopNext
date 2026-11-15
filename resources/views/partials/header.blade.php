@@ -1,9 +1,9 @@
 <!-- ShopNext Premium Unified Application Navigation Header -->
 <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs transition-all duration-200 w-full">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-2 sm:gap-3">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-4">
         
-        <!-- Left: 3-Line Hamburger Menu Toggle & Brand Logo -->
-        <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <!-- Left Zone (1fr): 3-Line Hamburger Menu Toggle & Brand Logo -->
+        <div class="flex items-center justify-start gap-2 sm:gap-2.5 min-w-0">
             <!-- 3-Line Icon Button (Always visible on all screens: desktop, tablet, and mobile) -->
             <button type="button" 
                     onclick="toggleShopNextSidebar()" 
@@ -36,26 +36,26 @@
                     </span>
                 </div>
             </a>
+
+            <!-- Compact Search Bar in Left Zone -->
+            <form action="{{ route('products.index') }}" method="GET" class="hidden xl:flex items-center shrink ml-1">
+                <div class="relative w-28 lg:w-32">
+                    <input 
+                        type="text" 
+                        name="search" 
+                        value="{{ request('search') }}"
+                        placeholder="Search..." 
+                        class="w-full pl-7 pr-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-100/90 border border-slate-200 focus:border-indigo-500 focus:bg-white text-slate-800 placeholder:text-slate-400 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition shadow-inner font-medium"
+                    >
+                    <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2 top-2.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                    </svg>
+                </div>
+            </form>
         </div>
 
-        <!-- Center-Left: Search Bar -->
-        <form action="{{ route('products.index') }}" method="GET" class="hidden md:flex items-center shrink">
-            <div class="relative w-28 lg:w-32 xl:w-36">
-                <input 
-                    type="text" 
-                    name="search" 
-                    value="{{ request('search') }}"
-                    placeholder="Search..." 
-                    class="w-full pl-7 pr-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-100/90 border border-slate-200 focus:border-indigo-500 focus:bg-white text-slate-800 placeholder:text-slate-400 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition shadow-inner font-medium"
-                >
-                <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2 top-3 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
-                </svg>
-            </div>
-        </form>
-
-        <!-- Center: Primary Navigation Buttons (Home, Products, Categories, Track Order) -->
-        <nav class="hidden lg:flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <!-- Center Zone (auto): Primary Navigation Buttons (Strictly Centered via 1fr Symmetrical Grid) -->
+        <nav class="hidden lg:flex items-center justify-center gap-1 sm:gap-1.5 shrink-0 mx-auto">
             <a href="{{ route('home') }}" class="h-9 sm:h-10 px-2.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition-all shadow-2xs whitespace-nowrap {{ (request()->routeIs('home') || request()->is('/')) ? 'bg-indigo-50 text-indigo-700 border-2 border-indigo-400 shadow-xs' : 'bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 border border-slate-200/80 hover:border-indigo-200' }}">
                 <svg class="w-4 h-4 text-indigo-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
@@ -91,8 +91,8 @@
             @endauth
         </nav>
 
-        <!-- Right: Cart & Authentication Actions -->
-        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Right Zone (1fr): Cart & Authentication Actions (aligned to end) -->
+        <div class="flex items-center justify-end gap-1.5 sm:gap-2 min-w-0">
             @php
                 $globalCartCount = 0;
                 if (auth()->check()) {
@@ -118,7 +118,7 @@
             </a>
 
             @auth
-                <!-- Role-Based Dashboard Button (Clean, cohesive pill design matching other buttons) -->
+                <!-- Role-Based Dashboard Button -->
                 @if(auth()->user()->isAdmin())
                     <a href="{{ route('admin.dashboard') }}" class="h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl font-bold text-xs flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all shadow-2xs {{ request()->routeIs('admin.*') ? 'bg-rose-50 text-rose-700 border-2 border-rose-400 shadow-xs' : 'bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-600 border border-slate-200/80 hover:border-rose-200' }}" title="Admin Panel">
                         <svg class="w-4 h-4 text-rose-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
@@ -148,7 +148,7 @@
                     <div class="w-6 h-6 rounded-lg font-black text-[10px] text-white flex items-center justify-center shrink-0 {{ auth()->user()->isAdmin() ? 'bg-rose-600' : (auth()->user()->isSeller() ? 'bg-purple-600' : 'bg-indigo-600') }}">
                         {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
                     </div>
-                    <span class="text-xs font-bold text-slate-800 whitespace-nowrap group-hover:text-indigo-600 transition max-w-[55px] sm:max-w-[65px] truncate" title="{{ auth()->user()->name }}">{{ Str::limit(auth()->user()->name, 9, '..') }}</span>
+                    <span class="hidden 2xl:inline text-xs font-bold text-slate-800 whitespace-nowrap group-hover:text-indigo-600 transition max-w-[50px] truncate" title="{{ auth()->user()->name }}">{{ Str::limit(auth()->user()->name, 7, '..') }}</span>
                 </a>
 
                 <!-- Logout Button -->
@@ -164,7 +164,7 @@
             @else
                 <!-- Sign In Button (Clean pill design with Icon) -->
                 <a href="{{ route('login') }}" class="h-9 sm:h-10 px-3 rounded-xl font-bold text-xs bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 border border-slate-200/80 hover:border-indigo-200 transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 shadow-2xs group" title="Sign In">
-                    <svg class="w-4 h-4 text-slate-500 group-hover:text-indigo-600 transition shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                    <svg class="w-4 h-4 text-slate-500 group-hover:text-indigo-600 transition shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
                     </svg>
                     <span>Sign In</span>

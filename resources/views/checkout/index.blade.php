@@ -3,7 +3,7 @@
 @section('title', 'Secure Checkout - ShopNext')
 
 @section('content')
-<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+<div class="w-full">
     <div class="mb-8">
         <h1 class="text-2xl sm:text-3xl font-black text-slate-900 font-display">Secure Checkout</h1>
         <p class="text-xs sm:text-sm text-slate-500 mt-1">Review your order and provide delivery information</p>

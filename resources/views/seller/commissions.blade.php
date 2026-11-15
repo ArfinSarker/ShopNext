@@ -3,7 +3,7 @@
 @section('title', 'Platform Fees & Commission - ShopNext')
 
 @section('content')
-<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+<div class="w-full">
     <div class="mb-8">
         <div class="text-xs font-bold text-slate-500 mb-1">
             <a href="{{ route('seller.dashboard') }}" class="hover:text-indigo-600"><svg class="w-4 h-4 inline-block mr-1 -mt-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" /></svg>Back to Seller Dashboard</a>
