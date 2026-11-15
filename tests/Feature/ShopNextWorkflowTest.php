@@ -272,6 +272,72 @@ class ShopNextWorkflowTest extends TestCase
         $response->assertSee('Seller Merchant Center');
     }
 
+    public function test_seller_profile_view_and_update(): void
+    {
+        // 1. Seller views their dedicated merchant profile
+        $response = $this->actingAs($this->seller)->get('/seller/profile');
+        $response->assertStatus(200);
+        $response->assertSee('Store &amp; Brand Profile', false);
+        $response->assertSee('Merchant Owner Information');
+        $response->assertSee($this->seller->email);
+
+        // 2. Seller updates their store profile
+        $updateResponse = $this->actingAs($this->seller)->post('/seller/profile', [
+            'name' => 'Tanvir Ahmed Updated',
+            'phone' => '01899887766',
+            'store_name' => 'Apex Mega Tech Store',
+            'store_phone' => '01899887766',
+            'store_address' => 'Eastern Plaza, Hatirpool, Dhaka',
+            'store_description' => 'Flagship smart devices and genuine accessories store.',
+        ]);
+
+        $updateResponse->assertRedirect();
+        $updateResponse->assertSessionHas('success');
+        $this->seller->refresh();
+        $this->assertEquals('Apex Mega Tech Store', $this->seller->store_name);
+        $this->assertEquals('Tanvir Ahmed Updated', $this->seller->name);
+    }
+
+    public function test_admin_profile_view_and_update(): void
+    {
+        // 1. Admin views their dedicated administrator profile
+        $response = $this->actingAs($this->admin)->get('/admin/profile');
+        $response->assertStatus(200);
+        $response->assertSee('Administrator Identity &amp; Contact', false);
+        $response->assertSee('Super Administrator');
+        $response->assertSee($this->admin->email);
+
+        // 2. Admin updates profile details
+        $updateResponse = $this->actingAs($this->admin)->post('/admin/profile', [
+            'name' => 'ShopNext Master Admin',
+            'phone' => '01799001122',
+        ]);
+
+        $updateResponse->assertRedirect();
+        $updateResponse->assertSessionHas('success');
+        $this->admin->refresh();
+        $this->assertEquals('ShopNext Master Admin', $this->admin->name);
+    }
+
+    public function test_role_profile_separation_and_access_controls(): void
+    {
+        // 1. Seller accessing /customer/profile gets redirected to /seller/profile
+        $sellerCustomerProfile = $this->actingAs($this->seller)->get('/customer/profile');
+        $sellerCustomerProfile->assertRedirect(route('seller.profile'));
+
+        // 2. Admin accessing /customer/profile gets redirected to /admin/profile
+        $adminCustomerProfile = $this->actingAs($this->admin)->get('/customer/profile');
+        $adminCustomerProfile->assertRedirect(route('admin.profile'));
+
+        // 3. Customer accessing /seller/profile gets 403 Forbidden
+        $customerSellerProfile = $this->actingAs($this->customer)->get('/seller/profile');
+        $customerSellerProfile->assertStatus(403);
+
+        // 4. Customer accessing /admin/profile gets 403 Forbidden
+        $customerAdminProfile = $this->actingAs($this->customer)->get('/admin/profile');
+        $customerAdminProfile->assertStatus(403);
+    }
+
     public function test_admin_dashboard_metrics(): void
     {
         $response = $this->actingAs($this->admin)->get('/admin/dashboard');

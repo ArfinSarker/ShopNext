@@ -15,6 +15,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class AdminController extends Controller
 {
@@ -345,5 +346,66 @@ class AdminController extends Controller
         }
 
         return back()->with('success', 'Platform settings updated successfully in database.');
+    }
+
+    /**
+     * Dedicated Administrator Profile & Platform Security Hub
+     */
+    public function profile()
+    {
+        if (!Auth::user()->isAdmin()) {
+            abort(403, 'Unauthorized. Admin access required.');
+        }
+
+        $admin = Auth::user();
+        $totalSellers = User::where('role', 'seller')->count();
+        $pendingSellers = User::where('role', 'seller')->where('is_approved', false)->count();
+        $totalCustomers = User::where('role', 'customer')->count();
+        $totalProducts = Product::count();
+        $totalOrders = Order::count();
+
+        return view('admin.profile', compact('admin', 'totalSellers', 'pendingSellers', 'totalCustomers', 'totalProducts', 'totalOrders'));
+    }
+
+    public function updateProfile(Request $request)
+    {
+        if (!Auth::user()->isAdmin()) {
+            abort(403, 'Unauthorized.');
+        }
+
+        $admin = Auth::user();
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'phone' => 'required|string|max:20',
+        ]);
+
+        $admin->update($validated);
+
+        return back()->with('success', 'Administrator account details updated successfully.');
+    }
+
+    public function updatePassword(Request $request)
+    {
+        if (!Auth::user()->isAdmin()) {
+            abort(403, 'Unauthorized.');
+        }
+
+        $request->validate([
+            'current_password' => ['required', 'current_password'],
+            'password' => ['required', 'string', 'min:6', 'confirmed'],
+        ], [
+            'current_password.required' => 'Please enter your current administrator password.',
+            'current_password.current_password' => 'The provided current password does not match our records.',
+            'password.required' => 'Please enter a new password.',
+            'password.min' => 'The new password must be at least 6 characters.',
+            'password.confirmed' => 'The password confirmation does not match.',
+        ]);
+
+        $admin = Auth::user();
+        $admin->update([
+            'password' => Hash::make($request->password),
+        ]);
+
+        return back()->with('password_success', 'Administrator master password changed successfully!');
     }
 }

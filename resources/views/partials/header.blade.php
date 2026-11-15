@@ -134,8 +134,13 @@
                     </a>
                 @endif
 
-                <!-- User Profile Avatar Pill -->
-                <a href="{{ route('customer.profile') }}" class="inline-flex items-center justify-center h-9 w-9 sm:h-10 sm:w-10 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200/80 transition-all shrink-0 group shadow-2xs" title="{{ auth()->user()->name }} (View Profile)">
+                <!-- User Profile Avatar Pill (Role-Aware) -->
+                @php
+                    $navProfileRoute = auth()->user()->isAdmin() 
+                        ? route('admin.profile') 
+                        : (auth()->user()->isSeller() ? route('seller.profile') : route('customer.profile'));
+                @endphp
+                <a href="{{ $navProfileRoute }}" class="inline-flex items-center justify-center h-9 w-9 sm:h-10 sm:w-10 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200/80 transition-all shrink-0 group shadow-2xs" title="{{ auth()->user()->name }} (View Profile)">
                     <div class="w-6 h-6 rounded-lg font-black text-[10px] text-white flex items-center justify-center {{ auth()->user()->isAdmin() ? 'bg-rose-600' : (auth()->user()->isSeller() ? 'bg-purple-600' : 'bg-indigo-600') }}">
                         {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
                     </div>

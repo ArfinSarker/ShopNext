@@ -61,6 +61,17 @@ Route::middleware('auth')->group(function () {
         return redirect()->route('customer.dashboard');
     })->name('dashboard');
 
+    // Role Profile Dispatcher
+    Route::get('/profile', function () {
+        $role = auth()->user()->role;
+        if ($role === 'admin') {
+            return redirect()->route('admin.profile');
+        } elseif ($role === 'seller') {
+            return redirect()->route('seller.profile');
+        }
+        return redirect()->route('customer.profile');
+    })->name('profile');
+
     // Checkout & Order Placement (Section 4.10)
     Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
     Route::post('/checkout', [CheckoutController::class, 'process'])->name('checkout.process');
@@ -83,6 +94,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/orders', [SellerController::class, 'orders'])->name('orders');
         Route::post('/orders/{order}/status', [SellerController::class, 'updateOrderStatus'])->name('orders.status');
         Route::get('/commissions', [SellerController::class, 'commissions'])->name('commissions');
+        Route::get('/profile', [SellerController::class, 'profile'])->name('profile');
+        Route::post('/profile', [SellerController::class, 'updateProfile'])->name('profile.update');
+        Route::post('/password', [SellerController::class, 'updatePassword'])->name('password.update');
         Route::get('/store', [SellerController::class, 'storeSettings'])->name('store');
         Route::post('/store', [SellerController::class, 'updateStoreSettings'])->name('store.update');
 
@@ -117,5 +131,8 @@ Route::middleware('auth')->group(function () {
         Route::delete('/reviews/{review}', [AdminController::class, 'deleteReview'])->name('reviews.delete');
         Route::get('/settings', [AdminController::class, 'settings'])->name('settings');
         Route::post('/settings', [AdminController::class, 'updateSettings'])->name('settings.update');
+        Route::get('/profile', [AdminController::class, 'profile'])->name('profile');
+        Route::post('/profile', [AdminController::class, 'updateProfile'])->name('profile.update');
+        Route::post('/password', [AdminController::class, 'updatePassword'])->name('password.update');
     });
 });

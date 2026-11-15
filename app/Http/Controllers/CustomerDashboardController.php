@@ -150,6 +150,14 @@ class CustomerDashboardController extends Controller
     public function profile()
     {
         $user = Auth::user();
+
+        // Separate Role Profile: redirect seller or admin to their dedicated profile hub
+        if ($user->isAdmin()) {
+            return redirect()->route('admin.profile');
+        } elseif ($user->isSeller()) {
+            return redirect()->route('seller.profile');
+        }
+
         $counts = [
             'all' => Order::where('customer_id', $user->id)->count(),
             'cart' => CartItem::where('user_id', $user->id)->sum('quantity'),

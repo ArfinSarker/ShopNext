@@ -9,6 +9,7 @@ use App\Models\SellerCommission;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 
 class SellerController extends Controller
 {
@@ -159,26 +160,86 @@ class SellerController extends Controller
     }
 
     /**
-     * Store Settings
+     * Dedicated Seller Merchant Profile & Store Settings
      */
-    public function storeSettings()
+    public function profile()
     {
         $seller = Auth::user();
-        return view('seller.store_settings', compact('seller'));
+        if (!$seller->isSeller() && !$seller->isAdmin()) {
+            abort(403, 'Unauthorized. Seller access required.');
+        }
+
+        $totalProducts = Product::where('seller_id', $seller->id)->count();
+        $totalOrders = OrderItem::where('seller_id', $seller->id)->distinct('order_id')->count('order_id');
+        $totalEarnings = SellerCommission::where('seller_id', $seller->id)->sum('seller_net_earning');
+        $commissionRate = $seller->commission_rate;
+
+        return view('seller.profile', compact('seller', 'totalProducts', 'totalOrders', 'totalEarnings', 'commissionRate'));
     }
 
-    public function updateStoreSettings(Request $request)
+    public function updateProfile(Request $request)
     {
         $seller = Auth::user();
-        $request->validate([
+        if (!$seller->isSeller() && !$seller->isAdmin()) {
+            abort(403, 'Unauthorized.');
+        }
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'phone' => 'required|string|max:20',
             'store_name' => 'required|string|max:255',
             'store_phone' => 'nullable|string|max:20',
             'store_address' => 'nullable|string|max:500',
             'store_description' => 'nullable|string|max:1000',
         ]);
 
-        $seller->update($request->only('store_name', 'store_phone', 'store_address', 'store_description'));
+        $seller->update([
+            'name' => $validated['name'],
+            'phone' => $validated['phone'],
+            'store_name' => $validated['store_name'],
+            'store_phone' => $validated['store_phone'],
+            'store_address' => $validated['store_address'],
+            'store_description' => $validated['store_description'],
+        ]);
 
-        return back()->with('success', 'Store settings updated successfully.');
+        return back()->with('success', 'Merchant profile and store details saved successfully.');
+    }
+
+    public function updatePassword(Request $request)
+    {
+        if (!Auth::user()->isSeller() && !Auth::user()->isAdmin()) {
+            abort(403, 'Unauthorized.');
+        }
+
+        $request->validate([
+            'current_password' => ['required', 'current_password'],
+            'password' => ['required', 'string', 'min:6', 'confirmed'],
+        ], [
+            'current_password.required' => 'Please enter your current password.',
+            'current_password.current_password' => 'The provided current password does not match our records.',
+            'password.required' => 'Please enter a new password.',
+            'password.min' => 'The new password must be at least 6 characters.',
+            'password.confirmed' => 'The password confirmation does not match.',
+        ]);
+
+        $seller = Auth::user();
+        $seller->update([
+            'password' => Hash::make($request->password),
+        ]);
+
+        return back()->with('password_success', 'Merchant password updated successfully!');
+    }
+
+    /**
+     * Store Settings (Redirects to unified Seller Profile)
+     */
+    public function storeSettings()
+    {
+        return redirect()->route('seller.profile');
+    }
+
+    public function updateStoreSettings(Request $request)
+    {
+        return $this->updateProfile($request);
     }
 }
