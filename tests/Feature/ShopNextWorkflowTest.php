@@ -55,11 +55,13 @@ class ShopNextWorkflowTest extends TestCase
                 'category' => 'Audio & Headphones',
                 'price' => 1000.00,
                 'cost_price' => 700.00,
-                'stock' => 10,
+                'stock' => 50,
                 'unit' => 'piece',
                 'status' => 'active',
             ]
         );
+        $this->product->update(['stock' => 50, 'status' => 'active']);
+        \App\Models\CartItem::where('user_id', $this->customer->id)->delete();
     }
 
     public function test_storefront_loads_with_products(): void

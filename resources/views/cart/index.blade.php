@@ -4,13 +4,21 @@
 
 @section('content')
 <div class="w-full">
-    <div class="flex items-center justify-between mb-8">
+    <!-- Header Section -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div>
-            <h1 class="text-2xl sm:text-3xl font-black text-slate-900 font-display">Shopping Cart</h1>
-            <p class="text-xs sm:text-sm text-slate-500 mt-1">Review your selected items before checkout</p>
+            <div class="flex items-center gap-3">
+                <h1 class="text-2xl sm:text-3xl font-black text-slate-900 font-display">Shopping Cart</h1>
+                @if($cartItems->isNotEmpty())
+                    <span class="px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-black">
+                        {{ $cartItems->sum('quantity') }} {{ Str::plural('Item', $cartItems->sum('quantity')) }}
+                    </span>
+                @endif
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1 font-medium">Review and manage your selected physical store items before checkout</p>
         </div>
-        <a href="{{ route('products.index') }}" class="h-10 px-4 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 border border-slate-200/80 hover:border-indigo-200 text-xs font-bold transition-all flex items-center gap-2 shadow-2xs group">
-            <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-600 group-hover:-translate-x-0.5 transition-all" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
+        <a href="{{ route('products.index') }}" class="h-10 px-4 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 border border-slate-200/90 hover:border-indigo-200 text-xs font-bold transition-all flex items-center gap-2 shadow-2xs group self-start sm:self-auto">
+            <svg class="w-4 h-4 text-slate-500 group-hover:text-indigo-600 group-hover:-translate-x-0.5 transition-all" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
             </svg>
             <span>Continue Shopping</span>
@@ -18,14 +26,22 @@
     </div>
 
     @if($cartItems->isEmpty())
-        <div class="bg-white rounded-3xl p-12 text-center border border-slate-200 shadow-sm max-w-xl mx-auto">
-            <div class="w-20 h-20 bg-indigo-50 text-indigo-600 rounded-3xl flex items-center justify-center mx-auto mb-4 text-3xl">
-                🛒
+        <!-- Modern Empty State -->
+        <div class="bg-white rounded-3xl p-10 sm:p-16 text-center border border-slate-200/90 shadow-2xs max-w-lg mx-auto">
+            <div class="w-20 h-20 rounded-3xl bg-indigo-50 border border-indigo-100 flex items-center justify-center mx-auto mb-5 shadow-inner">
+                <svg class="w-10 h-10 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.148a.75.75 0 00-.718-.977H5.25m2.25 8.125l-1.05-5.25m0 0l-.383-1.437M7.5 14.25L5.106 5.25m0 0H3.75M16.5 19.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zm-7.5 0a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" />
+                </svg>
             </div>
-            <h3 class="text-lg font-bold text-slate-900 mb-2">Your Cart is Empty</h3>
-            <p class="text-xs sm:text-sm text-slate-500 mb-6">Looks like you haven't added anything to your cart yet.</p>
-            <a href="{{ route('products.index') }}" class="inline-flex items-center px-6 py-3 rounded-2xl bg-indigo-600 text-white font-bold text-sm shadow-sm hover:bg-indigo-700 transition">
-                Start Exploring Products
+            <h3 class="text-xl font-black text-slate-900 font-display mb-2">Your Shopping Cart is Empty</h3>
+            <p class="text-xs sm:text-sm text-slate-500 mb-6 max-w-sm mx-auto leading-relaxed">
+                Looks like you haven't added any products yet. Browse through our real-time in-store catalog and grab your favorite items!
+            </p>
+            <a href="{{ route('products.index') }}" class="h-11 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm shadow-md hover:shadow-lg shadow-indigo-600/25 transition-all inline-flex items-center gap-2">
+                <svg class="w-4 h-4 text-indigo-200" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+                </svg>
+                <span>Browse Store Products</span>
             </a>
         </div>
     @else
@@ -34,66 +50,105 @@
             <div class="lg:col-span-2 space-y-4">
                 @foreach($cartItems as $item)
                     @php $product = $item->product; @endphp
-                    <div class="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                        <div class="flex items-center gap-4">
-                            <img src="{{ $product->image_url ?? 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=200' }}" alt="{{ $product->name }}" class="w-20 h-20 rounded-xl object-cover bg-slate-100 border border-slate-100 shrink-0">
-                            <div>
-                                <a href="{{ route('products.show', $product) }}" class="text-sm font-bold text-slate-900 hover:text-indigo-600 line-clamp-1">
-                                    {{ $product->name }}
-                                </a>
-                                <div class="flex items-center gap-2 mt-1 text-xs text-slate-500">
-                                    <span>Seller: <strong class="text-slate-700">{{ $product->seller->store_name ?? $product->seller->name ?? 'ShopNext' }}</strong></span>
+                    <div class="bg-white rounded-3xl p-4 sm:p-6 border border-slate-200/90 hover:border-indigo-300 shadow-2xs hover:shadow-md transition-all duration-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 group">
+                        
+                        <!-- Left: Product Image & Metadata -->
+                        <div class="flex items-center gap-4 flex-1 min-w-0">
+                            <a href="{{ route('products.show', $product) }}" class="block shrink-0 overflow-hidden rounded-2xl bg-slate-50 border border-slate-100 shadow-2xs">
+                                <img src="{{ $product->image_url ?? 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=200' }}" 
+                                     alt="{{ $product->name }}" 
+                                     class="w-20 h-20 sm:w-24 sm:h-24 object-cover group-hover:scale-105 transition-transform duration-300"
+                                     loading="lazy">
+                            </a>
+
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-2 mb-1.5 flex-wrap">
+                                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-100">
+                                        {{ $product->category }}
+                                    </span>
+                                    <span class="text-[11px] text-slate-500 font-semibold truncate">
+                                        By {{ $product->seller->store_name ?? $product->seller->name ?? 'ShopNext' }}
+                                    </span>
                                     @if($item->size)
-                                        <span>&bull;</span>
-                                        <span class="bg-slate-100 px-2 py-0.5 rounded text-[11px] font-semibold text-slate-600">Size: {{ $item->size }}</span>
+                                        <span class="bg-slate-100 border border-slate-200/80 px-2 py-0.5 rounded-md text-[10px] font-bold text-slate-700">
+                                            Size: {{ $item->size }}
+                                        </span>
                                     @endif
                                 </div>
-                                <div class="mt-2 text-sm font-black text-slate-900">
-                                    ৳{{ number_format($product->price, 2) }}
+
+                                <a href="{{ route('products.show', $product) }}" class="text-sm sm:text-base font-extrabold text-slate-900 hover:text-indigo-600 transition-colors line-clamp-1 block leading-snug">
+                                    {{ $product->name }}
+                                </a>
+
+                                <div class="mt-2 flex items-baseline gap-2">
+                                    <span class="text-sm sm:text-base font-black text-slate-900 font-display">
+                                        ৳{{ number_format($product->price, 2) }}
+                                    </span>
+                                    @if($product->hasDiscount())
+                                        <span class="text-xs text-slate-400 font-semibold line-through">
+                                            ৳{{ number_format($product->original_price, 2) }}
+                                        </span>
+                                    @endif
+                                    <span class="text-[10px] text-slate-400 font-medium">/ unit</span>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Quantity Selector & Actions -->
-                        <div class="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-4 pt-3 sm:pt-0 border-t sm:border-t-0 border-slate-100">
-                            <!-- Stock Validation & Quantity -->
-                            <div class="flex items-center border border-slate-200 rounded-xl overflow-hidden bg-slate-50">
-                                <form action="{{ route('cart.update', $item) }}" method="POST">
+                        <!-- Right: Quantity Controller, Subtotal & Remove Action -->
+                        <div class="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-4 sm:gap-6 pt-3 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+                            
+                            <!-- Quantity Stepper Pill -->
+                            <div class="flex items-center p-1 rounded-2xl bg-slate-100 border border-slate-200/80 shadow-2xs">
+                                <form action="{{ route('cart.update', $item) }}" method="POST" class="m-0">
                                     @csrf
                                     <input type="hidden" name="action" value="decrease">
-                                    <button type="submit" class="w-8 h-8 flex items-center justify-center text-slate-600 hover:bg-slate-200 font-bold text-sm">
-                                        -
+                                    <button type="submit" 
+                                            class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-white hover:bg-rose-50 text-slate-700 hover:text-rose-600 border border-slate-200/60 transition-all flex items-center justify-center shadow-2xs cursor-pointer disabled:opacity-30" 
+                                            title="Decrease quantity">
+                                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 12h-15" />
+                                        </svg>
                                     </button>
                                 </form>
-                                <span class="w-10 text-center text-xs font-bold text-slate-800">
+
+                                <span class="w-8 sm:w-9 text-center text-xs sm:text-sm font-black text-slate-900">
                                     {{ $item->quantity }}
                                 </span>
-                                <form action="{{ route('cart.update', $item) }}" method="POST">
+
+                                <form action="{{ route('cart.update', $item) }}" method="POST" class="m-0">
                                     @csrf
                                     <input type="hidden" name="action" value="increase">
-                                    <button type="submit" class="w-8 h-8 flex items-center justify-center text-slate-600 hover:bg-slate-200 font-bold text-sm" @if($item->quantity >= $product->stock) disabled @endif>
-                                        +
+                                    <button type="submit" 
+                                            class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-600 border border-slate-200/60 transition-all flex items-center justify-center shadow-2xs cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed" 
+                                            @if($item->quantity >= $product->stock) disabled @endif 
+                                            title="Increase quantity">
+                                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                                        </svg>
                                     </button>
                                 </form>
                             </div>
 
-                            <!-- Subtotal for item -->
-                            <div class="text-right min-w-[80px]">
-                                <div class="text-sm font-black text-indigo-600">
+                            <!-- Item Total & Stock Info -->
+                            <div class="text-right min-w-[85px] sm:min-w-[100px]">
+                                <span class="text-[9px] uppercase font-bold text-slate-400 block tracking-wider">Subtotal</span>
+                                <div class="text-base sm:text-lg font-black text-indigo-600 font-display">
                                     ৳{{ number_format($item->subtotal, 2) }}
                                 </div>
-                                <div class="text-[10px] text-slate-400">
+                                <div class="text-[10px] font-bold {{ $product->stock <= 5 ? 'text-amber-600' : 'text-emerald-600' }} mt-0.5">
                                     {{ $product->stock }} left in stock
                                 </div>
                             </div>
 
-                            <!-- Remove item -->
-                            <form action="{{ route('cart.remove', $item) }}" method="POST">
+                            <!-- Remove Item Button -->
+                            <form action="{{ route('cart.remove', $item) }}" method="POST" class="m-0">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="text-rose-500 hover:text-rose-700 p-1 rounded-lg hover:bg-rose-50 transition" title="Remove item">
-                                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                <button type="submit" 
+                                        class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-400 hover:text-rose-600 border border-slate-200/80 hover:border-rose-200 transition-all flex items-center justify-center shadow-2xs cursor-pointer group/del" 
+                                        title="Remove item from cart">
+                                    <svg class="w-4 h-4 text-slate-400 group-hover/del:text-rose-600 transition" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
                                     </svg>
                                 </button>
                             </form>
@@ -104,36 +159,81 @@
 
             <!-- Bill Calculation & Summary (Section 4.8 & 4.10) -->
             <div class="lg:col-span-1">
-                <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm sticky top-28">
-                    <h3 class="text-base font-extrabold text-slate-900 pb-4 border-b border-slate-100">
-                        Order Bill Summary
-                    </h3>
+                <div class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-sm sticky top-28">
+                    
+                    <!-- Sidebar Header -->
+                    <div class="flex items-center gap-2.5 pb-4 border-b border-slate-100">
+                        <div class="w-8 h-8 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 shrink-0">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-extrabold text-slate-900 leading-tight">Order Summary</h3>
+                            <p class="text-[11px] text-slate-500 font-medium">Pricing details & delivery charge</p>
+                        </div>
+                    </div>
 
+                    <!-- Cost Breakdown -->
                     <div class="space-y-3 py-4 text-xs font-semibold text-slate-600 border-b border-slate-100">
-                        <div class="flex justify-between">
+                        <div class="flex justify-between items-center">
                             <span>Products Subtotal</span>
-                            <span class="text-slate-900 font-bold">৳{{ number_format($subtotal, 2) }}</span>
+                            <span class="text-slate-900 font-black font-display text-sm">৳{{ number_format($subtotal, 2) }}</span>
                         </div>
-                        <div class="flex justify-between">
-                            <span>Delivery Charge</span>
-                            <span class="text-slate-900 font-bold">৳{{ number_format($deliveryCharge, 2) }}</span>
+                        <div class="flex justify-between items-center">
+                            <span class="flex items-center gap-1.5">
+                                <span>Advance Delivery Fee</span>
+                                <span class="text-[10px] font-bold text-indigo-600 bg-indigo-50 px-1.5 py-0.2 rounded border border-indigo-100">Fixed</span>
+                            </span>
+                            <span class="text-slate-900 font-black font-display text-sm">৳{{ number_format($deliveryCharge, 2) }}</span>
                         </div>
-                        <div class="p-3 bg-amber-50 rounded-xl border border-amber-200 text-amber-900 text-[11px] leading-tight font-medium">
-                            <strong>Note on COD:</strong> For Cash on Delivery, the ৳{{ number_format($deliveryCharge, 2) }} delivery charge is paid in advance to confirm your order. Product price is collected on delivery.
+
+                        <!-- Policy Note Box -->
+                        <div class="p-3.5 bg-amber-50/90 rounded-2xl border border-amber-200/80 text-amber-950 text-[11px] leading-relaxed flex items-start gap-2.5 shadow-2xs">
+                            <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+                            </svg>
+                            <div>
+                                <strong class="font-extrabold text-amber-900">COD Advance Policy:</strong> The ৳{{ number_format($deliveryCharge, 2) }} delivery fee is paid in advance via bKash, Nagad, or Cards to confirm dispatch. Product amount is collected in cash at your doorstep.
+                            </div>
                         </div>
                     </div>
 
-                    <div class="flex justify-between items-center py-4 text-base font-black text-slate-900">
-                        <span>Total Amount</span>
-                        <span class="text-xl text-indigo-600">৳{{ number_format($total, 2) }}</span>
+                    <!-- Grand Total -->
+                    <div class="flex justify-between items-center py-4 my-1">
+                        <div>
+                            <span class="text-xs font-extrabold text-slate-500 uppercase tracking-wider block">Estimated Total</span>
+                            <span class="text-[11px] text-slate-400 font-medium">Includes delivery fee</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-2xl font-black text-indigo-600 font-display">৳{{ number_format($total, 2) }}</span>
+                        </div>
                     </div>
 
-                    <a href="{{ route('checkout.index') }}" class="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-md hover:shadow-lg transition-all group">
-                        <span>Proceed to Checkout</span>
-                        <svg class="w-4 h-4 text-indigo-200 group-hover:text-white group-hover:translate-x-1 transition-all" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                    <!-- Proceed to Checkout Button -->
+                    <a href="{{ route('checkout.index') }}" 
+                       class="w-full h-12 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-extrabold text-sm shadow-md hover:shadow-lg shadow-indigo-600/25 transition-all flex items-center justify-center gap-2 group cursor-pointer">
+                        <svg class="w-4 h-4 text-indigo-200 group-hover:text-white transition" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
                         </svg>
+                        <span>Proceed to Checkout</span>
                     </a>
+
+                    <!-- Trust & Security Signals -->
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-center gap-3 text-[11px] font-bold text-slate-500">
+                        <span class="flex items-center gap-1">
+                            <svg class="w-3.5 h-3.5 text-emerald-600" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                            </svg>
+                            100% Secure
+                        </span>
+                        <span>&bull;</span>
+                        <span class="flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                            SSLCommerz &amp; COD
+                        </span>
+                    </div>
+
                 </div>
             </div>
         </div>
