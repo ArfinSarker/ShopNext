@@ -143,60 +143,63 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             @foreach($products as $product)
                 <div onclick="if(!event.target.closest('button, form, input')) { window.location.href='{{ route('products.show', $product) }}'; }"
-                     class="relative bg-white rounded-3xl border border-slate-200/90 hover:border-indigo-400 overflow-hidden shadow-2xs hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between group cursor-pointer">
+                     class="relative bg-white rounded-3xl border border-slate-200/90 hover:border-indigo-400 overflow-hidden shadow-2xs hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col h-full group cursor-pointer">
 
-                    <div>
-                        <!-- Product Image & Floating Badges -->
-                        <a href="{{ route('products.show', $product) }}" class="block relative h-52 bg-slate-100 overflow-hidden">
-                            <img 
-                                src="{{ $product->image_url ?: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500' }}" 
-                                alt="{{ $product->name }}" 
-                                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
-                                loading="lazy"
-                            >
-                            <!-- Discount Badge -->
-                            <div class="absolute top-3 left-3 flex flex-col gap-1 z-1 pointer-events-none">
-                                @if($product->hasDiscount())
-                                    <span class="px-2.5 py-1 rounded-lg bg-rose-600/95 backdrop-blur-xs text-white text-[10px] font-black tracking-wide shadow-sm flex items-center gap-1">
-                                        <svg class="w-3 h-3 text-rose-200" fill="currentColor" viewBox="0 0 20 20">
-                                            <path fill-rule="evenodd" d="M17.707 9.293a1 1 0 010 1.414l-7 7a1 1 0 01-1.414 0l-7-7A.997.997 0 012 10V5a3 3 0 013-3h5c.256 0 .512.098.707.293l7 7zM5 6a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/>
-                                        </svg>
-                                        <span>{{ $product->discount_percent }}% OFF</span>
-                                    </span>
-                                @endif
-                            </div>
+                    <!-- Product Image & Floating Badges -->
+                    <a href="{{ route('products.show', $product) }}" class="block relative h-52 bg-slate-100 overflow-hidden shrink-0">
+                        <img 
+                            src="{{ $product->image_url ?: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500' }}" 
+                            alt="{{ $product->name }}" 
+                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                            loading="lazy"
+                        >
+                        <!-- Discount Badge -->
+                        <div class="absolute top-3 left-3 flex flex-col gap-1 z-1 pointer-events-none">
+                            @if($product->hasDiscount())
+                                <span class="px-2.5 py-1 rounded-lg bg-rose-600/95 backdrop-blur-xs text-white text-[10px] font-black tracking-wide shadow-sm flex items-center gap-1">
+                                    <svg class="w-3 h-3 text-rose-200" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M17.707 9.293a1 1 0 010 1.414l-7 7a1 1 0 01-1.414 0l-7-7A.997.997 0 012 10V5a3 3 0 013-3h5c.256 0 .512.098.707.293l7 7zM5 6a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/>
+                                    </svg>
+                                    <span>{{ $product->discount_percent }}% OFF</span>
+                                </span>
+                            @endif
+                        </div>
 
-                            <!-- In Stock Badge -->
-                            <div class="absolute top-3 right-3 z-1 pointer-events-none">
-                                @if($product->isAvailable())
-                                    <span class="px-2.5 py-1 rounded-lg bg-white/95 backdrop-blur-xs text-emerald-700 text-[10px] font-extrabold border border-emerald-200/80 shadow-xs flex items-center gap-1.5">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                                        <span>In Stock ({{ $product->stock }})</span>
-                                    </span>
-                                @else
-                                    <span class="px-2.5 py-1 rounded-lg bg-slate-900/90 backdrop-blur-xs text-rose-300 text-[10px] font-extrabold border border-slate-700 shadow-xs flex items-center gap-1.5">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
-                                        <span>Out of Stock</span>
-                                    </span>
-                                @endif
-                            </div>
-                        </a>
+                        <!-- In Stock Badge -->
+                        <div class="absolute top-3 right-3 z-1 pointer-events-none">
+                            @if($product->isAvailable())
+                                <span class="px-2.5 py-1 rounded-lg bg-white/95 backdrop-blur-xs text-emerald-700 text-[10px] font-extrabold border border-emerald-200/80 shadow-xs flex items-center gap-1.5">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                    <span>In Stock ({{ $product->stock }})</span>
+                                </span>
+                            @else
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-900/90 backdrop-blur-xs text-rose-300 text-[10px] font-extrabold border border-slate-700 shadow-xs flex items-center gap-1.5">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                                    <span>Out of Stock</span>
+                                </span>
+                            @endif
+                        </div>
+                    </a>
 
-                        <!-- Product Content Info -->
-                        <div class="p-5 pb-3">
-                            <div class="flex items-center justify-between text-[11px] mb-2 gap-2">
+                    <!-- Product Content Info (flex-1 to push Pricing to uniform bottom baseline) -->
+                    <div class="p-5 pb-3 flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between text-[11px] mb-2 gap-2 h-5">
                                 <span class="font-extrabold text-indigo-600 uppercase text-[10px] tracking-wider truncate bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-100/80">{{ $product->category }}</span>
-                                <span class="text-slate-400 font-medium text-[11px] truncate">By {{ $product->seller->store_name ?? 'ShopNext' }}</span>
+                                <span class="text-slate-400 font-medium text-[11px] truncate max-w-[130px]">By {{ $product->seller->store_name ?? 'ShopNext' }}</span>
                             </div>
 
-                            <h3 class="text-sm font-extrabold text-slate-900 group-hover:text-indigo-600 transition-colors line-clamp-2 leading-snug">
-                                <a href="{{ route('products.show', $product) }}" class="hover:underline">
-                                    {{ $product->name }}
-                                </a>
-                            </h3>
+                            <!-- Product Title: Fixed 2.75rem (44px) height ensures 1-line, 2-line or long titles take EXACT same vertical space -->
+                            <div class="h-11 mb-1.5 flex items-start overflow-hidden">
+                                <h3 class="text-sm font-extrabold text-slate-900 group-hover:text-indigo-600 transition-colors line-clamp-2 leading-snug">
+                                    <a href="{{ route('products.show', $product) }}" class="hover:underline">
+                                        {{ $product->name }}
+                                    </a>
+                                </h3>
+                            </div>
 
-                            <!-- Rating stars -->
-                            <div class="flex items-center gap-1.5 mt-2 text-xs">
+                            <!-- Rating stars (Fixed height row) -->
+                            <div class="h-5 flex items-center gap-1.5 text-xs">
                                 <span class="text-amber-500 font-bold flex items-center gap-1">
                                     <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20">
                                         <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
@@ -205,20 +208,20 @@
                                 </span>
                                 <span class="text-slate-400 text-[11px] font-medium">({{ $product->reviews_count }})</span>
                             </div>
+                        </div>
 
-                            <!-- Pricing -->
-                            <div class="mt-3 pt-3 border-t border-slate-100 flex items-baseline gap-2">
-                                <a href="{{ route('products.show', $product) }}" class="group/price block">
-                                    <span class="text-xl font-black text-slate-900 font-display tracking-tight group-hover/price:text-indigo-600 transition">
-                                        ৳{{ number_format($product->price, 2) }}
+                        <!-- Pricing (Anchored at exact same baseline across all cards) -->
+                        <div class="mt-3 pt-3 border-t border-slate-100 flex items-baseline gap-2 h-10 shrink-0">
+                            <a href="{{ route('products.show', $product) }}" class="group/price flex items-baseline gap-2">
+                                <span class="text-xl font-black text-slate-900 font-display tracking-tight group-hover/price:text-indigo-600 transition">
+                                    ৳{{ number_format($product->price, 2) }}
+                                </span>
+                                @if($product->hasDiscount())
+                                    <span class="text-xs text-slate-400 line-through font-semibold">
+                                        ৳{{ number_format($product->original_price, 2) }}
                                     </span>
-                                    @if($product->hasDiscount())
-                                        <span class="text-xs text-slate-400 line-through font-semibold ml-1.5">
-                                            ৳{{ number_format($product->original_price, 2) }}
-                                        </span>
-                                    @endif
-                                </a>
-                            </div>
+                                @endif
+                            </a>
                         </div>
                     </div>
 

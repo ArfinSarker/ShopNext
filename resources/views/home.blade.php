@@ -739,7 +739,7 @@
                                     </span>
                                 </a>
 
-                                <div class="flex items-center justify-between text-xs mb-2 gap-2">
+                                <div class="flex items-center justify-between text-xs mb-2 gap-2 h-5 shrink-0">
                                     <span class="text-indigo-600 font-extrabold uppercase text-[10px] tracking-wider truncate bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-100/80">{{ $prod->category }}</span>
                                     <span class="text-amber-500 font-extrabold flex items-center gap-1 text-[11px] shrink-0">
                                         <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20">
@@ -749,18 +749,22 @@
                                     </span>
                                 </div>
 
-                                <h3 class="font-extrabold text-slate-900 text-base leading-snug line-clamp-1 group-hover:text-indigo-600 transition-colors">
-                                    <a href="{{ route('products.show', $prod) }}" class="hover:underline">
-                                        {{ $prod->name }}
-                                    </a>
-                                </h3>
-                                <p class="text-xs text-slate-500 font-medium line-clamp-2 mt-1">
-                                    {{ $prod->short_description ?? 'Available for immediate dispatch from verified seller store.' }}
-                                </p>
+                                <div class="h-6 mb-1 overflow-hidden flex items-start">
+                                    <h3 class="font-extrabold text-slate-900 text-base leading-snug line-clamp-1 group-hover:text-indigo-600 transition-colors">
+                                        <a href="{{ route('products.show', $prod) }}" class="hover:underline">
+                                            {{ $prod->name }}
+                                        </a>
+                                    </h3>
+                                </div>
+                                <div class="h-9 overflow-hidden">
+                                    <p class="text-xs text-slate-500 font-medium line-clamp-2 leading-relaxed">
+                                        {{ $prod->short_description ?? 'Available for immediate dispatch from verified seller store.' }}
+                                    </p>
+                                </div>
                             </div>
 
                             <!-- Price & Dynamic Customer Action Buttons -->
-                            <div class="pt-4 mt-4 border-t border-slate-100" onclick="event.stopPropagation()">
+                            <div class="pt-4 mt-auto border-t border-slate-100" onclick="event.stopPropagation()">
                                 <div class="flex items-baseline justify-between mb-3">
                                     <a href="{{ route('products.show', $prod) }}" class="group/price block">
                                         <span class="text-xl font-black text-slate-900 font-display tracking-tight group-hover/price:text-indigo-600 transition">৳ {{ number_format($prod->price, 2) }}</span>
