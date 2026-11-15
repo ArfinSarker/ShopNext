@@ -22,6 +22,7 @@ class User extends Authenticatable
         'store_slug',
         'store_description',
         'store_phone',
+        'store_email',
         'store_address',
         'store_logo',
         'store_banner',

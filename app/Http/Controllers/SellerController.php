@@ -211,6 +211,7 @@ class SellerController extends Controller
             'phone' => 'required|string|max:20',
             'store_name' => 'required|string|max:255',
             'store_phone' => 'nullable|string|max:20',
+            'store_email' => 'nullable|email|max:255',
             'store_address' => 'nullable|string|max:500',
             'store_description' => 'nullable|string|max:1000',
         ]);
@@ -220,6 +221,7 @@ class SellerController extends Controller
             'phone' => $validated['phone'],
             'store_name' => $validated['store_name'],
             'store_phone' => $validated['store_phone'],
+            'store_email' => $validated['store_email'] ?? null,
             'store_address' => $validated['store_address'],
             'store_description' => $validated['store_description'],
         ]);

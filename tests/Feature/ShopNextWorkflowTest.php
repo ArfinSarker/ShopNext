@@ -287,6 +287,7 @@ class ShopNextWorkflowTest extends TestCase
             'phone' => '01899887766',
             'store_name' => 'Apex Mega Tech Store',
             'store_phone' => '01899887766',
+            'store_email' => 'sales@apextechstore.com',
             'store_address' => 'Eastern Plaza, Hatirpool, Dhaka',
             'store_description' => 'Flagship smart devices and genuine accessories store.',
         ]);
@@ -296,6 +297,7 @@ class ShopNextWorkflowTest extends TestCase
         $this->seller->refresh();
         $this->assertEquals('Apex Mega Tech Store', $this->seller->store_name);
         $this->assertEquals('Tanvir Ahmed Updated', $this->seller->name);
+        $this->assertEquals('sales@apextechstore.com', $this->seller->store_email);
     }
 
     public function test_admin_profile_view_and_update(): void

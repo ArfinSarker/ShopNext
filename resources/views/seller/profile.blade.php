@@ -132,14 +132,17 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Platform Commission Rate</label>
-                            <div class="w-full h-11 px-4 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 text-xs font-bold flex items-center justify-between">
-                                <span>{{ number_format($commissionRate, 2) }}% Standard Fee</span>
-                                <span class="text-[10px] text-slate-400 uppercase">Fixed by Admin</span>
-                            </div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Public Store Email Address</label>
+                            <input 
+                                type="email" 
+                                name="store_email" 
+                                value="{{ old('store_email', $seller->store_email) }}" 
+                                placeholder="e.g. support@apextech.com"
+                                class="w-full h-11 px-4 rounded-xl border border-slate-200 focus:border-purple-600 focus:ring-4 focus:ring-purple-500/10 text-sm font-semibold outline-none transition"
+                            >
                         </div>
 
-                        <div class="sm:col-span-2">
+                        <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5">Physical Shop / Showroom Address</label>
                             <input 
                                 type="text" 
@@ -148,6 +151,14 @@
                                 placeholder="e.g. Multiplan Center, Level 4, Elephant Road, Dhaka"
                                 class="w-full h-11 px-4 rounded-xl border border-slate-200 focus:border-purple-600 focus:ring-4 focus:ring-purple-500/10 text-sm font-semibold outline-none transition"
                             >
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Platform Commission Rate</label>
+                            <div class="w-full h-11 px-4 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 text-xs font-bold flex items-center justify-between">
+                                <span>{{ number_format($commissionRate, 2) }}% Standard Fee</span>
+                                <span class="text-[10px] text-slate-400 uppercase">Fixed by Admin</span>
+                            </div>
                         </div>
 
                         <div class="sm:col-span-2">
