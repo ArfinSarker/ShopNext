@@ -128,13 +128,12 @@
     @else
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             @foreach($products as $product)
-                <div class="relative bg-white rounded-3xl border border-slate-200/90 hover:border-indigo-400 overflow-hidden shadow-2xs hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between group cursor-pointer">
-                    <!-- Entire Card Clickable Link (Navigates to Product Details) -->
-                    <a href="{{ route('products.show', $product) }}" class="absolute inset-0 z-0" aria-label="View {{ $product->name }}"></a>
+                <div onclick="if(!event.target.closest('button, form, input')) { window.location.href='{{ route('products.show', $product) }}'; }"
+                     class="relative bg-white rounded-3xl border border-slate-200/90 hover:border-indigo-400 overflow-hidden shadow-2xs hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between group cursor-pointer">
 
                     <div>
                         <!-- Product Image & Floating Badges -->
-                        <div class="relative h-52 bg-slate-100 overflow-hidden">
+                        <a href="{{ route('products.show', $product) }}" class="block relative h-52 bg-slate-100 overflow-hidden">
                             <img 
                                 src="{{ $product->image_url ?: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500' }}" 
                                 alt="{{ $product->name }}" 
@@ -167,7 +166,7 @@
                                     </span>
                                 @endif
                             </div>
-                        </div>
+                        </a>
 
                         <!-- Product Content Info -->
                         <div class="p-5 pb-3">
@@ -177,7 +176,9 @@
                             </div>
 
                             <h3 class="text-sm font-extrabold text-slate-900 group-hover:text-indigo-600 transition-colors line-clamp-2 leading-snug">
-                                {{ $product->name }}
+                                <a href="{{ route('products.show', $product) }}" class="hover:underline">
+                                    {{ $product->name }}
+                                </a>
                             </h3>
 
                             <!-- Rating stars -->
@@ -193,20 +194,22 @@
 
                             <!-- Pricing -->
                             <div class="mt-3 pt-3 border-t border-slate-100 flex items-baseline gap-2">
-                                <span class="text-xl font-black text-slate-900 font-display tracking-tight">
-                                    ৳{{ number_format($product->price, 2) }}
-                                </span>
-                                @if($product->hasDiscount())
-                                    <span class="text-xs text-slate-400 line-through font-semibold">
-                                        ৳{{ number_format($product->original_price, 2) }}
+                                <a href="{{ route('products.show', $product) }}" class="group/price block">
+                                    <span class="text-xl font-black text-slate-900 font-display tracking-tight group-hover/price:text-indigo-600 transition">
+                                        ৳{{ number_format($product->price, 2) }}
                                     </span>
-                                @endif
+                                    @if($product->hasDiscount())
+                                        <span class="text-xs text-slate-400 line-through font-semibold ml-1.5">
+                                            ৳{{ number_format($product->original_price, 2) }}
+                                        </span>
+                                    @endif
+                                </a>
                             </div>
                         </div>
                     </div>
 
                     <!-- Card Actions (Buttons inside relative z-10 for independent clicks) -->
-                    <div class="p-5 pt-0 relative z-10">
+                    <div class="p-5 pt-0 relative z-10" onclick="event.stopPropagation()">
                         <div class="grid grid-cols-2 gap-2">
                             <!-- Quick Add to Cart -->
                             <form action="{{ route('cart.add') }}" method="POST" class="m-0">
