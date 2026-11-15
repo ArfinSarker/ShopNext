@@ -195,12 +195,35 @@ class CustomerDashboardController extends Controller
      */
     public function reviews()
     {
-        $reviews = Review::with('product')
-            ->where('user_id', Auth::id())
+        $user = Auth::user();
+        $reviews = Review::with(['product.category', 'order'])
+            ->where('user_id', $user->id)
             ->latest()
             ->paginate(10);
 
-        return view('customer.reviews', compact('reviews'));
+        $counts = [
+            'all' => Order::where('customer_id', $user->id)->count(),
+            'cart' => CartItem::where('user_id', $user->id)->sum('quantity'),
+            'reviews' => Review::where('user_id', $user->id)->count(),
+        ];
+
+        $avgRating = Review::where('user_id', $user->id)->avg('rating') ?: 0;
+
+        return view('customer.reviews', compact('reviews', 'counts', 'avgRating'));
+    }
+
+    /**
+     * Delete Customer's Own Review
+     */
+    public function deleteReview(Review $review)
+    {
+        if ($review->user_id !== Auth::id()) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $review->delete();
+
+        return back()->with('success', 'Your review has been deleted successfully.');
     }
 
     /**

@@ -186,6 +186,44 @@ class ShopNextWorkflowTest extends TestCase
         $response = $this->actingAs($this->customer)->get('/customer/reviews');
         $response->assertStatus(200);
         $response->assertSee('My Product Reviews');
+        $response->assertSee('Total Reviews');
+        $response->assertSee('Average Rating');
+    }
+
+    public function test_customer_can_delete_their_own_review(): void
+    {
+        // 1. Create a test review by the customer
+        $review = \App\Models\Review::create([
+            'product_id' => $this->product->id,
+            'user_id' => $this->customer->id,
+            'rating' => 5,
+            'comment' => 'Fantastic product from ShopNext!',
+            'is_approved' => true,
+        ]);
+
+        $this->assertDatabaseHas('reviews', ['id' => $review->id]);
+
+        // 2. Customer deletes their own review
+        $deleteResponse = $this->actingAs($this->customer)->delete('/customer/reviews/' . $review->id);
+        $deleteResponse->assertRedirect();
+        $deleteResponse->assertSessionHas('success');
+
+        $this->assertDatabaseMissing('reviews', ['id' => $review->id]);
+
+        // 3. Unauthorized customer cannot delete someone else's review
+        $otherReview = \App\Models\Review::create([
+            'product_id' => $this->product->id,
+            'user_id' => $this->seller->id, // Created by another user
+            'rating' => 4,
+            'comment' => 'Great item indeed.',
+            'is_approved' => true,
+        ]);
+
+        $unauthorized = $this->actingAs($this->customer)->delete('/customer/reviews/' . $otherReview->id);
+        $unauthorized->assertStatus(403);
+
+        $this->assertDatabaseHas('reviews', ['id' => $otherReview->id]);
+        $otherReview->delete();
     }
 
     public function test_seller_dashboard_and_profit_loss(): void

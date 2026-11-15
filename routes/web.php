@@ -75,6 +75,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/customer/password', [CustomerDashboardController::class, 'updatePassword'])->name('customer.password.update');
     Route::get('/customer/reviews', [CustomerDashboardController::class, 'reviews'])->name('customer.reviews');
     Route::post('/customer/reviews', [CustomerDashboardController::class, 'submitReview'])->name('customer.reviews.submit');
+    Route::delete('/customer/reviews/{review}', [CustomerDashboardController::class, 'deleteReview'])->name('customer.reviews.delete');
 
     // Seller Hub (Section 4.6, 4.7, 4.17, 4.20)
     Route::prefix('seller')->name('seller.')->group(function () {
