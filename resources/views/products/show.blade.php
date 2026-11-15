@@ -5,6 +5,11 @@
 @section('content')
 <div class="w-full">
 
+    <!-- Unified Seller Navigation Hub for Authenticated Sellers -->
+    @if(auth()->check() && (auth()->user()->isSeller() || auth()->user()->isAdmin()))
+        @include('partials.seller-nav')
+    @endif
+
     <!-- Breadcrumbs Navigation -->
     <nav class="flex items-center gap-2 text-xs font-semibold text-slate-500 mb-6">
         <a href="{{ route('home') }}" class="hover:text-indigo-600">Home</a>

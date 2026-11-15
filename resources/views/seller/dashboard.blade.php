@@ -40,34 +40,34 @@
                 </div>
             </div>
 
-            <!-- Right Action Toolbar (Compact, Harmonious & Space-Efficient) -->
+            <!-- Right Action Toolbar (Compact, Distinct & Professional) -->
             <div class="flex items-center gap-2 shrink-0 flex-wrap sm:flex-nowrap pt-2 md:pt-0 border-t md:border-t-0 border-slate-700/60">
-                <a href="{{ route('seller.products.create') }}" class="h-9 px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-xs transition-all flex items-center gap-1.5 active:scale-[0.98]">
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                <a href="{{ route('seller.products.create') }}" class="h-9 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-sm transition-all flex items-center gap-1.5 active:scale-[0.98] border border-emerald-500/80">
+                    <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                     </svg>
-                    <span>Add Product</span>
+                    <span>+ Add Product</span>
                 </a>
 
-                <button type="button" onclick="document.getElementById('seller-category-modal').classList.remove('hidden')" class="h-9 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white font-bold text-xs border border-white/10 transition-all flex items-center gap-1.5 active:scale-[0.98] cursor-pointer">
+                <button type="button" onclick="document.getElementById('seller-category-modal').classList.remove('hidden')" class="h-9 px-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-amber-300 hover:text-white font-bold text-xs border border-slate-700 hover:border-amber-400/50 transition-all flex items-center gap-1.5 active:scale-[0.98] cursor-pointer shadow-xs">
                     <svg class="w-4 h-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                     </svg>
-                    <span>Category</span>
+                    <span>+ Category</span>
                 </button>
 
-                <a href="{{ route('seller.orders') }}" class="h-9 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white font-bold text-xs border border-white/10 transition-all flex items-center gap-1.5 active:scale-[0.98]">
-                    <svg class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                <a href="{{ route('seller.orders') }}" class="h-9 px-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 hover:text-white font-bold text-xs border border-slate-700 hover:border-indigo-400/50 transition-all flex items-center gap-1.5 active:scale-[0.98] shadow-xs">
+                    <svg class="w-4 h-4 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
                     </svg>
-                    <span>Orders</span>
+                    <span>Manage Orders</span>
                 </a>
 
-                <a href="{{ route('seller.profile') }}" class="h-9 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white font-bold text-xs border border-white/10 transition-all flex items-center gap-1.5 active:scale-[0.98]">
+                <a href="{{ route('seller.profile') }}" class="h-9 px-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 hover:text-white font-bold text-xs border border-slate-700 hover:border-purple-400/50 transition-all flex items-center gap-1.5 active:scale-[0.98] shadow-xs">
                     <svg class="w-4 h-4 text-purple-300" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 21v-7.5a.75.75 0 01.75-.75h3a.75.75 0 01.75.75V21m-4.5 0H2.36m11.14 0H18m0 0h3.64m-1.39 0V9.349m-16.5 11.651V9.35m0 0a3.001 3.001 0 003.75-.614A2.993 2.993 0 009 9.35c.75 0 1.453-.277 2-.741a2.993 2.993 0 002 .741 2.993 2.993 0 002-.741 3.001 3.001 0 003.75.614z" />
                     </svg>
-                    <span>Profile</span>
+                    <span>Store Profile</span>
                 </a>
             </div>
         </div>

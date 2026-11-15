@@ -5,6 +5,11 @@
 @section('content')
 <div class="w-full">
 
+    <!-- Unified Seller Navigation Hub for Authenticated Sellers -->
+    @if(auth()->check() && (auth()->user()->isSeller() || auth()->user()->isAdmin()))
+        @include('partials.seller-nav')
+    @endif
+
     <!-- Header Section -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8 rounded-3xl p-6 sm:p-8 text-white shadow-xl bg-slate-900 border border-slate-800">
         <div>

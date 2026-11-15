@@ -5,6 +5,11 @@
 @section('content')
 <div class="w-full">
 
+    <!-- Unified Seller Navigation Hub -->
+    @if(auth()->check() && (auth()->user()->isSeller() || auth()->user()->isAdmin()))
+        @include('partials.seller-nav')
+    @endif
+
     <!-- Flash Notifications -->
     @if(session('success'))
         <div class="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-bold flex items-center justify-between shadow-2xs animate-in fade-in duration-200">
