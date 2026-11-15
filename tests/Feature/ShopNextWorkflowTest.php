@@ -72,6 +72,20 @@ class ShopNextWorkflowTest extends TestCase
         $response->assertSee('Next');
     }
 
+    public function test_login_with_demo_seller_autofill(): void
+    {
+        $this->seller->update(['password' => Hash::make('seller12345')]);
+
+        $response = $this->post('/login', [
+            'email' => 'seller@shopnext.com',
+            'password' => 'seller12345',
+        ]);
+
+        $response->assertRedirect('/seller/dashboard');
+        $this->assertAuthenticated();
+        $this->assertEquals('seller', \Illuminate\Support\Facades\Auth::user()->role);
+    }
+
     public function test_customer_registration_redirects_to_customer_dashboard(): void
     {
         $uniqueEmail = 'cust_' . uniqid() . '@example.com';

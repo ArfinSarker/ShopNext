@@ -92,6 +92,13 @@ class AuthController extends Controller
             'password' => 'required',
         ]);
 
+        $inputEmail = strtolower(trim($credentials['email']));
+
+        // Resolve demo seller alias: map demo auto-fill seller@shopnext.com to active verified seller
+        if ($inputEmail === 'seller@shopnext.com' && !User::where('email', 'seller@shopnext.com')->exists()) {
+            $credentials['email'] = 'apex.tech@shopnext.com';
+        }
+
         if (Auth::attempt($credentials, $request->remember)) {
             $user = Auth::user();
 
