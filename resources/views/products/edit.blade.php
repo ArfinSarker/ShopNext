@@ -158,13 +158,25 @@
                 </div>
 
                 <div class="mb-4">
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Available Sizes / Variations (Comma separated)</label>
-                    <input type="text" name="sizes" value="{{ old('sizes', $product->sizes) }}" placeholder="e.g. S, M, L, XL" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="block text-xs font-bold text-slate-700">Available Sizes / Variations (Comma separated)</label>
+                        <span class="text-[10px] text-slate-400">e.g. 1m Black, 2m Black or S, M, L, XL</span>
+                    </div>
+                    <div class="flex flex-wrap gap-1 mb-2 text-[11px]">
+                        <span class="text-slate-400 font-bold mr-1">Quick Add:</span>
+                        <button type="button" onclick="appendEditVariant('Black')" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer">⚫ Black</button>
+                        <button type="button" onclick="appendEditVariant('White')" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer">⚪ White</button>
+                        <button type="button" onclick="appendEditVariant('1 Meter')" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer">1m</button>
+                        <button type="button" onclick="appendEditVariant('2 Meters')" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer">2m</button>
+                        <button type="button" onclick="appendEditVariant('128GB')" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer">128GB</button>
+                        <button type="button" onclick="appendEditVariant('256GB')" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer">256GB</button>
+                    </div>
+                    <input type="text" name="sizes" id="edit_sizes" value="{{ old('sizes', $product->sizes) }}" placeholder="e.g. S, M, L, XL" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
                 </div>
 
                 <div class="mb-4">
                     <label class="block text-xs font-bold text-slate-700 mb-1.5">Specifications (Key: Value per line)</label>
-                    <textarea name="specifications" rows="3" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-mono focus:ring-2 focus:ring-indigo-500 outline-none">{{ old('specifications', $product->specifications) }}</textarea>
+                    <textarea name="specifications" rows="4" placeholder="Length: 2 Meters&#10;Wire Gauge: 16 AWG&#10;Material: Oxygen-Free Copper" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-mono focus:ring-2 focus:ring-indigo-500 outline-none">{{ old('specifications', $product->specifications) }}</textarea>
                 </div>
 
                 <div class="mb-4">
@@ -217,3 +229,17 @@
 
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    function appendEditVariant(chip) {
+        const input = document.getElementById('edit_sizes');
+        if (!input) return;
+        let arr = input.value.split(',').map(s => s.trim()).filter(Boolean);
+        if (!arr.includes(chip)) {
+            arr.push(chip);
+            input.value = arr.join(', ');
+        }
+    }
+</script>
+@endpush

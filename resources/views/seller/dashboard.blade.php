@@ -530,8 +530,33 @@
                     </div>
 
                     <div>
-                        <label class="block mb-1">Emoji Icon</label>
-                        <input type="text" name="icon" placeholder="e.g. ⌚ or 🎧" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium outline-none focus:ring-2 focus:ring-purple-500">
+                        <label class="block mb-1">Category Icon / Emoji</label>
+                        <div class="flex items-center gap-2 mb-2">
+                            <span id="dashboardCategoryEmojiPreview" class="w-10 h-10 rounded-xl bg-purple-50 border border-purple-200 flex items-center justify-center text-xl shrink-0">📦</span>
+                            <input type="text" name="icon" id="dashboardCategoryIconInput" value="📦" placeholder="e.g. ⌚ or 🎧" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium outline-none focus:ring-2 focus:ring-purple-500">
+                        </div>
+                        <!-- Emoji Quick Picker Grid -->
+                        <div class="p-2 bg-slate-50 rounded-xl border border-slate-200/80">
+                            <p class="text-[10px] text-slate-400 font-bold mb-1">Choose from popular icons:</p>
+                            <div class="grid grid-cols-8 gap-1 text-base text-center">
+                                <button type="button" onclick="selectDashboardCategoryEmoji('📱')" class="p-1 hover:bg-white rounded hover:shadow-xs transition cursor-pointer">📱</button>
+                                <button type="button" onclick="selectDashboardCategoryEmoji('💻')" class="p-1 hover:bg-white rounded hover:shadow-xs transition cursor-pointer">💻</button>
+                                <button type="button" onclick="selectDashboardCategoryEmoji('🎧')" class="p-1 hover:bg-white rounded hover:shadow-xs transition cursor-pointer">🎧</button>
+                                <button type="button" onclick="selectDashboardCategoryEmoji('🔌')" class="p-1 hover:bg-white rounded hover:shadow-xs transition cursor-pointer">🔌</button>
+                                <button type="button" onclick="selectDashboardCategoryEmoji('👕')" class="p-1 hover:bg-white rounded hover:shadow-xs transition cursor-pointer">👕</button>
+                                <button type="button" onclick="selectDashboardCategoryEmoji('👟')" class="p-1 hover:bg-white rounded hover:shadow-xs transition cursor-pointer">👟</button>
+                                <button type="button" onclick="selectDashboardCategoryEmoji('🤖')" class="p-1 hover:bg-white rounded hover:shadow-xs transition cursor-pointer">🤖</button>
+                                <button type="button" onclick="selectDashboardCategoryEmoji('🎮')" class="p-1 hover:bg-white rounded hover:shadow-xs transition cursor-pointer">🎮</button>
+                                <button type="button" onclick="selectDashboardCategoryEmoji('⌚')" class="p-1 hover:bg-white rounded hover:shadow-xs transition cursor-pointer">⌚</button>
+                                <button type="button" onclick="selectDashboardCategoryEmoji('📸')" class="p-1 hover:bg-white rounded hover:shadow-xs transition cursor-pointer">📸</button>
+                                <button type="button" onclick="selectDashboardCategoryEmoji('🏠')" class="p-1 hover:bg-white rounded hover:shadow-xs transition cursor-pointer">🏠</button>
+                                <button type="button" onclick="selectDashboardCategoryEmoji('⚡')" class="p-1 hover:bg-white rounded hover:shadow-xs transition cursor-pointer">⚡</button>
+                                <button type="button" onclick="selectDashboardCategoryEmoji('🎒')" class="p-1 hover:bg-white rounded hover:shadow-xs transition cursor-pointer">🎒</button>
+                                <button type="button" onclick="selectDashboardCategoryEmoji('🚗')" class="p-1 hover:bg-white rounded hover:shadow-xs transition cursor-pointer">🚗</button>
+                                <button type="button" onclick="selectDashboardCategoryEmoji('🛠️')" class="p-1 hover:bg-white rounded hover:shadow-xs transition cursor-pointer">🛠️</button>
+                                <button type="button" onclick="selectDashboardCategoryEmoji('📦')" class="p-1 hover:bg-white rounded hover:shadow-xs transition cursor-pointer">📦</button>
+                            </div>
+                        </div>
                     </div>
 
                     <div>
@@ -554,3 +579,14 @@
 
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    function selectDashboardCategoryEmoji(emoji) {
+        const iconInput = document.getElementById('dashboardCategoryIconInput');
+        const iconPreview = document.getElementById('dashboardCategoryEmojiPreview');
+        if (iconInput) iconInput.value = emoji;
+        if (iconPreview) iconPreview.textContent = emoji;
+    }
+</script>
+@endpush

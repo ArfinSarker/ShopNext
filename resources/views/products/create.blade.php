@@ -348,15 +348,145 @@
                     </div>
                 </div>
 
-                <!-- Section 4: Specifications, Variations & Descriptions -->
+                <!-- Section 4: Specifications, Variations & Descriptions (Dynamic Multi-Product Engine) -->
                 <div class="border-b border-slate-100 pb-7 mb-7">
-                    <div class="flex items-center gap-2 mb-1">
-                        <span class="w-7 h-7 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-xs">04</span>
-                        <h2 class="text-base font-black text-slate-900 font-display">
-                            Descriptions &amp; Customer Variants
-                        </h2>
+                    <div class="flex items-center justify-between mb-1">
+                        <div class="flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-xs">04</span>
+                            <h2 class="text-base font-black text-slate-900 font-display">
+                                Dynamic Specifications &amp; Variants
+                            </h2>
+                        </div>
+                        <span class="text-[11px] font-bold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
+                            Multi-Category Ready
+                        </span>
                     </div>
-                    <p class="text-xs text-slate-500 mb-5 ml-9">Highlights, size variations, and technical specification sheet</p>
+                    <p class="text-xs text-slate-500 mb-4 ml-9">
+                        Configure attributes specific to your product type (e.g., Cable length/gauge, Garment sizes/colors, Phone storage/RAM).
+                    </p>
+
+                    <!-- Product Type Quick Presets -->
+                    <div class="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-slate-50 via-indigo-50/30 to-purple-50/30 border border-slate-200/80 mb-5">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-black text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                                <span>⚡</span> Quick Category Attributes Preset
+                            </span>
+                            <span class="text-[10px] text-slate-400">Click to auto-load recommended fields</span>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5" id="presetPillsContainer">
+                            <button type="button" onclick="applyProductTypePreset('wire')" class="preset-pill px-3 py-1.5 rounded-xl bg-white hover:bg-indigo-600 hover:text-white border border-slate-200 hover:border-indigo-600 text-xs font-bold text-slate-700 transition flex items-center gap-1 shadow-2xs cursor-pointer">
+                                <span>🔌</span> <span>Wires &amp; Cables</span>
+                            </button>
+                            <button type="button" onclick="applyProductTypePreset('clothing')" class="preset-pill px-3 py-1.5 rounded-xl bg-white hover:bg-indigo-600 hover:text-white border border-slate-200 hover:border-indigo-600 text-xs font-bold text-slate-700 transition flex items-center gap-1 shadow-2xs cursor-pointer">
+                                <span>👕</span> <span>Clothing &amp; Fashion</span>
+                            </button>
+                            <button type="button" onclick="applyProductTypePreset('phone')" class="preset-pill px-3 py-1.5 rounded-xl bg-white hover:bg-indigo-600 hover:text-white border border-slate-200 hover:border-indigo-600 text-xs font-bold text-slate-700 transition flex items-center gap-1 shadow-2xs cursor-pointer">
+                                <span>📱</span> <span>Phones &amp; Gadgets</span>
+                            </button>
+                            <button type="button" onclick="applyProductTypePreset('laptop')" class="preset-pill px-3 py-1.5 rounded-xl bg-white hover:bg-indigo-600 hover:text-white border border-slate-200 hover:border-indigo-600 text-xs font-bold text-slate-700 transition flex items-center gap-1 shadow-2xs cursor-pointer">
+                                <span>💻</span> <span>Laptops &amp; PC</span>
+                            </button>
+                            <button type="button" onclick="applyProductTypePreset('footwear')" class="preset-pill px-3 py-1.5 rounded-xl bg-white hover:bg-indigo-600 hover:text-white border border-slate-200 hover:border-indigo-600 text-xs font-bold text-slate-700 transition flex items-center gap-1 shadow-2xs cursor-pointer">
+                                <span>👟</span> <span>Footwear &amp; Shoes</span>
+                            </button>
+                            <button type="button" onclick="applyProductTypePreset('audio')" class="preset-pill px-3 py-1.5 rounded-xl bg-white hover:bg-indigo-600 hover:text-white border border-slate-200 hover:border-indigo-600 text-xs font-bold text-slate-700 transition flex items-center gap-1 shadow-2xs cursor-pointer">
+                                <span>🎧</span> <span>Audio &amp; Sound</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Available Sizes / Variations & Quick Chips Helper -->
+                    <div class="mb-5 p-4 rounded-2xl bg-slate-50 border border-slate-200/90">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="sizes" class="block text-xs font-bold text-slate-700">
+                                Available Sizes / Colors / Options (Customer Selectable)
+                            </label>
+                            <button type="button" onclick="clearSizesInput()" class="text-[11px] font-bold text-rose-500 hover:text-rose-700 transition cursor-pointer">
+                                Clear options
+                            </button>
+                        </div>
+
+                        <!-- 1-Click Variant Chips -->
+                        <div class="mb-2.5">
+                            <p class="text-[11px] font-bold text-slate-500 mb-1.5">Quick-Add Chips (Click to append):</p>
+                            
+                            <!-- Dynamic chip group container -->
+                            <div class="space-y-1.5">
+                                <!-- Colors Row -->
+                                <div class="flex flex-wrap items-center gap-1 text-[11px]">
+                                    <span class="text-slate-400 font-bold mr-1">Colors:</span>
+                                    <button type="button" onclick="appendVariantChip('Black')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-500 text-slate-700 font-semibold cursor-pointer">⚫ Black</button>
+                                    <button type="button" onclick="appendVariantChip('White')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-500 text-slate-700 font-semibold cursor-pointer">⚪ White</button>
+                                    <button type="button" onclick="appendVariantChip('Navy Blue')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-500 text-slate-700 font-semibold cursor-pointer">🔵 Navy</button>
+                                    <button type="button" onclick="appendVariantChip('Space Gray')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-500 text-slate-700 font-semibold cursor-pointer">🔘 Gray</button>
+                                    <button type="button" onclick="appendVariantChip('Crimson Red')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-500 text-slate-700 font-semibold cursor-pointer">🔴 Red</button>
+                                    <button type="button" onclick="appendVariantChip('Olive Green')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-500 text-slate-700 font-semibold cursor-pointer">🟢 Olive</button>
+                                </div>
+
+                                <!-- Sizes / Capacities Row (Dynamic) -->
+                                <div class="flex flex-wrap items-center gap-1 text-[11px]" id="dynamicVariantChips">
+                                    <span class="text-slate-400 font-bold mr-1">Sizes / Specs:</span>
+                                    <button type="button" onclick="appendVariantChip('1 Meter')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-500 text-slate-700 font-semibold cursor-pointer">1m</button>
+                                    <button type="button" onclick="appendVariantChip('2 Meters')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-500 text-slate-700 font-semibold cursor-pointer">2m</button>
+                                    <button type="button" onclick="appendVariantChip('3 Meters')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-500 text-slate-700 font-semibold cursor-pointer">3m</button>
+                                    <button type="button" onclick="appendVariantChip('S')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-500 text-slate-700 font-semibold cursor-pointer">S</button>
+                                    <button type="button" onclick="appendVariantChip('M')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-500 text-slate-700 font-semibold cursor-pointer">M</button>
+                                    <button type="button" onclick="appendVariantChip('L')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-500 text-slate-700 font-semibold cursor-pointer">L</button>
+                                    <button type="button" onclick="appendVariantChip('XL')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-500 text-slate-700 font-semibold cursor-pointer">XL</button>
+                                    <button type="button" onclick="appendVariantChip('256GB')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-500 text-slate-700 font-semibold cursor-pointer">256GB</button>
+                                    <button type="button" onclick="appendVariantChip('512GB')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-500 text-slate-700 font-semibold cursor-pointer">512GB</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <input 
+                            type="text" 
+                            name="sizes" 
+                            id="sizes" 
+                            value="{{ old('sizes') }}" 
+                            placeholder="e.g. 1m Black, 2m Black, 3m White OR S, M, L, XL OR 256GB Gray, 512GB Black"
+                            class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 focus:bg-white focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 text-xs font-semibold transition"
+                        >
+                        <p class="text-[11px] text-slate-400 mt-1">Comma-separated options rendered as interactive buttons on the product page.</p>
+                    </div>
+
+                    <!-- Interactive Key-Value Technical Specification Sheet -->
+                    <div class="mb-5">
+                        <div class="flex items-center justify-between mb-2">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-800">
+                                    Product Specifications Sheet
+                                </label>
+                                <p class="text-[11px] text-slate-400">Add detailed specs (Length, Thickness, Material, Battery, etc.)</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="toggleSpecRawMode()" id="specRawToggleBtn" class="text-[11px] font-bold text-slate-500 hover:text-slate-800 transition cursor-pointer">
+                                    Raw Text View
+                                </button>
+                                <button type="button" onclick="addSpecRow()" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition flex items-center gap-1 cursor-pointer">
+                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                                    <span>Add Spec Row</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Visual Interactive Spec Table Builder -->
+                        <div id="specTableContainer" class="space-y-2 mb-2">
+                            <!-- Rows dynamically populated by JS -->
+                        </div>
+
+                        <!-- Hidden / Raw Textarea Sync Target -->
+                        <div id="specRawContainer" class="hidden mt-2">
+                            <textarea 
+                                name="specifications" 
+                                id="specifications" 
+                                rows="4" 
+                                placeholder="Brand: Apple&#10;Length: 2 Meters&#10;Wire Gauge: 16 AWG&#10;Color: Matte Black"
+                                class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 text-xs font-mono transition"
+                            >{{ old('specifications') }}</textarea>
+                            <p class="text-[10px] text-slate-400 mt-1">Format: One attribute per line as `Attribute Name: Value`</p>
+                        </div>
+                    </div>
 
                     <!-- Short Summary -->
                     <div class="mb-4">
@@ -368,40 +498,10 @@
                             name="short_description" 
                             id="short_description" 
                             value="{{ old('short_description') }}" 
-                            placeholder="e.g. Industry-leading wireless noise cancellation with 30-hour battery life and touch sensor controls."
+                            placeholder="e.g. Heavy-duty 100W braided USB-C cable with reinforced strain relief and 16 AWG power conductors."
                             maxlength="255"
                             class="w-full px-4 py-3 rounded-2xl bg-slate-50 border @error('short_description') border-rose-500 @else border-slate-200 @enderror focus:bg-white focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 text-sm font-semibold transition"
                         >
-                    </div>
-
-                    <!-- Available Sizes / Variations -->
-                    <div class="mb-4">
-                        <label for="sizes" class="block text-xs font-bold text-slate-700 mb-1.5">
-                            Available Sizes / Variations (Comma separated)
-                        </label>
-                        <input 
-                            type="text" 
-                            name="sizes" 
-                            id="sizes" 
-                            value="{{ old('sizes') }}" 
-                            placeholder="e.g. S, M, L, XL or 256GB Titanium, 512GB Black"
-                            class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 text-sm font-semibold transition"
-                        >
-                        <p class="text-[11px] text-slate-400 mt-1">Customers will be able to select their preferred variant before adding to cart.</p>
-                    </div>
-
-                    <!-- Specifications (Key: Value) -->
-                    <div class="mb-4">
-                        <label for="specifications" class="block text-xs font-bold text-slate-700 mb-1.5">
-                            Technical Specifications (One per line as Key: Value)
-                        </label>
-                        <textarea 
-                            name="specifications" 
-                            id="specifications" 
-                            rows="3" 
-                            placeholder="Brand: Sony&#10;Battery Life: 30 Hours&#10;Connectivity: Bluetooth 5.2, 3.5mm Jack&#10;Warranty: 1 Year Official Replacement"
-                            class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 text-sm font-mono text-xs transition"
-                        >{{ old('specifications') }}</textarea>
                     </div>
 
                     <!-- Detailed Description -->
@@ -610,8 +710,33 @@
                     </div>
 
                     <div>
-                        <label class="block mb-1">Emoji Icon</label>
-                        <input type="text" name="icon" placeholder="e.g. 🛸 or 📷" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500">
+                        <label class="block mb-1">Category Icon / Emoji</label>
+                        <div class="flex items-center gap-2 mb-2">
+                            <span id="categoryEmojiPreview" class="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-xl shrink-0">📦</span>
+                            <input type="text" name="icon" id="categoryIconInput" value="📦" placeholder="e.g. 📱 or 🔌" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <!-- Emoji Quick Picker Grid -->
+                        <div class="p-2 bg-slate-50 rounded-xl border border-slate-200/80">
+                            <p class="text-[10px] text-slate-400 font-bold mb-1">Choose from popular icons:</p>
+                            <div class="grid grid-cols-8 gap-1 text-base text-center">
+                                <button type="button" onclick="selectCategoryEmoji('📱')" class="p-1 hover:bg-white rounded hover:shadow-xs transition cursor-pointer">📱</button>
+                                <button type="button" onclick="selectCategoryEmoji('💻')" class="p-1 hover:bg-white rounded hover:shadow-xs transition cursor-pointer">💻</button>
+                                <button type="button" onclick="selectCategoryEmoji('🎧')" class="p-1 hover:bg-white rounded hover:shadow-xs transition cursor-pointer">🎧</button>
+                                <button type="button" onclick="selectCategoryEmoji('🔌')" class="p-1 hover:bg-white rounded hover:shadow-xs transition cursor-pointer">🔌</button>
+                                <button type="button" onclick="selectCategoryEmoji('👕')" class="p-1 hover:bg-white rounded hover:shadow-xs transition cursor-pointer">👕</button>
+                                <button type="button" onclick="selectCategoryEmoji('👟')" class="p-1 hover:bg-white rounded hover:shadow-xs transition cursor-pointer">👟</button>
+                                <button type="button" onclick="selectCategoryEmoji('🤖')" class="p-1 hover:bg-white rounded hover:shadow-xs transition cursor-pointer">🤖</button>
+                                <button type="button" onclick="selectCategoryEmoji('🎮')" class="p-1 hover:bg-white rounded hover:shadow-xs transition cursor-pointer">🎮</button>
+                                <button type="button" onclick="selectCategoryEmoji('⌚')" class="p-1 hover:bg-white rounded hover:shadow-xs transition cursor-pointer">⌚</button>
+                                <button type="button" onclick="selectCategoryEmoji('📸')" class="p-1 hover:bg-white rounded hover:shadow-xs transition cursor-pointer">📸</button>
+                                <button type="button" onclick="selectCategoryEmoji('🏠')" class="p-1 hover:bg-white rounded hover:shadow-xs transition cursor-pointer">🏠</button>
+                                <button type="button" onclick="selectCategoryEmoji('⚡')" class="p-1 hover:bg-white rounded hover:shadow-xs transition cursor-pointer">⚡</button>
+                                <button type="button" onclick="selectCategoryEmoji('🎒')" class="p-1 hover:bg-white rounded hover:shadow-xs transition cursor-pointer">🎒</button>
+                                <button type="button" onclick="selectCategoryEmoji('🚗')" class="p-1 hover:bg-white rounded hover:shadow-xs transition cursor-pointer">🚗</button>
+                                <button type="button" onclick="selectCategoryEmoji('🛠️')" class="p-1 hover:bg-white rounded hover:shadow-xs transition cursor-pointer">🛠️</button>
+                                <button type="button" onclick="selectCategoryEmoji('📦')" class="p-1 hover:bg-white rounded hover:shadow-xs transition cursor-pointer">📦</button>
+                            </div>
+                        </div>
                     </div>
 
                     <div>
@@ -880,6 +1005,248 @@
         updateFormPreview();
         refreshPreviewImages();
         startAutoSlide();
+
+        // ==========================================
+        // Dynamic Multi-Product Specifications & Variants
+        // ==========================================
+        const specTableContainer = document.getElementById('specTableContainer');
+        const specTextarea = document.getElementById('specifications');
+        const specRawContainer = document.getElementById('specRawContainer');
+        const specRawToggleBtn = document.getElementById('specRawToggleBtn');
+        const dynamicVariantChips = document.getElementById('dynamicVariantChips');
+
+        const productPresets = {
+            wire: {
+                category: 'Cables & Charging Gear',
+                chips: ['0.5 Meter', '1 Meter', '2 Meters', '3 Meters', '5 Meters', '10 Meters', '16 AWG', '20 AWG', '24 AWG', '60W', '100W', '240W'],
+                specs: [
+                    { key: 'Length', value: '2 Meters (6.6 ft)' },
+                    { key: 'Wire Gauge', value: '16 AWG Power / 28 AWG Data' },
+                    { key: 'Conductor Material', value: '99.99% Oxygen-Free Pure Copper' },
+                    { key: 'Connector A', value: 'USB Type-C (Nickel/Gold Plated)' },
+                    { key: 'Connector B', value: 'USB Type-C (Nickel/Gold Plated)' },
+                    { key: 'Max Power Delivery', value: '100W Fast Charging (20V/5A)' },
+                    { key: 'Data Sync Speed', value: '480 Mbps' },
+                    { key: 'Jacket Material', value: 'Double-Braided High-Tensile Nylon' },
+                    { key: 'Bend Lifespan', value: '25,000+ Verified 90° Bends' }
+                ]
+            },
+            clothing: {
+                category: 'Fashion & Techwear',
+                chips: ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', 'Slim Fit', 'Regular Fit', 'Oversized'],
+                specs: [
+                    { key: 'Fabric Composition', value: '100% Combed Heavyweight Ring-spun Cotton' },
+                    { key: 'Fabric Weight', value: '240 GSM Premium Heavy Duty' },
+                    { key: 'Fit Type', value: 'Modern Relaxed Oversized Fit' },
+                    { key: 'Neckline', value: '1-inch Ribbed Spandex Crewneck' },
+                    { key: 'Pre-Shrunk', value: 'Yes (Less than 2% wash shrinkage)' },
+                    { key: 'Care Instructions', value: 'Machine wash cold inside-out, tumble dry low' }
+                ]
+            },
+            phone: {
+                category: 'Smartphones & Gadgets',
+                chips: ['8GB/128GB', '12GB/256GB', '12GB/512GB', '16GB/1TB'],
+                specs: [
+                    { key: 'Display', value: '6.8-inch Dynamic AMOLED 2X, 120Hz LTPO, 2600 nits' },
+                    { key: 'Processor', value: 'Qualcomm Snapdragon 8 Gen 3 (4nm)' },
+                    { key: 'RAM & Storage', value: '12GB LPDDR5X / 256GB UFS 4.0' },
+                    { key: 'Rear Camera System', value: '200MP Main (OIS) + 50MP Periscope + 12MP Ultra-wide' },
+                    { key: 'Front Selfie Camera', value: '12MP Dual Pixel AF (4K 60fps)' },
+                    { key: 'Battery Capacity', value: '5,000 mAh Li-ion' },
+                    { key: 'Charging Support', value: '45W Wired Super Fast, 15W Wireless Qi' },
+                    { key: 'Water & Dust Resistance', value: 'IP68 Certified (1.5m submerged 30 mins)' },
+                    { key: 'Operating System', value: 'Android 14 with One UI' }
+                ]
+            },
+            laptop: {
+                category: 'Laptops & Computers',
+                chips: ['16GB RAM / 512GB SSD', '16GB RAM / 1TB SSD', '32GB RAM / 1TB SSD', '64GB RAM / 2TB SSD'],
+                specs: [
+                    { key: 'Processor (CPU)', value: 'Intel Core i7-14700HX / AMD Ryzen 9' },
+                    { key: 'Dedicated Graphics (GPU)', value: 'NVIDIA GeForce RTX 4070 8GB GDDR6' },
+                    { key: 'Memory (RAM)', value: '32GB Dual-Channel DDR5 5600MHz' },
+                    { key: 'Storage (SSD)', value: '1TB M.2 NVMe PCIe Gen 4 SSD' },
+                    { key: 'Display Screen', value: '16.0-inch QHD+ 240Hz 100% DCI-P3 Anti-Glare' },
+                    { key: 'Battery Pack', value: '90Wh High Capacity (Up to 9.5 Hours)' },
+                    { key: 'Weight', value: '2.1 kg (4.6 lbs)' },
+                    { key: 'Operating System', value: 'Windows 11 Home 64-bit Genuine' }
+                ]
+            },
+            footwear: {
+                category: 'Footwear & Sneakers',
+                chips: ['EU 39', 'EU 40', 'EU 41', 'EU 42', 'EU 43', 'EU 44', 'EU 45'],
+                specs: [
+                    { key: 'Upper Material', value: 'Breathable Monofilament Tech Mesh' },
+                    { key: 'Midsole Technology', value: 'Full-length Carbon Plate + Superfoam Cushion' },
+                    { key: 'Outsole', value: 'High-Abrasion Continental™ Wet Traction Rubber' },
+                    { key: 'Heel Drop', value: '8mm Neutral Heel-to-Toe Offset' },
+                    { key: 'Shoe Weight', value: '240g per shoe (Standard Size 42)' },
+                    { key: 'Closure', value: 'Lace-up with Gusseted Tongue' }
+                ]
+            },
+            audio: {
+                category: 'Audio & Studio Sound',
+                chips: ['Wireless Bluetooth', 'Wired Studio Edition', 'ANC Active Edition'],
+                specs: [
+                    { key: 'Acoustic Driver', value: '40mm Custom High-Res Neodymium Driver' },
+                    { key: 'Active Noise Cancellation', value: 'Dual-mic Hybrid Active Noise Canceling (-42dB)' },
+                    { key: 'Battery Playtime', value: 'Up to 45 Hours (ANC On) / 60 Hours (ANC Off)' },
+                    { key: 'Bluetooth Codecs', value: 'LDAC, AAC, SBC (Bluetooth 5.3)' },
+                    { key: 'Microphone Array', value: '4-Mic Beamforming with AI Clear Voice Call' },
+                    { key: 'Charging Time', value: '10-minute Quick Charge gives 5 hours playtime' }
+                ]
+            }
+        };
+
+        window.applyProductTypePreset = function(type) {
+            const preset = productPresets[type];
+            if (!preset) return;
+
+            // Update category input if current is default
+            if (catInput && (!catInput.value || catInput.value === 'Smartphones & Gadgets' || catInput.value === '')) {
+                catInput.value = preset.category;
+            }
+
+            // Update dynamic variant chips container
+            if (dynamicVariantChips && preset.chips) {
+                let chipsHtml = `<span class="text-slate-400 font-bold mr-1">${type.toUpperCase()} Options:</span>`;
+                preset.chips.forEach(chip => {
+                    chipsHtml += `<button type="button" onclick="appendVariantChip('${chip}')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-500 text-slate-700 font-semibold cursor-pointer">${chip}</button>`;
+                });
+                dynamicVariantChips.innerHTML = chipsHtml;
+            }
+
+            // Populate spec table
+            if (preset.specs) {
+                specTableContainer.innerHTML = '';
+                preset.specs.forEach(s => {
+                    addSpecRow(s.key, s.value, false);
+                });
+                syncSpecsToTextarea();
+            }
+
+            updateFormPreview();
+        };
+
+        window.appendVariantChip = function(chipText) {
+            const sizesInput = document.getElementById('sizes');
+            if (!sizesInput) return;
+
+            let currentValues = sizesInput.value.split(',').map(v => v.trim()).filter(Boolean);
+            if (!currentValues.includes(chipText)) {
+                currentValues.push(chipText);
+                sizesInput.value = currentValues.join(', ');
+            }
+        };
+
+        window.clearSizesInput = function() {
+            const sizesInput = document.getElementById('sizes');
+            if (sizesInput) sizesInput.value = '';
+        };
+
+        window.addSpecRow = function(key = '', value = '', shouldSync = true) {
+            const row = document.createElement('div');
+            row.className = 'flex items-center gap-2 spec-row bg-slate-50/80 p-1.5 rounded-xl border border-slate-200/70 hover:border-indigo-300 transition';
+            row.innerHTML = `
+                <div class="w-2/5">
+                    <input type="text" value="${escapeHtml(key)}" placeholder="Attribute (e.g. Wire Gauge)" class="spec-key-input w-full px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                </div>
+                <div class="w-3/5 flex items-center gap-1.5">
+                    <input type="text" value="${escapeHtml(value)}" placeholder="Value (e.g. 16 AWG)" class="spec-val-input w-full px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-medium text-slate-800 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                    <button type="button" onclick="removeSpecRow(this)" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer" title="Remove row">
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+            `;
+
+            row.querySelectorAll('input').forEach(input => {
+                input.addEventListener('input', syncSpecsToTextarea);
+            });
+
+            specTableContainer.appendChild(row);
+
+            if (shouldSync) {
+                syncSpecsToTextarea();
+            }
+        };
+
+        window.removeSpecRow = function(btn) {
+            const row = btn.closest('.spec-row');
+            if (row) {
+                row.remove();
+                syncSpecsToTextarea();
+            }
+        };
+
+        window.syncSpecsToTextarea = function() {
+            if (!specTextarea) return;
+            const rows = specTableContainer.querySelectorAll('.spec-row');
+            const lines = [];
+            rows.forEach(r => {
+                const k = r.querySelector('.spec-key-input').value.trim();
+                const v = r.querySelector('.spec-val-input').value.trim();
+                if (k && v) {
+                    lines.push(`${k}: ${v}`);
+                }
+            });
+            specTextarea.value = lines.join('\n');
+        };
+
+        window.parseSpecsFromTextarea = function() {
+            if (!specTextarea) return;
+            const text = specTextarea.value.trim();
+            specTableContainer.innerHTML = '';
+            if (text) {
+                const lines = text.split('\n');
+                lines.forEach(line => {
+                    const colonIndex = line.indexOf(':');
+                    if (colonIndex !== -1) {
+                        const k = line.substring(0, colonIndex).trim();
+                        const v = line.substring(colonIndex + 1).trim();
+                        addSpecRow(k, v, false);
+                    }
+                });
+            } else {
+                // Default starter specs for cables or generic
+                addSpecRow('Brand', 'Apex Mega Tech', false);
+                addSpecRow('Warranty', '1 Year Replacement Warranty', false);
+            }
+            syncSpecsToTextarea();
+        };
+
+        window.toggleSpecRawMode = function() {
+            if (specRawContainer.classList.contains('hidden')) {
+                syncSpecsToTextarea();
+                specRawContainer.classList.remove('hidden');
+                specTableContainer.classList.add('hidden');
+                specRawToggleBtn.textContent = 'Visual Table View';
+            } else {
+                parseSpecsFromTextarea();
+                specRawContainer.classList.add('hidden');
+                specTableContainer.classList.remove('hidden');
+                specRawToggleBtn.textContent = 'Raw Text View';
+            }
+        };
+
+        window.selectCategoryEmoji = function(emoji) {
+            const iconInput = document.getElementById('categoryIconInput');
+            const iconPreview = document.getElementById('categoryEmojiPreview');
+            if (iconInput) iconInput.value = emoji;
+            if (iconPreview) iconPreview.textContent = emoji;
+        };
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // Initialize Spec Table on Load
+        parseSpecsFromTextarea();
     });
 </script>
 @endpush
