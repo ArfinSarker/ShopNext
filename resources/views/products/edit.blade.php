@@ -3,7 +3,12 @@
 @section('title', 'Edit Product - ' . $product->name)
 
 @section('content')
-<div class="w-full">
+<div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- Unified Seller Navigation Hub -->
+    @if(auth()->check() && (auth()->user()->isSeller() || auth()->user()->isAdmin()))
+        @include('partials.seller-nav')
+    @endif
 
     <!-- Breadcrumb & Header -->
     <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -34,7 +39,7 @@
 
     <!-- Main Form -->
     <div class="max-w-4xl mx-auto bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
-        <form action="{{ route('seller.products.update', $product) }}" method="POST">
+        <form action="{{ route('seller.products.update', $product) }}" method="POST" enctype="multipart/form-data">
             @csrf
             @method('PUT')
 
@@ -115,12 +120,41 @@
             <div class="border-b border-slate-100 pb-6 mb-6">
                 <h2 class="text-base font-extrabold text-slate-900 mb-4 flex items-center gap-2">
                     <span class="w-2 h-2 rounded-full bg-purple-600"></span>
-                    Media, Sizes &amp; Specifications
+                    Media &amp; Gallery Images
                 </h2>
 
+                <!-- Current Images Preview -->
+                @if(!empty($product->all_images))
+                    <div class="mb-4">
+                        <label class="block text-xs font-bold text-slate-700 mb-2">Current Gallery Images</label>
+                        <div class="flex items-center gap-2.5 overflow-x-auto pb-2">
+                            @foreach($product->all_images as $cIdx => $cImg)
+                                <div class="relative w-16 h-16 rounded-xl overflow-hidden border-2 border-slate-200 shrink-0">
+                                    <img src="{{ $cImg }}" class="w-full h-full object-cover">
+                                    <span class="absolute bottom-0 inset-x-0 bg-slate-900/80 text-white text-[8px] font-bold text-center py-0.5">
+                                        {{ $cIdx === 0 ? 'Primary' : '#' . ($cIdx + 1) }}
+                                    </span>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+
+                <!-- Upload New Images -->
                 <div class="mb-4">
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Product Image URL</label>
-                    <input type="url" name="image_url" value="{{ old('image_url', $product->image_url) }}" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-mono focus:ring-2 focus:ring-indigo-500 outline-none">
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Upload New Images (Device)</label>
+                    <input type="file" name="image_files[]" multiple accept="image/*" class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
+                    <p class="text-[11px] text-slate-400 mt-1">Upload 1 or multiple new images to replace or update the catalog gallery.</p>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Primary Image URL</label>
+                    <input type="text" name="image_url" value="{{ old('image_url', $product->image_url) }}" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-mono focus:ring-2 focus:ring-indigo-500 outline-none">
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Additional Gallery URLs (One per line or comma-separated)</label>
+                    <textarea name="gallery_urls" rows="2" placeholder="https://example.com/photo2.jpg&#10;https://example.com/photo3.jpg" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-mono focus:ring-2 focus:ring-indigo-500 outline-none">{{ old('gallery_urls', is_array($product->images) && count($product->images) > 1 ? implode("\n", array_slice($product->images, 1)) : '') }}</textarea>
                 </div>
 
                 <div class="mb-4">

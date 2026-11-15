@@ -113,7 +113,10 @@ class ProductController extends Controller
             'description' => 'nullable|string',
             'specifications' => 'nullable|string',
             'sizes' => 'nullable|string',
-            'image_url' => 'nullable|url|max:500',
+            'image_url' => 'nullable|string|max:1000',
+            'gallery_urls' => 'nullable|string',
+            'image_files' => 'nullable|array',
+            'image_files.*' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:10240',
             'status' => 'required|in:active,draft,out_of_stock',
             'is_featured' => 'nullable|boolean',
         ]);
@@ -136,9 +139,51 @@ class ProductController extends Controller
         $validated['is_featured'] = $request->boolean('is_featured');
         $validated['cost_price'] = $request->cost_price ?? 0.00;
 
-        if (empty($validated['image_url'])) {
-            $validated['image_url'] = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800&auto=format&fit=crop&q=80';
+        // Process Direct Image Uploads and/or Image URLs
+        $images = [];
+
+        if ($request->hasFile('image_files')) {
+            foreach ($request->file('image_files') as $file) {
+                if ($file && $file->isValid()) {
+                    $path = $file->store('products', 'public');
+                    $images[] = '/storage/' . $path;
+                }
+            }
+        } elseif ($request->hasFile('image_file')) {
+            $file = $request->file('image_file');
+            if ($file && $file->isValid()) {
+                $path = $file->store('products', 'public');
+                $images[] = '/storage/' . $path;
+            }
         }
+
+        if ($request->filled('image_url')) {
+            $urls = array_filter(array_map('trim', preg_split('/[\r\n,]+/', $request->input('image_url'))));
+            foreach ($urls as $url) {
+                if (filter_var($url, FILTER_VALIDATE_URL) || str_starts_with($url, '/storage/')) {
+                    $images[] = $url;
+                }
+            }
+        }
+
+        if ($request->filled('gallery_urls')) {
+            $urls = array_filter(array_map('trim', preg_split('/[\r\n,]+/', $request->input('gallery_urls'))));
+            foreach ($urls as $url) {
+                if (filter_var($url, FILTER_VALIDATE_URL) || str_starts_with($url, '/storage/')) {
+                    $images[] = $url;
+                }
+            }
+        }
+
+        $images = array_values(array_unique(array_filter($images)));
+
+        if (empty($images)) {
+            $images = ['https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800&auto=format&fit=crop&q=80'];
+        }
+
+        $validated['images'] = $images;
+        $validated['image_url'] = $images[0];
+        $validated['gallery_images'] = json_encode($images);
 
         $product = Product::create($validated);
 
@@ -199,13 +244,63 @@ class ProductController extends Controller
             'description' => 'nullable|string',
             'specifications' => 'nullable|string',
             'sizes' => 'nullable|string',
-            'image_url' => 'nullable|url|max:500',
+            'image_url' => 'nullable|string|max:1000',
+            'gallery_urls' => 'nullable|string',
+            'image_files' => 'nullable|array',
+            'image_files.*' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:10240',
             'status' => 'required|in:active,draft,out_of_stock',
             'is_featured' => 'nullable|boolean',
         ]);
 
         $validated['is_featured'] = $request->boolean('is_featured');
         $validated['cost_price'] = $request->cost_price ?? $product->cost_price;
+
+        // Process Direct Image Uploads and/or Image URLs
+        $existingImages = $product->all_images;
+        $newImages = [];
+
+        if ($request->hasFile('image_files')) {
+            foreach ($request->file('image_files') as $file) {
+                if ($file && $file->isValid()) {
+                    $path = $file->store('products', 'public');
+                    $newImages[] = '/storage/' . $path;
+                }
+            }
+        } elseif ($request->hasFile('image_file')) {
+            $file = $request->file('image_file');
+            if ($file && $file->isValid()) {
+                $path = $file->store('products', 'public');
+                $newImages[] = '/storage/' . $path;
+            }
+        }
+
+        if ($request->filled('image_url')) {
+            $urls = array_filter(array_map('trim', preg_split('/[\r\n,]+/', $request->input('image_url'))));
+            foreach ($urls as $url) {
+                if (filter_var($url, FILTER_VALIDATE_URL) || str_starts_with($url, '/storage/')) {
+                    $newImages[] = $url;
+                }
+            }
+        }
+
+        if ($request->filled('gallery_urls')) {
+            $urls = array_filter(array_map('trim', preg_split('/[\r\n,]+/', $request->input('gallery_urls'))));
+            foreach ($urls as $url) {
+                if (filter_var($url, FILTER_VALIDATE_URL) || str_starts_with($url, '/storage/')) {
+                    $newImages[] = $url;
+                }
+            }
+        }
+
+        if (!empty($newImages)) {
+            $finalImages = array_values(array_unique(array_filter($newImages)));
+        } else {
+            $finalImages = $existingImages;
+        }
+
+        $validated['images'] = $finalImages;
+        $validated['image_url'] = $finalImages[0] ?? $product->image_url;
+        $validated['gallery_images'] = json_encode($finalImages);
 
         // Auto link or create Category if not exists
         $categoryName = trim($validated['category']);

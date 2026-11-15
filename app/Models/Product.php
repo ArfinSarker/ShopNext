@@ -29,6 +29,7 @@ class Product extends Model
         'specifications',
         'sizes',
         'image_url',
+        'images',
         'gallery_images',
         'status',
         'rating_avg',
@@ -46,6 +47,7 @@ class Product extends Model
             'is_featured' => 'boolean',
             'rating_avg' => 'decimal:2',
             'reviews_count' => 'integer',
+            'images' => 'array',
         ];
     }
 
@@ -167,6 +169,29 @@ class Product extends Model
     public function isAvailable(): bool
     {
         return $this->status === 'active' && $this->stock > 0;
+    }
+
+    public function getAllImagesAttribute(): array
+    {
+        $list = [];
+        if (!empty($this->images)) {
+            $list = is_array($this->images) ? $this->images : json_decode($this->images, true);
+        }
+        if (empty($list) && !empty($this->gallery_images)) {
+            $list = is_array($this->gallery_images) ? $this->gallery_images : json_decode($this->gallery_images, true);
+        }
+        if (empty($list) && !empty($this->image_url)) {
+            $list = [$this->image_url];
+        }
+        if (empty($list)) {
+            $list = ['https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800&auto=format&fit=crop&q=80'];
+        }
+        return array_values(array_filter((array) $list));
+    }
+
+    public function getImagesListAttribute(): array
+    {
+        return $this->all_images;
     }
 
     public function hasDiscount(): bool

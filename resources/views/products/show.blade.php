@@ -22,15 +22,23 @@
             
             <!-- Left Column: Product Images (Section 4.5 Item 2) -->
             <div class="lg:col-span-5 flex flex-col gap-4">
-                <div class="relative w-full aspect-square rounded-2xl bg-slate-100 overflow-hidden border border-slate-200">
+                @php
+                    $allProductImages = $product->all_images;
+                    $hasMultipleImages = count($allProductImages) > 1;
+                @endphp
+                
+                <div class="relative w-full aspect-square rounded-3xl bg-slate-100 overflow-hidden border border-slate-200/90 shadow-2xs group/slider" id="productImageSliderContainer">
+                    <!-- Main Product Image Display -->
                     <img 
-                        src="{{ $product->image_url ?: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800&auto=format&fit=crop&q=80' }}" 
+                        id="mainProductImage"
+                        src="{{ $allProductImages[0] }}" 
                         alt="{{ $product->name }}" 
-                        class="w-full h-full object-cover"
+                        class="w-full h-full object-cover transition-opacity duration-300 cursor-zoom-in"
+                        onclick="openImageZoom(currentImageIndex)"
                     >
                     
                     <!-- Floating Badges -->
-                    <div class="absolute top-4 left-4 flex flex-col gap-2">
+                    <div class="absolute top-4 left-4 flex flex-col gap-2 z-10 pointer-events-none">
                         @if($product->is_featured)
                             <span class="px-3 py-1 rounded-xl bg-amber-500 text-white text-xs font-black uppercase tracking-wider shadow-md flex items-center gap-1">
                                 <span>★</span> Featured
@@ -45,7 +53,7 @@
                     </div>
 
                     <!-- Availability Status (Section 4.5 Item 9) -->
-                    <div class="absolute top-4 right-4">
+                    <div class="absolute top-4 right-4 z-10 pointer-events-none">
                         @if($product->isAvailable())
                             <span class="px-3 py-1 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-md">
                                 ● In Stock ({{ $product->stock }} {{ Str::plural($product->unit, $product->stock) }})
@@ -56,7 +64,71 @@
                             </span>
                         @endif
                     </div>
+
+                    <!-- Zoom Overlay Button (Bottom Right) -->
+                    <button 
+                        type="button" 
+                        onclick="openImageZoom(currentImageIndex)" 
+                        class="absolute bottom-4 right-4 z-10 h-9 px-3 rounded-xl bg-white/90 hover:bg-white text-slate-800 text-xs font-bold shadow-md backdrop-blur-md border border-slate-200 flex items-center gap-1.5 transition-all hover:scale-105 cursor-pointer"
+                        title="Click to Zoom Fullscreen"
+                    >
+                        <svg class="w-4 h-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607zM10.5 7.5v6m3-3h-6" />
+                        </svg>
+                        <span class="hidden sm:inline">Zoom</span>
+                    </button>
+
+                    <!-- Carousel Controls & Slide Indicator (If multiple images) -->
+                    @if($hasMultipleImages)
+                        <!-- Previous Slide Button -->
+                        <button 
+                            type="button" 
+                            onclick="prevSlide()" 
+                            class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-slate-800 shadow-md backdrop-blur-md flex items-center justify-center transition-all opacity-80 hover:opacity-100 hover:scale-110 z-10 cursor-pointer"
+                            title="Previous Image"
+                        >
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+                            </svg>
+                        </button>
+
+                        <!-- Next Slide Button -->
+                        <button 
+                            type="button" 
+                            onclick="nextSlide()" 
+                            class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-slate-800 shadow-md backdrop-blur-md flex items-center justify-center transition-all opacity-80 hover:opacity-100 hover:scale-110 z-10 cursor-pointer"
+                            title="Next Image"
+                        >
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                            </svg>
+                        </button>
+
+                        <!-- Slide Counter Indicator -->
+                        <div class="absolute bottom-4 left-4 z-10 bg-slate-900/75 backdrop-blur-md text-white px-2.5 py-1 rounded-full text-[11px] font-bold flex items-center gap-1 shadow-sm">
+                            <span id="sliderCurrentNum">1</span>
+                            <span>/</span>
+                            <span>{{ count($allProductImages) }}</span>
+                        </div>
+                    @endif
                 </div>
+
+                <!-- Multiple Images Thumbnails Strip -->
+                @if($hasMultipleImages)
+                    <div class="flex items-center gap-2.5 overflow-x-auto pb-1 scrollbar-thin">
+                        @foreach($allProductImages as $idx => $imgSrc)
+                            <button 
+                                type="button" 
+                                onclick="goToSlide({{ $idx }})" 
+                                class="thumb-btn w-16 h-16 sm:w-18 sm:h-18 rounded-2xl overflow-hidden border-2 transition-all shrink-0 cursor-pointer {{ $idx === 0 ? 'border-indigo-600 shadow-xs scale-105 ring-2 ring-indigo-500/20' : 'border-slate-200 opacity-60 hover:opacity-100 hover:border-slate-400' }}"
+                                data-index="{{ $idx }}"
+                                title="View Image {{ $idx + 1 }}"
+                            >
+                                <img src="{{ $imgSrc }}" alt="{{ $product->name }} Thumbnail {{ $idx + 1 }}" class="w-full h-full object-cover">
+                            </button>
+                        @endforeach
+                    </div>
+                @endif
 
                 <!-- Seller Store Information (Section 4.2) -->
                 <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
@@ -326,9 +398,242 @@
         </div>
     @endif
 
+    <!-- Full-Screen Interactive Zoom Lightbox Modal -->
+    <div id="imageZoomModal" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex flex-col justify-between p-4 sm:p-6 transition-opacity duration-300">
+        
+        <!-- Modal Top Bar -->
+        <div class="flex items-center justify-between z-20 text-white">
+            <div class="flex items-center gap-3">
+                <span class="text-xs sm:text-sm font-extrabold bg-white/10 px-3 py-1 rounded-xl backdrop-blur-sm border border-white/10">
+                    <span id="zoomModalCounter">1 of {{ count($allProductImages) }}</span>
+                </span>
+                <span class="text-xs sm:text-sm font-bold text-slate-300 truncate max-w-xs sm:max-w-md">{{ $product->name }}</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <!-- Zoom In/Out Buttons -->
+                <button type="button" onclick="zoomIn()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition border border-white/10 cursor-pointer" title="Zoom In (+)">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                </button>
+                <button type="button" onclick="zoomOut()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition border border-white/10 cursor-pointer" title="Zoom Out (-)">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 12h-15"/></svg>
+                </button>
+                <button type="button" onclick="resetZoom()" class="px-2.5 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white flex items-center justify-center transition border border-white/10 cursor-pointer" title="Reset Zoom">
+                    Reset
+                </button>
+                <!-- Close Button -->
+                <button type="button" onclick="closeImageZoom()" class="w-9 h-9 rounded-xl bg-rose-600/80 hover:bg-rose-600 text-white flex items-center justify-center transition shadow-lg cursor-pointer ml-2" title="Close (Esc)">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Modal Center Stage (Interactive Image Container) -->
+        <div class="relative flex-1 flex items-center justify-center overflow-hidden my-4 select-none" id="zoomStage">
+            <img 
+                id="zoomedImage" 
+                src="{{ $allProductImages[0] }}" 
+                alt="Zoomed Product" 
+                class="max-w-full max-h-[75vh] object-contain transition-transform duration-200 transform origin-center shadow-2xl cursor-zoom-in"
+                style="transform: scale(1);"
+                onclick="toggleZoomClick(event)"
+            >
+
+            @if($hasMultipleImages)
+                <!-- Prev Button In Modal -->
+                <button type="button" onclick="event.stopPropagation(); modalPrevSlide();" class="absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 rounded-2xl bg-white/15 hover:bg-white/30 text-white backdrop-blur-md flex items-center justify-center transition shadow-xl border border-white/10 cursor-pointer">
+                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
+                </button>
+                <!-- Next Button In Modal -->
+                <button type="button" onclick="event.stopPropagation(); modalNextSlide();" class="absolute right-4 top-1/2 -translate-y-1/2 w-12 h-12 rounded-2xl bg-white/15 hover:bg-white/30 text-white backdrop-blur-md flex items-center justify-center transition shadow-xl border border-white/10 cursor-pointer">
+                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+                </button>
+            @endif
+        </div>
+
+        <!-- Modal Bottom Thumbnails Strip -->
+        @if($hasMultipleImages)
+            <div class="flex items-center justify-center gap-2 overflow-x-auto py-2 z-20">
+                @foreach($allProductImages as $mIdx => $mSrc)
+                    <button 
+                        type="button" 
+                        onclick="goToSlide({{ $mIdx }}); updateModalImage({{ $mIdx }});" 
+                        class="modal-thumb-btn w-12 h-12 rounded-xl overflow-hidden border-2 transition shrink-0 cursor-pointer {{ $mIdx === 0 ? 'border-indigo-400 scale-105' : 'border-white/20 opacity-50 hover:opacity-100' }}"
+                        data-index="{{ $mIdx }}"
+                    >
+                        <img src="{{ $mSrc }}" class="w-full h-full object-cover">
+                    </button>
+                @endforeach
+            </div>
+        @else
+            <div></div>
+        @endif
+    </div>
+
 </div>
 
 <script>
+    const productImages = @json($allProductImages);
+    let currentImageIndex = 0;
+    let autoSlideTimer = null;
+    let currentZoomScale = 1;
+
+    function goToSlide(index) {
+        if (!productImages[index]) return;
+        currentImageIndex = index;
+        const mainImg = document.getElementById('mainProductImage');
+        if (mainImg) {
+            mainImg.style.opacity = '0.4';
+            setTimeout(() => {
+                mainImg.src = productImages[index];
+                mainImg.style.opacity = '1';
+            }, 100);
+        }
+        
+        const counter = document.getElementById('sliderCurrentNum');
+        if (counter) counter.textContent = index + 1;
+
+        // Update thumbnails
+        document.querySelectorAll('.thumb-btn').forEach((btn, idx) => {
+            if (idx === index) {
+                btn.className = 'thumb-btn w-16 h-16 sm:w-18 sm:h-18 rounded-2xl overflow-hidden border-2 transition-all shrink-0 cursor-pointer border-indigo-600 shadow-xs scale-105 ring-2 ring-indigo-500/20';
+            } else {
+                btn.className = 'thumb-btn w-16 h-16 sm:w-18 sm:h-18 rounded-2xl overflow-hidden border-2 transition-all shrink-0 cursor-pointer border-slate-200 opacity-60 hover:opacity-100 hover:border-slate-400';
+            }
+        });
+    }
+
+    function nextSlide() {
+        if (productImages.length <= 1) return;
+        goToSlide((currentImageIndex + 1) % productImages.length);
+    }
+
+    function prevSlide() {
+        if (productImages.length <= 1) return;
+        goToSlide((currentImageIndex - 1 + productImages.length) % productImages.length);
+    }
+
+    function startAutoSlide() {
+        if (productImages.length > 1) {
+            stopAutoSlide();
+            autoSlideTimer = setInterval(nextSlide, 3800);
+        }
+    }
+
+    function stopAutoSlide() {
+        if (autoSlideTimer) {
+            clearInterval(autoSlideTimer);
+            autoSlideTimer = null;
+        }
+    }
+
+    // Auto-slide pause on hover
+    const sliderContainer = document.getElementById('productImageSliderContainer');
+    if (sliderContainer) {
+        sliderContainer.addEventListener('mouseenter', stopAutoSlide);
+        sliderContainer.addEventListener('mouseleave', startAutoSlide);
+    }
+
+    // Start auto slide on load
+    startAutoSlide();
+
+    // Zoom Lightbox Modal
+    function openImageZoom(index) {
+        stopAutoSlide();
+        currentImageIndex = index;
+        updateModalImage(index);
+        document.getElementById('imageZoomModal').classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeImageZoom() {
+        document.getElementById('imageZoomModal').classList.add('hidden');
+        document.body.style.overflow = '';
+        resetZoom();
+        startAutoSlide();
+    }
+
+    function updateModalImage(index) {
+        currentImageIndex = index;
+        const zoomImg = document.getElementById('zoomedImage');
+        if (zoomImg) {
+            zoomImg.src = productImages[index];
+        }
+        const counter = document.getElementById('zoomModalCounter');
+        if (counter) {
+            counter.textContent = `${index + 1} of ${productImages.length}`;
+        }
+        document.querySelectorAll('.modal-thumb-btn').forEach((btn, idx) => {
+            if (idx === index) {
+                btn.className = 'modal-thumb-btn w-12 h-12 rounded-xl overflow-hidden border-2 transition shrink-0 cursor-pointer border-indigo-400 scale-105';
+            } else {
+                btn.className = 'modal-thumb-btn w-12 h-12 rounded-xl overflow-hidden border-2 transition shrink-0 cursor-pointer border-white/20 opacity-50 hover:opacity-100';
+            }
+        });
+        resetZoom();
+    }
+
+    function modalNextSlide() {
+        if (productImages.length <= 1) return;
+        const nextIdx = (currentImageIndex + 1) % productImages.length;
+        goToSlide(nextIdx);
+        updateModalImage(nextIdx);
+    }
+
+    function modalPrevSlide() {
+        if (productImages.length <= 1) return;
+        const prevIdx = (currentImageIndex - 1 + productImages.length) % productImages.length;
+        goToSlide(prevIdx);
+        updateModalImage(prevIdx);
+    }
+
+    function applyZoom() {
+        const img = document.getElementById('zoomedImage');
+        if (!img) return;
+        img.style.transform = `scale(${currentZoomScale})`;
+        if (currentZoomScale > 1) {
+            img.classList.remove('cursor-zoom-in');
+            img.classList.add('cursor-zoom-out');
+        } else {
+            img.classList.remove('cursor-zoom-out');
+            img.classList.add('cursor-zoom-in');
+        }
+    }
+
+    function zoomIn() {
+        currentZoomScale = Math.min(currentZoomScale + 0.5, 3);
+        applyZoom();
+    }
+
+    function zoomOut() {
+        currentZoomScale = Math.max(currentZoomScale - 0.5, 1);
+        applyZoom();
+    }
+
+    function resetZoom() {
+        currentZoomScale = 1;
+        applyZoom();
+    }
+
+    function toggleZoomClick(event) {
+        if (currentZoomScale === 1) {
+            currentZoomScale = 2;
+        } else {
+            currentZoomScale = 1;
+        }
+        applyZoom();
+    }
+
+    // Keyboard support for modal
+    document.addEventListener('keydown', function(e) {
+        const modal = document.getElementById('imageZoomModal');
+        if (modal && !modal.classList.contains('hidden')) {
+            if (e.key === 'Escape') closeImageZoom();
+            if (e.key === 'ArrowRight') modalNextSlide();
+            if (e.key === 'ArrowLeft') modalPrevSlide();
+        }
+    });
+
     function changeQty(delta) {
         const input = document.getElementById('product-qty');
         let current = parseInt(input.value) || 1;
@@ -351,10 +656,13 @@
         });
     }
 
-    document.getElementById('product-qty').addEventListener('change', function() {
-        let v = parseInt(this.value) || 1;
-        document.getElementById('cart-form-qty').value = v;
-        document.getElementById('buy-now-qty').value = v;
-    });
+    const qtyInput = document.getElementById('product-qty');
+    if (qtyInput) {
+        qtyInput.addEventListener('change', function() {
+            let v = parseInt(this.value) || 1;
+            document.getElementById('cart-form-qty').value = v;
+            document.getElementById('buy-now-qty').value = v;
+        });
+    }
 </script>
 @endsection
