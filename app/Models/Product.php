@@ -104,8 +104,12 @@ class Product extends Model
         return $query->where('is_featured', true);
     }
 
-    public function scopeCategory($query, $category)
+    public function scopeCategory($query, $category = null)
     {
+        if (empty($category)) {
+            return $query;
+        }
+
         return $query->where('category', $category)
             ->orWhereHas('categoryModel', function ($q) use ($category) {
                 $q->where('slug', $category)->orWhere('name', $category);

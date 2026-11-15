@@ -196,7 +196,7 @@ class CustomerDashboardController extends Controller
     public function reviews()
     {
         $user = Auth::user();
-        $reviews = Review::with(['product.category', 'order'])
+        $reviews = Review::with(['product.categoryModel', 'order'])
             ->where('user_id', $user->id)
             ->latest()
             ->paginate(10);

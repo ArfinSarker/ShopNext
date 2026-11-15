@@ -176,9 +176,9 @@
                                     <a href="{{ route('products.show', $review->product) }}" class="font-extrabold text-sm sm:text-base text-slate-900 hover:text-indigo-600 transition-colors">
                                         {{ $review->product->name }}
                                     </a>
-                                    @if($review->product->category)
+                                    @if($review->product->categoryModel || $review->product->category)
                                         <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-600">
-                                            {{ $review->product->category->name }}
+                                            {{ $review->product->categoryModel->name ?? $review->product->category }}
                                         </span>
                                     @endif
                                 </div>

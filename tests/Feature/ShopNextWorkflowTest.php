@@ -183,11 +183,23 @@ class ShopNextWorkflowTest extends TestCase
 
     public function test_customer_reviews_history_view(): void
     {
+        $review = \App\Models\Review::create([
+            'product_id' => $this->product->id,
+            'user_id' => $this->customer->id,
+            'rating' => 5,
+            'comment' => 'Excellent quality sound and bass!',
+            'is_approved' => true,
+        ]);
+
         $response = $this->actingAs($this->customer)->get('/customer/reviews');
         $response->assertStatus(200);
         $response->assertSee('My Product Reviews');
         $response->assertSee('Total Reviews');
         $response->assertSee('Average Rating');
+        $response->assertSee('Excellent quality sound and bass!');
+        $response->assertSee('Verified Purchase');
+
+        $review->delete();
     }
 
     public function test_customer_can_delete_their_own_review(): void
