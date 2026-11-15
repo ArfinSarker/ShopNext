@@ -14,7 +14,7 @@
         </div>
     </div>
 
-    @if($orderItems->isEmpty())
+    @if($orders->isEmpty())
         <div class="bg-white rounded-3xl p-12 text-center border border-slate-200 shadow-sm max-w-md mx-auto">
             <div class="text-4xl mb-3">📦</div>
             <h3 class="text-base font-bold text-slate-900 mb-1">No Orders Yet</h3>
@@ -27,7 +27,7 @@
                     <thead class="bg-slate-50/80 text-slate-500 uppercase tracking-wider font-extrabold text-[11px] border-b border-slate-100">
                         <tr>
                             <th class="px-5 py-3.5">Order &amp; Customer</th>
-                            <th class="px-5 py-3.5">Product &amp; Size</th>
+                            <th class="px-5 py-3.5">Package Items</th>
                             <th class="px-5 py-3.5">Shipping Destination</th>
                             <th class="px-5 py-3.5">Net Payout</th>
                             <th class="px-5 py-3.5">Status</th>
@@ -35,42 +35,62 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 font-medium text-slate-700">
-                        @foreach($orderItems as $item)
+                        @foreach($orders as $order)
+                            @php
+                                $sellerItems = $order->items->where('seller_id', $seller->id);
+                                $orderGross = $sellerItems->sum('subtotal');
+                                $orderFee = $sellerItems->sum('commission_fee');
+                                $orderEarning = $sellerItems->sum('seller_earning');
+                            @endphp
                             <tr class="hover:bg-slate-50/60 transition-colors">
                                 <td class="px-5 py-3.5 align-top whitespace-nowrap">
-                                    <span class="font-extrabold text-slate-900 block font-mono text-xs">#{{ $item->order->order_number ?? 'N/A' }}</span>
-                                    <div class="font-bold text-slate-700 mt-0.5">{{ $item->order->customer_name ?? 'Customer' }}</div>
+                                    <span class="font-extrabold text-slate-900 block font-mono text-xs">#{{ $order->order_number }}</span>
+                                    <div class="font-bold text-slate-700 mt-0.5">{{ $order->customer_name }}</div>
                                     <div class="text-[10px] text-slate-400 font-medium flex items-center gap-1 mt-0.5">
-                                        <span>{{ $item->created_at->format('M d') }}</span>
+                                        <span>{{ $order->created_at->format('M d, Y') }}</span>
                                         <span>&bull;</span>
-                                        <span>{{ $item->created_at->format('h:i A') }}</span>
+                                        <span>{{ $order->created_at->format('h:i A') }}</span>
                                     </div>
                                 </td>
                                 <td class="px-5 py-3.5 align-top">
-                                    <div class="font-bold text-slate-900 line-clamp-1">{{ $item->product_name }}</div>
-                                    <div class="text-[11px] text-slate-500 flex items-center gap-1.5 mt-1 flex-wrap">
-                                        <span class="font-extrabold text-slate-900 bg-slate-100 px-2 py-0.5 rounded text-[10px] border border-slate-200/70">{{ $item->quantity }} pcs</span>
-                                        @if($item->selected_size)
-                                            <span class="px-1.5 py-0.5 rounded bg-purple-50 text-purple-700 border border-purple-200 text-[10px] font-bold">Size: {{ $item->selected_size }}</span>
-                                        @endif
+                                    <div class="space-y-1.5">
+                                        @foreach($sellerItems as $item)
+                                            @php
+                                                $productUrl = $item->product ? route('products.show', $item->product) : '#';
+                                            @endphp
+                                            <div class="flex items-start gap-2">
+                                                <span class="font-extrabold text-slate-900 bg-slate-100 px-1.5 py-0.5 rounded text-[10px] border border-slate-200/70 shrink-0">{{ $item->quantity }}x</span>
+                                                <div class="min-w-0">
+                                                    <a href="{{ $productUrl }}" class="font-bold text-slate-900 hover:text-purple-600 transition leading-snug line-clamp-1 block text-xs">
+                                                        {{ $item->product_name }}
+                                                    </a>
+                                                    <div class="text-[10px] text-slate-400 font-medium flex items-center gap-1">
+                                                        @if($item->selected_size)
+                                                            <span class="text-purple-700 font-bold bg-purple-50 px-1 rounded border border-purple-200/60 text-[9px]">{{ $item->selected_size }}</span>
+                                                        @endif
+                                                        <span class="font-mono">SKU: {{ $item->product_sku ?? 'N/A' }}</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        @endforeach
                                     </div>
                                 </td>
                                 <td class="px-5 py-3.5 align-top">
-                                    <div class="font-bold text-slate-800 text-[11px]">{{ $item->order->shipping_city ?? '' }} &bull; {{ $item->order->customer_phone ?? '' }}</div>
-                                    <div class="text-[10px] text-slate-400 line-clamp-1 max-w-xs mt-0.5">{{ $item->order->shipping_address ?? '' }}</div>
+                                    <div class="font-bold text-slate-800 text-[11px]">{{ $order->shipping_city ?? '' }} &bull; {{ $order->customer_phone ?? '' }}</div>
+                                    <div class="text-[10px] text-slate-400 line-clamp-1 max-w-xs mt-0.5">{{ $order->shipping_address ?? '' }}</div>
                                 </td>
                                 <td class="px-5 py-3.5 align-top whitespace-nowrap">
                                     <div class="font-black text-emerald-600 tracking-tight tabular-nums text-sm flex items-baseline gap-0.5">
                                         <span class="text-xs font-bold text-emerald-500 select-none">৳</span>
-                                        <span>{{ number_format($item->seller_earning, 2) }}</span>
+                                        <span>{{ number_format($orderEarning, 2) }}</span>
                                     </div>
                                     <div class="text-[10px] text-slate-400 font-medium mt-0.5">
-                                        Sale: ৳{{ number_format($item->subtotal) }} &bull; Fee: -৳{{ number_format($item->commission_fee) }}
+                                        Sale: ৳{{ number_format($orderGross, 2) }} &bull; Fee: -৳{{ number_format($orderFee, 2) }}
                                     </div>
                                 </td>
                                 <td class="px-5 py-3.5 align-top whitespace-nowrap">
                                     @php
-                                        $orderStatus = $item->order->order_status ?? 'pending';
+                                        $orderStatus = $order->order_status ?? 'pending';
                                         $statusPill = match($orderStatus) {
                                             'pending' => 'bg-amber-50 text-amber-700 border border-amber-200',
                                             'confirmed' => 'bg-blue-50 text-blue-700 border border-blue-200',
@@ -86,13 +106,13 @@
                                     </span>
                                 </td>
                                 <td class="px-5 py-3.5 text-right align-top whitespace-nowrap">
-                                    @if($item->order && $item->order->order_status !== 'delivered' && $item->order->order_status !== 'cancelled')
-                                        <form action="{{ route('seller.orders.status', $item->order) }}" method="POST" class="inline-flex items-center justify-end gap-1.5">
+                                    @if($order->order_status !== 'delivered' && $order->order_status !== 'cancelled')
+                                        <form action="{{ route('seller.orders.status', $order) }}" method="POST" class="inline-flex items-center justify-end gap-1.5">
                                             @csrf
                                             <select name="order_status" class="text-xs rounded-xl border border-slate-200 py-1 px-2 bg-white font-semibold text-slate-700 focus:border-purple-600 outline-none shadow-2xs">
-                                                <option value="processing" {{ $item->order->order_status === 'processing' ? 'selected' : '' }}>Processing</option>
-                                                <option value="shipped" {{ $item->order->order_status === 'shipped' ? 'selected' : '' }}>Shipped</option>
-                                                <option value="delivered" {{ $item->order->order_status === 'delivered' ? 'selected' : '' }}>Delivered</option>
+                                                <option value="processing" {{ $order->order_status === 'processing' ? 'selected' : '' }}>Processing</option>
+                                                <option value="shipped" {{ $order->order_status === 'shipped' ? 'selected' : '' }}>Shipped</option>
+                                                <option value="delivered" {{ $order->order_status === 'delivered' ? 'selected' : '' }}>Delivered</option>
                                             </select>
                                             <button type="submit" class="h-7 px-2.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-bold text-[11px] shadow-2xs transition active:scale-95 cursor-pointer">
                                                 Update
@@ -111,7 +131,7 @@
                 </table>
             </div>
             <div class="p-4 border-t border-slate-100">
-                {{ $orderItems->links() }}
+                {{ $orders->links() }}
             </div>
         </div>
     @endif

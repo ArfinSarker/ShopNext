@@ -93,4 +93,30 @@ class Order extends Model
     {
         return in_array($this->order_status, ['pending', 'payment_verification', 'confirmed']);
     }
+
+    public function deductStock(): void
+    {
+        foreach ($this->items as $item) {
+            if ($item->product) {
+                $item->product->decrement('stock', $item->quantity);
+                if ($item->product->stock <= 0) {
+                    $item->product->status = 'out_of_stock';
+                    $item->product->save();
+                }
+            }
+        }
+    }
+
+    public function restoreStock(): void
+    {
+        foreach ($this->items as $item) {
+            if ($item->product) {
+                $item->product->increment('stock', $item->quantity);
+                if ($item->product->status === 'out_of_stock' && $item->product->stock > 0) {
+                    $item->product->status = 'active';
+                    $item->product->save();
+                }
+            }
+        }
+    }
 }

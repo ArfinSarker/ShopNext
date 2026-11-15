@@ -63,7 +63,17 @@ class SellerController extends Controller
         $totalPlatformFeesPaid = SellerCommission::where('seller_id', $seller->id)->where('status', 'settled')->sum('commission_amount');
         $pendingPlatformFees = SellerCommission::where('seller_id', $seller->id)->where('status', 'pending')->sum('commission_amount');
 
-        // Recent orders involving seller
+        // Recent orders involving seller (grouped by Order package)
+        $recentOrders = Order::whereHas('items', function ($q) use ($seller) {
+                $q->where('seller_id', $seller->id);
+            })
+            ->with(['items' => function ($q) use ($seller) {
+                $q->where('seller_id', $seller->id)->with('product');
+            }])
+            ->latest()
+            ->take(6)
+            ->get();
+
         $recentOrderItems = OrderItem::with(['order', 'product'])
             ->where('seller_id', $seller->id)
             ->latest()
@@ -91,6 +101,7 @@ class SellerController extends Controller
             'totalSales',
             'totalPlatformFeesPaid',
             'pendingPlatformFees',
+            'recentOrders',
             'recentOrderItems',
             'sellerProducts'
         ));
@@ -102,12 +113,16 @@ class SellerController extends Controller
     public function orders(Request $request)
     {
         $seller = Auth::user();
-        $orderItems = OrderItem::with(['order', 'product'])
-            ->where('seller_id', $seller->id)
+        $orders = Order::whereHas('items', function ($q) use ($seller) {
+                $q->where('seller_id', $seller->id);
+            })
+            ->with(['items' => function ($q) use ($seller) {
+                $q->where('seller_id', $seller->id)->with('product');
+            }])
             ->latest()
             ->paginate(15);
 
-        return view('seller.orders', compact('orderItems'));
+        return view('seller.orders', compact('orders', 'seller'));
     }
 
     /**
@@ -127,7 +142,14 @@ class SellerController extends Controller
             'order_status' => 'required|in:processing,shipped,delivered',
         ]);
 
+        $previousStatus = $order->order_status;
         $order->order_status = $request->order_status;
+
+        // Ensure stock is deducted if order was pending and hasn't had stock deducted yet
+        if ($previousStatus === 'pending') {
+            $order->deductStock();
+        }
+
         if ($request->order_status === 'delivered') {
             $order->delivered_at = now();
             // If COD and delivered, mark due amount as collected / paid

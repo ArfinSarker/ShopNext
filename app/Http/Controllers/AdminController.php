@@ -243,9 +243,16 @@ class AdminController extends Controller
             'tracking_notes' => 'nullable|string|max:500',
         ]);
 
+        $previousStatus = $order->order_status;
         $order->order_status = $request->order_status;
         $order->payment_status = $request->payment_status;
         $order->tracking_notes = $request->tracking_notes;
+
+        if ($previousStatus === 'pending' && in_array($request->order_status, ['confirmed', 'processing', 'shipped', 'delivered'])) {
+            $order->deductStock();
+        } elseif ($previousStatus !== 'cancelled' && $request->order_status === 'cancelled') {
+            $order->restoreStock();
+        }
 
         if ($request->order_status === 'delivered') {
             $order->delivered_at = now();

@@ -126,15 +126,7 @@ class CustomerDashboardController extends Controller
         $order->save();
 
         // Restore stock for cancelled order items (Section 4.13)
-        foreach ($order->items as $item) {
-            if ($item->product) {
-                $item->product->increment('stock', $item->quantity);
-                if ($item->product->status === 'out_of_stock' && $item->product->stock > 0) {
-                    $item->product->status = 'active';
-                    $item->product->save();
-                }
-            }
-        }
+        $order->restoreStock();
 
         $msg = 'Order #' . $order->order_number . ' has been cancelled successfully.';
         if ($refundAmount > 0) {

@@ -132,15 +132,7 @@ class SSLCommerzService
         }
 
         // Deduct inventory stock for ordered products
-        foreach ($order->items as $item) {
-            if ($item->product) {
-                $item->product->decrement('stock', $item->quantity);
-                if ($item->product->stock <= 0) {
-                    $item->product->status = 'out_of_stock';
-                    $item->product->save();
-                }
-            }
-        }
+        $order->deductStock();
 
         $order->save();
 
