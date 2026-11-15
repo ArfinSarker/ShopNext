@@ -557,4 +557,68 @@ class ShopNextWorkflowTest extends TestCase
         // 5. Restore original password for test consistency
         $this->customer->update(['password' => \Illuminate\Support\Facades\Hash::make('secret')]);
     }
+
+    public function test_seller_can_view_create_product_page_and_store_product(): void
+    {
+        $this->actingAs($this->seller);
+
+        $response = $this->get(route('seller.products.create'));
+        $response->assertStatus(200);
+
+        $storeResponse = $this->post(route('seller.products.store'), [
+            'name' => 'Brand New Flagship Smartphone',
+            'category' => 'Smartphones & Gadgets',
+            'price' => 45000.00,
+            'original_price' => 49999.00,
+            'cost_price' => 38000.00,
+            'stock' => 20,
+            'unit' => 'piece',
+            'sku' => 'SN-PHONE-TEST-' . time(),
+            'status' => 'active',
+        ]);
+
+        $storeResponse->assertRedirect();
+        $this->assertDatabaseHas('products', [
+            'name' => 'Brand New Flagship Smartphone',
+            'seller_id' => $this->seller->id,
+            'stock' => 20,
+        ]);
+
+        // Test adding product with completely new custom category name
+        $customCatName = 'Smart Home Robotics ' . time();
+        $storeWithNewCat = $this->post(route('seller.products.store'), [
+            'name' => 'RoboVac Ultra AI',
+            'category' => $customCatName,
+            'price' => 32000.00,
+            'stock' => 15,
+            'unit' => 'piece',
+            'status' => 'active',
+        ]);
+        $storeWithNewCat->assertRedirect();
+        $this->assertDatabaseHas('categories', [
+            'name' => $customCatName,
+        ]);
+        $this->assertDatabaseHas('products', [
+            'name' => 'RoboVac Ultra AI',
+            'category' => $customCatName,
+        ]);
+    }
+
+    public function test_seller_can_create_category(): void
+    {
+        $this->actingAs($this->seller);
+
+        $catName = 'Gaming Consoles ' . time();
+        $response = $this->post(route('seller.categories.store'), [
+            'name' => $catName,
+            'icon' => '🎮',
+            'description' => 'Next-gen gaming systems and accessories',
+        ]);
+
+        $response->assertRedirect();
+        $this->assertDatabaseHas('categories', [
+            'name' => $catName,
+            'created_by' => $this->seller->id,
+        ]);
+    }
 }

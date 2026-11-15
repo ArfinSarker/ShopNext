@@ -85,8 +85,9 @@ class ProductController extends Controller
         }
 
         $categories = Category::where('is_active', true)->get();
+        $defaultCategories = $categories->pluck('name')->toArray();
 
-        return view('products.create', compact('categories'));
+        return view('products.create', compact('categories', 'defaultCategories'));
     }
 
     /**
@@ -116,6 +117,20 @@ class ProductController extends Controller
             'status' => 'required|in:active,draft,out_of_stock',
             'is_featured' => 'nullable|boolean',
         ]);
+
+        // Auto link or create Category if not exists
+        $categoryName = trim($validated['category']);
+        $categoryModel = Category::firstOrCreate(
+            ['name' => $categoryName],
+            [
+                'slug' => Str::slug($categoryName),
+                'icon' => '📦',
+                'created_by' => Auth::id(),
+                'is_active' => true,
+            ]
+        );
+        $validated['category_id'] = $categoryModel->id;
+        $validated['category'] = $categoryModel->name;
 
         $validated['seller_id'] = Auth::id();
         $validated['is_featured'] = $request->boolean('is_featured');
@@ -191,6 +206,20 @@ class ProductController extends Controller
 
         $validated['is_featured'] = $request->boolean('is_featured');
         $validated['cost_price'] = $request->cost_price ?? $product->cost_price;
+
+        // Auto link or create Category if not exists
+        $categoryName = trim($validated['category']);
+        $categoryModel = Category::firstOrCreate(
+            ['name' => $categoryName],
+            [
+                'slug' => Str::slug($categoryName),
+                'icon' => '📦',
+                'created_by' => Auth::id(),
+                'is_active' => true,
+            ]
+        );
+        $validated['category_id'] = $categoryModel->id;
+        $validated['category'] = $categoryModel->name;
 
         $product->update($validated);
 

@@ -33,7 +33,7 @@
         
         <!-- Form Column (7 cols) -->
         <div class="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-sm">
-            <form action="{{ route('products.store') }}" method="POST" id="productForm">
+            <form action="{{ route('seller.products.store') }}" method="POST" id="productForm">
                 @csrf
 
                 <!-- Basic Information -->
@@ -66,23 +66,31 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <!-- Category -->
                         <div>
-                            <label for="category" class="block text-xs font-bold text-slate-700 mb-1.5">
-                                Category <span class="text-rose-500">*</span>
-                            </label>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label for="category" class="block text-xs font-bold text-slate-700">
+                                    Category <span class="text-rose-500">*</span>
+                                </label>
+                                <button type="button" onclick="document.getElementById('quick-add-category-modal').classList.remove('hidden')" class="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 transition cursor-pointer">
+                                    <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                                    <span>New Category</span>
+                                </button>
+                            </div>
                             <input 
                                 list="categoryList"
                                 name="category" 
                                 id="category" 
                                 value="{{ old('category', 'Smartphones & Gadgets') }}" 
-                                placeholder="Choose or type category"
+                                placeholder="Choose or type new category"
                                 required
                                 class="w-full px-4 py-3 rounded-2xl bg-slate-50 border @error('category') border-rose-500 @else border-slate-200 @enderror focus:bg-white focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 text-sm font-semibold transition"
                             >
                             <datalist id="categoryList">
-                                @foreach($defaultCategories as $defCat)
-                                    <option value="{{ $defCat }}">
+                                @foreach($categories as $cat)
+                                    @php $cName = is_object($cat) ? $cat->name : $cat; @endphp
+                                    <option value="{{ $cName }}">
                                 @endforeach
                             </datalist>
+                            <p class="text-[11px] text-slate-400 mt-1">Select an existing category or type any new name &mdash; it will be auto-saved.</p>
                             @error('category')
                                 <p class="text-xs text-rose-600 mt-1 font-semibold">{{ $message }}</p>
                             @enderror
@@ -445,6 +453,51 @@
             </div>
         </div>
 
+    </div>
+
+    <!-- Quick Add Category Modal -->
+    <div id="quick-add-category-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 sm:p-7 max-w-md w-full shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-base">📦</span>
+                    <div>
+                        <h3 class="text-base font-extrabold text-slate-900">Add New Category</h3>
+                        <p class="text-[11px] text-slate-400">Instantly register a new department</p>
+                    </div>
+                </div>
+                <button type="button" onclick="document.getElementById('quick-add-category-modal').classList.add('hidden')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center font-bold text-sm transition cursor-pointer">&times;</button>
+            </div>
+
+            <form action="{{ route('seller.categories.store') }}" method="POST">
+                @csrf
+                <div class="space-y-4 text-xs font-bold text-slate-700">
+                    <div>
+                        <label class="block mb-1">Category Name <span class="text-rose-500">*</span></label>
+                        <input type="text" name="name" required placeholder="e.g. Drones & Action Cameras" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+
+                    <div>
+                        <label class="block mb-1">Emoji Icon</label>
+                        <input type="text" name="icon" placeholder="e.g. 🛸 or 📷" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+
+                    <div>
+                        <label class="block mb-1">Short Description</label>
+                        <textarea name="description" rows="2" placeholder="Brief summary of items in this category..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                    </div>
+
+                    <div class="pt-2 flex items-center justify-end gap-2">
+                        <button type="button" onclick="document.getElementById('quick-add-category-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition font-bold cursor-pointer">
+                            Cancel
+                        </button>
+                        <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white transition font-bold shadow-sm cursor-pointer">
+                            Save Category
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
     </div>
 
 </div>

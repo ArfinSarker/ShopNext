@@ -41,6 +41,14 @@
             </svg>
             <span>Store Profile &amp; Settings</span>
         </a>
+
+        <a href="{{ route('categories.index') }}" class="h-10 px-4 rounded-xl text-xs font-bold text-slate-600 hover:text-purple-600 hover:bg-purple-50/50 transition-all duration-200 flex items-center gap-2 group">
+            <svg class="w-4 h-4 text-slate-400 group-hover:text-purple-600 transition-colors" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z" />
+            </svg>
+            <span>Categories</span>
+        </a>
     </div>
 
     <!-- Modern Seller Hero Header Card (Dark Slate / Purple Gradient) -->
@@ -83,6 +91,13 @@
                     </svg>
                     <span>Add Product</span>
                 </a>
+
+                <button type="button" onclick="document.getElementById('seller-category-modal').classList.remove('hidden')" class="h-10 px-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold text-xs shadow-md shadow-amber-500/20 transition-all flex items-center gap-1.5 active:scale-[0.98] cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                    </svg>
+                    <span>Add Category</span>
+                </button>
 
                 <a href="{{ route('seller.orders') }}" class="h-10 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-extrabold text-xs shadow-md shadow-indigo-600/20 transition-all flex items-center gap-2 active:scale-[0.98]">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
@@ -532,6 +547,51 @@
                     @endforelse
                 </tbody>
             </table>
+        </div>
+    </div>
+
+    <!-- Seller Add Category Modal -->
+    <div id="seller-category-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 sm:p-7 max-w-md w-full shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-base">📦</span>
+                    <div>
+                        <h3 class="text-base font-extrabold text-slate-900">Add New Category</h3>
+                        <p class="text-[11px] text-slate-400">Create a new department in ShopNext catalog</p>
+                    </div>
+                </div>
+                <button type="button" onclick="document.getElementById('seller-category-modal').classList.add('hidden')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center font-bold text-sm transition cursor-pointer">&times;</button>
+            </div>
+
+            <form action="{{ route('seller.categories.store') }}" method="POST">
+                @csrf
+                <div class="space-y-4 text-xs font-bold text-slate-700">
+                    <div>
+                        <label class="block mb-1">Category Name <span class="text-rose-500">*</span></label>
+                        <input type="text" name="name" required placeholder="e.g. Smart Watches & Wearables" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium outline-none focus:ring-2 focus:ring-purple-500">
+                    </div>
+
+                    <div>
+                        <label class="block mb-1">Emoji Icon</label>
+                        <input type="text" name="icon" placeholder="e.g. ⌚ or 🎧" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium outline-none focus:ring-2 focus:ring-purple-500">
+                    </div>
+
+                    <div>
+                        <label class="block mb-1">Short Description</label>
+                        <textarea name="description" rows="2" placeholder="Brief summary of items in this category..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium outline-none focus:ring-2 focus:ring-purple-500"></textarea>
+                    </div>
+
+                    <div class="pt-2 flex items-center justify-end gap-2">
+                        <button type="button" onclick="document.getElementById('seller-category-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition font-bold cursor-pointer">
+                            Cancel
+                        </button>
+                        <button type="submit" class="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white transition font-bold shadow-sm cursor-pointer">
+                            Save Category
+                        </button>
+                    </div>
+                </div>
+            </form>
         </div>
     </div>
 

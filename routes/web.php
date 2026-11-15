@@ -113,6 +113,10 @@ Route::middleware('auth')->group(function () {
         Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
     });
 
+    // Global aliases for legacy route name compatibility
+    Route::post('/products', [ProductController::class, 'store'])->name('products.store');
+    Route::post('/categories', [CategoryController::class, 'store'])->name('categories.store');
+
     // Admin Hub (Section 4.18, 4.19, 4.20, 4.21)
     Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
