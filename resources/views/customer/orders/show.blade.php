@@ -104,8 +104,11 @@
             <!-- Total Amount & Status Badge -->
             <div class="flex items-center md:items-end justify-between md:justify-center flex-row md:flex-col gap-3 pt-4 md:pt-0 border-t md:border-t-0 border-slate-700/60">
                 <div class="text-left md:text-right">
-                    <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold block">Total Bill</span>
-                    <span class="text-2xl sm:text-3xl font-black text-white font-mono">৳{{ number_format($order->total_amount, 2) }}</span>
+                    <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold block mb-0.5">Total Bill</span>
+                    <div class="flex items-baseline gap-1 md:justify-end">
+                        <span class="text-base sm:text-lg font-bold text-slate-400 select-none">৳</span>
+                        <span class="text-2xl sm:text-3xl font-black text-white tracking-tight tabular-nums">{{ number_format($order->total_amount, 2) }}</span>
+                    </div>
                 </div>
 
                 @php
@@ -271,7 +274,7 @@
                                         <div class="flex items-center gap-2 text-xs text-slate-500 mt-1 flex-wrap">
                                             <span class="font-semibold text-slate-700">Qty: {{ $item->quantity }}</span>
                                             <span>&bull;</span>
-                                            <span>Unit: ৳{{ number_format($item->unit_price, 2) }}</span>
+                                            <span>Unit: <span class="font-bold text-slate-400 select-none mr-0.5">৳</span><span class="font-bold text-slate-800 tracking-tight tabular-nums">{{ number_format($item->unit_price, 2) }}</span></span>
                                             @if($item->selected_size)
                                                 <span>&bull;</span>
                                                 <span class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700 font-bold text-[11px]">
@@ -287,8 +290,9 @@
 
                                 <!-- Price & Action Button -->
                                 <div class="text-right sm:self-center shrink-0 flex sm:flex-col items-center sm:items-end justify-between sm:justify-center w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
-                                    <div class="text-base sm:text-lg font-black text-indigo-600 font-mono">
-                                        ৳{{ number_format($item->subtotal, 2) }}
+                                    <div class="text-base sm:text-lg font-black text-indigo-600 tracking-tight tabular-nums flex items-baseline justify-end gap-0.5">
+                                        <span class="text-xs font-bold text-indigo-400 select-none">৳</span>
+                                        <span>{{ number_format($item->subtotal, 2) }}</span>
                                     </div>
                                     <a href="{{ $productUrl }}" class="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 hover:text-indigo-800 transition-colors mt-1 group-hover:underline">
                                         <span>View Product</span>
@@ -367,21 +371,21 @@
                 <div class="space-y-3 py-4 text-xs font-semibold text-slate-600 border-b border-slate-100">
                     <div class="flex justify-between items-center">
                         <span class="text-slate-500">Product Subtotal</span>
-                        <span class="text-slate-900 font-bold font-mono">৳{{ number_format($order->subtotal, 2) }}</span>
+                        <span class="text-slate-900 font-bold tracking-tight tabular-nums"><span class="text-slate-400 font-semibold select-none mr-0.5">৳</span>{{ number_format($order->subtotal, 2) }}</span>
                     </div>
                     <div class="flex justify-between items-center">
                         <span class="text-slate-500">Delivery Charge</span>
-                        <span class="text-slate-900 font-bold font-mono">৳{{ number_format($order->delivery_charge, 2) }}</span>
+                        <span class="text-slate-900 font-bold tracking-tight tabular-nums"><span class="text-slate-400 font-semibold select-none mr-0.5">৳</span>{{ number_format($order->delivery_charge, 2) }}</span>
                     </div>
                     @if($order->discount_amount > 0)
                         <div class="flex justify-between items-center text-emerald-600">
                             <span>Discount Voucher</span>
-                            <span class="font-bold font-mono">-৳{{ number_format($order->discount_amount, 2) }}</span>
+                            <span class="font-bold text-emerald-600 tracking-tight tabular-nums">-<span class="select-none mr-0.5">৳</span>{{ number_format($order->discount_amount, 2) }}</span>
                         </div>
                     @endif
                     <div class="flex justify-between items-center text-base font-black text-slate-900 pt-3 border-t border-slate-100">
                         <span>Total Amount</span>
-                        <span class="text-indigo-600 text-lg font-mono">৳{{ number_format($order->total_amount, 2) }}</span>
+                        <span class="text-indigo-600 text-lg font-black tracking-tight tabular-nums"><span class="text-sm font-bold text-indigo-400 select-none mr-0.5">৳</span>{{ number_format($order->total_amount, 2) }}</span>
                     </div>
                 </div>
 
@@ -396,12 +400,12 @@
                     </div>
                     <div class="flex justify-between items-center">
                         <span class="text-slate-400 font-medium">Advance Paid:</span>
-                        <span class="font-bold text-emerald-600 font-mono">৳{{ number_format($order->advance_paid, 2) }}</span>
+                        <span class="font-bold text-emerald-600 tracking-tight tabular-nums"><span class="font-semibold select-none mr-0.5">৳</span>{{ number_format($order->advance_paid, 2) }}</span>
                     </div>
                     @if($order->due_amount > 0)
-                        <div class="flex justify-between items-center p-3 rounded-2xl bg-amber-50 border border-amber-200/80 text-amber-950 font-bold mt-2 shadow-2xs">
+                        <div class="flex justify-between items-center p-3 rounded-2xl bg-amber-50/90 border border-amber-200/80 text-amber-950 font-bold mt-2 shadow-2xs">
                             <span class="text-xs">Amount Due on Delivery:</span>
-                            <span class="text-sm font-black font-mono">৳{{ number_format($order->due_amount, 2) }}</span>
+                            <span class="text-sm font-black text-amber-950 tracking-tight tabular-nums"><span class="text-xs font-bold text-amber-700/80 select-none mr-0.5">৳</span>{{ number_format($order->due_amount, 2) }}</span>
                         </div>
                     @else
                         <div class="flex justify-between items-center p-3 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-emerald-950 font-bold mt-2 shadow-2xs">
@@ -415,7 +419,7 @@
                 @if($order->canBeCancelled())
                     <form action="{{ route('customer.orders.cancel', $order) }}" method="POST" onsubmit="return confirm('Are you sure you want to cancel this order? If already paid online, product cost will be refunded excluding the non-refundable delivery charge.');" class="mt-4 pt-4 border-t border-slate-100">
                         @csrf
-                        <button type="submit" class="w-full h-11 px-4 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 hover:border-rose-300 text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]">
+                        <button type="submit" class="w-full h-11 px-4 rounded-xl border border-rose-200/90 bg-rose-50/50 hover:bg-rose-100/80 text-rose-700 text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-2xs hover:shadow-xs active:scale-[0.98]">
                             <svg class="w-4 h-4 text-rose-500" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                             </svg>

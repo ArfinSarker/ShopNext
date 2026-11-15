@@ -115,89 +115,119 @@
 
     <!-- Financial Performance Cards (Modern SaaS KPIs) -->
     <div class="mb-8">
-        <div class="flex items-center justify-between mb-4">
-            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-2">
-                <svg class="w-4 h-4 text-purple-600" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
-                </svg>
-                <span>Sales &amp; Financial Performance (Real-time Analytics)</span>
-            </h2>
-            <span class="text-[11px] font-bold text-slate-500 bg-slate-100 px-3 py-1 rounded-full">
-                Billing Cycle: {{ now()->format('F Y') }}
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+                <h2 class="text-base sm:text-lg font-black text-slate-900 font-display flex items-center gap-2">
+                    <svg class="w-5 h-5 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+                    </svg>
+                    <span>Sales &amp; Financial Performance</span>
+                </h2>
+                <p class="text-xs text-slate-500 font-medium">Real-time revenue analytics, commission deductions, and estimated net profit margin</p>
+            </div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200/80 shadow-2xs self-start sm:self-auto">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span>Billing Period: {{ now()->format('F Y') }}</span>
             </span>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
             <!-- 1. Today's Sales -->
-            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-2xs hover:shadow-xs transition-shadow">
-                <div class="flex items-center justify-between mb-3">
-                    <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Today's Sales</span>
-                    <div class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <div class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300 transition-all">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Today's Sales</span>
+                    <div class="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                     </div>
                 </div>
-                <div class="text-2xl sm:text-3xl font-black text-slate-900 font-mono tracking-tight">
-                    ৳{{ number_format($dailySales, 2) }}
+                <div class="flex items-baseline gap-1 whitespace-nowrap overflow-hidden">
+                    <span class="text-lg font-bold text-slate-400 select-none">৳</span>
+                    <span class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight tabular-nums">
+                        {{ number_format($dailySales, 2) }}
+                    </span>
                 </div>
-                <div class="flex items-center gap-1.5 text-[11px] font-bold text-emerald-600 mt-2">
+                <div class="flex items-center gap-1.5 text-xs font-semibold text-emerald-600 mt-2.5">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                     <span>Live 24h store transactions</span>
                 </div>
             </div>
 
             <!-- 2. Monthly Gross Revenue -->
-            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-2xs hover:shadow-xs transition-shadow">
-                <div class="flex items-center justify-between mb-3">
-                    <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Monthly Revenue</span>
-                    <div class="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+            <div class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300 transition-all">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Monthly Revenue</span>
+                    <div class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m0 0v-.375c0-.621-.504-1.125-1.125-1.125H3.75M20.25 6v9m0 0H2.25m18 0v3.75c0 .621-.504 1.125-1.125 1.125H3.75A1.125 1.125 0 012.625 18.75V15" />
                         </svg>
                     </div>
                 </div>
-                <div class="text-2xl sm:text-3xl font-black text-purple-600 font-mono tracking-tight">
-                    ৳{{ number_format($monthlySales, 2) }}
+                <div class="flex items-baseline gap-1 whitespace-nowrap overflow-hidden">
+                    <span class="text-lg font-bold text-slate-400 select-none">৳</span>
+                    <span class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight tabular-nums">
+                        {{ number_format($monthlySales, 2) }}
+                    </span>
                 </div>
-                <div class="text-[11px] font-semibold text-slate-400 mt-2">
+                <div class="text-xs font-medium text-slate-500 mt-2.5">
                     Gross customer sales this month
                 </div>
             </div>
 
             <!-- 3. Platform Fee Rate -->
-            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-2xs hover:shadow-xs transition-shadow">
-                <div class="flex items-center justify-between mb-3">
-                    <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Platform Fee ({{ number_format($seller->commission_rate, 0) }}%)</span>
-                    <div class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+            <div class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300 transition-all">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Platform Fee ({{ number_format($seller->commission_rate, 0) }}%)</span>
+                    <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                     </div>
                 </div>
-                <div class="text-2xl sm:text-3xl font-black text-rose-600 font-mono tracking-tight">
-                    ৳{{ number_format($monthlyPlatformFees, 2) }}
+                <div class="flex items-baseline gap-1 whitespace-nowrap overflow-hidden">
+                    <span class="text-lg font-bold text-slate-400 select-none">৳</span>
+                    <span class="text-2xl sm:text-3xl font-black text-rose-600 tracking-tight tabular-nums">
+                        {{ number_format($monthlyPlatformFees, 2) }}
+                    </span>
                 </div>
-                <div class="text-[11px] font-semibold text-slate-400 mt-2">
-                    Settled to platform management
+                <div class="text-xs font-medium text-slate-500 mt-2.5">
+                    Deducted at {{ number_format($seller->commission_rate, 0) }}% standard rate
                 </div>
             </div>
 
             <!-- 4. Estimated Profit / Loss -->
-            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-2xs hover:shadow-xs transition-shadow">
-                <div class="flex items-center justify-between mb-3">
-                    <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Estimated Profit</span>
-                    <div class="w-8 h-8 rounded-xl {{ $monthlyEstimatedProfit >= 0 ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600' }} flex items-center justify-center">
+            <div class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300 transition-all">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Estimated Profit</span>
+                    <div class="w-8 h-8 rounded-xl {{ $monthlyEstimatedProfit >= 0 ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600' }} flex items-center justify-center shrink-0">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941" />
+                            @if($monthlyEstimatedProfit >= 0)
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941" />
+                            @else
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6L9 12.75l4.306-4.307a11.95 11.95 0 015.814 5.519l2.74 1.22m0 0l-5.94 2.28m5.94-2.28l-2.28-5.941" />
+                            @endif
                         </svg>
                     </div>
                 </div>
-                <div class="text-2xl sm:text-3xl font-black {{ $monthlyEstimatedProfit >= 0 ? 'text-emerald-600' : 'text-rose-600' }} font-mono tracking-tight">
-                    {{ $monthlyEstimatedProfit >= 0 ? '+' : '' }}৳{{ number_format($monthlyEstimatedProfit, 2) }}
+                <div class="flex items-baseline gap-1 whitespace-nowrap overflow-hidden">
+                    <span class="text-lg font-bold text-slate-400 select-none">৳</span>
+                    <span class="text-2xl sm:text-3xl font-black {{ $monthlyEstimatedProfit >= 0 ? 'text-emerald-600' : 'text-rose-600' }} tracking-tight tabular-nums">
+                        {{ number_format(abs($monthlyEstimatedProfit), 2) }}
+                    </span>
                 </div>
-                <div class="text-[11px] font-semibold text-slate-500 mt-2">
-                    Net margin after COGS &amp; platform fee
+                <div class="flex items-center gap-1.5 mt-2.5">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold {{ $monthlyEstimatedProfit >= 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200' }}">
+                        <svg class="w-3 h-3 {{ $monthlyEstimatedProfit >= 0 ? 'text-emerald-600' : 'text-rose-600' }}" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                            @if($monthlyEstimatedProfit >= 0)
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25" />
+                            @else
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 4.5l15 15m0 0V8.25m0 11.25H8.25" />
+                            @endif
+                        </svg>
+                        <span>{{ $monthlyEstimatedProfit >= 0 ? 'Net Profit' : 'Net Loss' }}</span>
+                    </span>
+                    <span class="text-[11px] text-slate-500 font-medium">After COGS &amp; fees</span>
                 </div>
             </div>
         </div>
@@ -314,14 +344,14 @@
                                     </span>
                                 @endif
                             </td>
-                            <td class="px-6 py-4 font-black text-slate-900 font-mono">
-                                ৳{{ number_format($item->subtotal, 2) }}
+                            <td class="px-6 py-4 font-black text-slate-900 tracking-tight tabular-nums">
+                                <span class="text-xs font-bold text-slate-400 select-none mr-0.5">৳</span>{{ number_format($item->subtotal, 2) }}
                             </td>
-                            <td class="px-6 py-4 text-rose-600 font-bold font-mono">
-                                -৳{{ number_format($item->commission_fee, 2) }}
+                            <td class="px-6 py-4 text-rose-600 font-bold tracking-tight tabular-nums">
+                                -<span class="text-xs font-bold select-none mr-0.5">৳</span>{{ number_format($item->commission_fee, 2) }}
                             </td>
-                            <td class="px-6 py-4 font-black text-emerald-600 font-mono">
-                                ৳{{ number_format($item->seller_earning, 2) }}
+                            <td class="px-6 py-4 font-black text-emerald-600 tracking-tight tabular-nums">
+                                <span class="text-xs font-bold select-none mr-0.5">৳</span>{{ number_format($item->seller_earning, 2) }}
                             </td>
                             <td class="px-6 py-4">
                                 @php
@@ -436,14 +466,14 @@
                                     {{ $prod->category }}
                                 </span>
                             </td>
-                            <td class="px-6 py-4 font-black text-slate-900 font-mono text-sm">
-                                ৳{{ number_format($prod->price, 2) }}
+                            <td class="px-6 py-4 font-black text-slate-900 tracking-tight tabular-nums text-sm">
+                                <span class="text-xs font-bold text-slate-400 select-none mr-0.5">৳</span>{{ number_format($prod->price, 2) }}
                             </td>
-                            <td class="px-6 py-4 text-slate-500 font-mono">
-                                ৳{{ number_format($prod->cost_price, 2) }}
+                            <td class="px-6 py-4 text-slate-600 font-bold tracking-tight tabular-nums">
+                                <span class="text-xs font-bold text-slate-400 select-none mr-0.5">৳</span>{{ number_format($prod->cost_price, 2) }}
                             </td>
-                            <td class="px-6 py-4 font-black text-emerald-600 font-mono">
-                                ৳{{ number_format($prod->price - ($prod->price * ($seller->commission_rate/100)) - $prod->cost_price, 2) }}
+                            <td class="px-6 py-4 font-black text-emerald-600 tracking-tight tabular-nums">
+                                <span class="text-xs font-bold select-none mr-0.5">৳</span>{{ number_format($prod->price - ($prod->price * ($seller->commission_rate/100)) - $prod->cost_price, 2) }}
                             </td>
                             <td class="px-6 py-4">
                                 @if($prod->stock > 5)

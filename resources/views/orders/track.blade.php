@@ -89,8 +89,11 @@
 
                     <div class="flex items-center gap-4">
                         <div class="text-left md:text-right">
-                            <div class="text-[11px] text-slate-400 font-semibold uppercase tracking-wider">Total Bill</div>
-                            <div class="text-xl sm:text-2xl font-black text-indigo-300">৳{{ number_format($order->total_amount, 2) }}</div>
+                            <div class="text-[11px] text-slate-400 font-semibold uppercase tracking-wider mb-0.5">Total Bill</div>
+                            <div class="text-xl sm:text-2xl font-black text-indigo-300 tracking-tight tabular-nums flex items-baseline md:justify-end gap-1">
+                                <span class="text-sm font-bold text-indigo-400 select-none">৳</span>
+                                <span>{{ number_format($order->total_amount, 2) }}</span>
+                            </div>
                         </div>
 
                         @php
@@ -234,7 +237,7 @@
                                     <div class="text-[11px] text-slate-500 mt-0.5 flex items-center gap-2 flex-wrap">
                                         <span>Qty: {{ $item->quantity }}</span>
                                         <span>&bull;</span>
-                                        <span>Unit: ৳{{ number_format($item->unit_price, 2) }}</span>
+                                        <span>Unit: <span class="font-bold text-slate-400 select-none mr-0.5">৳</span><span class="font-bold text-slate-700 tracking-tight tabular-nums">{{ number_format($item->unit_price, 2) }}</span></span>
                                         @if($item->selected_size)
                                             <span>&bull;</span>
                                             <span class="font-semibold text-slate-700">Size: {{ $item->selected_size }}</span>
@@ -242,8 +245,9 @@
                                     </div>
                                 </div>
                                 <div class="text-right shrink-0">
-                                    <div class="text-xs font-black text-indigo-600">
-                                        ৳{{ number_format($item->subtotal, 2) }}
+                                    <div class="text-xs font-black text-indigo-600 tracking-tight tabular-nums flex items-baseline justify-end gap-0.5">
+                                        <span class="text-[10px] font-bold text-indigo-400 select-none">৳</span>
+                                        <span>{{ number_format($item->subtotal, 2) }}</span>
                                     </div>
                                     <span class="text-[10px] text-indigo-500 font-bold group-hover:underline flex items-center justify-end gap-0.5 mt-0.5">
                                         <span>View</span>
@@ -279,7 +283,7 @@
                             @if($order->due_amount > 0)
                                 <div class="flex justify-between items-center font-bold text-amber-900 bg-amber-50/90 border border-amber-200/80 p-2.5 rounded-xl mt-2">
                                     <span>Due on Delivery:</span>
-                                    <span class="text-sm font-black">৳{{ number_format($order->due_amount, 2) }}</span>
+                                    <span class="text-sm font-black tracking-tight tabular-nums"><span class="text-xs font-bold text-amber-700 select-none mr-0.5">৳</span>{{ number_format($order->due_amount, 2) }}</span>
                                 </div>
                             @endif
                         </div>
