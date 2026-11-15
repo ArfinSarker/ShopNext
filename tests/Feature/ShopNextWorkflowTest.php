@@ -157,6 +157,15 @@ class ShopNextWorkflowTest extends TestCase
         $response->assertSee('My Orders');
     }
 
+    public function test_customer_profile_page_view(): void
+    {
+        $response = $this->actingAs($this->customer)->get('/customer/profile');
+        $response->assertStatus(200);
+        $response->assertSee('Account Settings');
+        $response->assertSee('Password &amp; Security', false);
+        $response->assertSee($this->customer->email);
+    }
+
     public function test_customer_profile_update(): void
     {
         $response = $this->actingAs($this->customer)->post('/customer/profile', [
