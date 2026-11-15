@@ -8,66 +8,66 @@
     <!-- Unified Seller Navigation Hub -->
     @include('partials.seller-nav')
 
-    <!-- Modern Seller Hero Header Card (Dark Slate / Purple Gradient) -->
-    <div class="rounded-3xl bg-gradient-to-r from-slate-900 via-slate-800 to-purple-950 text-white p-6 sm:p-8 shadow-sm border border-slate-800 mb-8 relative overflow-hidden">
-        <div class="absolute -right-16 -top-16 w-72 h-72 bg-purple-500/10 rounded-full blur-3xl pointer-events-none"></div>
+    <!-- Modern Sleek Seller Hero Header Card (Compact & Space-Efficient) -->
+    <div class="rounded-2xl bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 text-white p-4 sm:px-6 sm:py-4 shadow-sm border border-slate-800 mb-6 relative overflow-hidden">
+        <div class="absolute -right-16 -top-16 w-56 h-56 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
-        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <div class="flex items-start sm:items-center gap-4 sm:gap-5">
-                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-purple-600 to-indigo-600 text-white font-black text-xl sm:text-2xl flex items-center justify-center shrink-0 shadow-lg shadow-purple-600/30 border-2 border-purple-400/80">
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <!-- Left Info Section -->
+            <div class="flex items-center gap-3.5 min-w-0">
+                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white font-black text-base sm:text-lg flex items-center justify-center shrink-0 shadow-md border border-indigo-400/40">
                     {{ strtoupper(substr($seller->store_name ?? $seller->name, 0, 2)) }}
                 </div>
-                <div>
-                    <div class="flex flex-wrap items-center gap-2 mb-2">
-                        <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 class="text-base sm:text-lg font-black text-white font-display tracking-tight truncate">
+                            {{ $seller->store_name ?? $seller->name }}
+                        </h1>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30 shrink-0">
                             Seller Merchant Center
                         </span>
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shrink-0">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                            <span>{{ $seller->status === 'active' ? 'Verified & Active' : ucfirst($seller->status) }}</span>
+                            <span>{{ $seller->status === 'active' ? 'Active' : ucfirst($seller->status) }}</span>
                         </span>
-                        <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider bg-white/10 text-slate-300 border border-white/10">
-                            Platform Fee: {{ number_format($seller->commission_rate, 1) }}%
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/10 text-slate-300 border border-white/10 shrink-0">
+                            Fee: {{ number_format($seller->commission_rate, 1) }}%
                         </span>
                     </div>
-
-                    <h1 class="text-2xl sm:text-3xl font-black text-white font-display tracking-tight flex items-center gap-2">
-                        <span>{{ $seller->store_name ?? $seller->name }}</span>
-                    </h1>
-                    <p class="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl font-medium leading-relaxed">
-                        {{ $seller->store_description ?? 'Real-time retail inventory control, order fulfillment pipeline, fee settlements, and live estimated profit/loss calculation.' }}
+                    <p class="text-xs text-slate-300 mt-0.5 truncate max-w-xl font-medium">
+                        {{ $seller->store_description ?? 'Real-time retail inventory control, order fulfillment pipeline, and live settlements.' }}
                     </p>
                 </div>
             </div>
 
-            <!-- Action Buttons Toolbar -->
-            <div class="flex flex-wrap items-center gap-2.5 shrink-0 pt-4 lg:pt-0 border-t lg:border-t-0 border-slate-700/60">
-                <a href="{{ route('seller.products.create') }}" class="h-10 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold text-xs shadow-md shadow-emerald-600/20 transition-all flex items-center gap-2 active:scale-[0.98]">
+            <!-- Right Action Toolbar (Compact, Harmonious & Space-Efficient) -->
+            <div class="flex items-center gap-2 shrink-0 flex-wrap sm:flex-nowrap pt-2 md:pt-0 border-t md:border-t-0 border-slate-700/60">
+                <a href="{{ route('seller.products.create') }}" class="h-9 px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-xs transition-all flex items-center gap-1.5 active:scale-[0.98]">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                     </svg>
                     <span>Add Product</span>
                 </a>
 
-                <button type="button" onclick="document.getElementById('seller-category-modal').classList.remove('hidden')" class="h-10 px-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold text-xs shadow-md shadow-amber-500/20 transition-all flex items-center gap-1.5 active:scale-[0.98] cursor-pointer">
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                <button type="button" onclick="document.getElementById('seller-category-modal').classList.remove('hidden')" class="h-9 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white font-bold text-xs border border-white/10 transition-all flex items-center gap-1.5 active:scale-[0.98] cursor-pointer">
+                    <svg class="w-4 h-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                     </svg>
-                    <span>Add Category</span>
+                    <span>Category</span>
                 </button>
 
-                <a href="{{ route('seller.orders') }}" class="h-10 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-extrabold text-xs shadow-md shadow-indigo-600/20 transition-all flex items-center gap-2 active:scale-[0.98]">
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                <a href="{{ route('seller.orders') }}" class="h-9 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white font-bold text-xs border border-white/10 transition-all flex items-center gap-1.5 active:scale-[0.98]">
+                    <svg class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
                     </svg>
-                    <span>Manage Orders</span>
+                    <span>Orders</span>
                 </a>
 
-                <a href="{{ route('seller.profile') }}" class="h-10 px-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs border border-white/10 transition-all flex items-center gap-1.5">
+                <a href="{{ route('seller.profile') }}" class="h-9 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white font-bold text-xs border border-white/10 transition-all flex items-center gap-1.5 active:scale-[0.98]">
                     <svg class="w-4 h-4 text-purple-300" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 21v-7.5a.75.75 0 01.75-.75h3a.75.75 0 01.75.75V21m-4.5 0H2.36m11.14 0H18m0 0h3.64m-1.39 0V9.349m-16.5 11.651V9.35m0 0a3.001 3.001 0 003.75-.614A2.993 2.993 0 009 9.35c.75 0 1.453-.277 2-.741a2.993 2.993 0 002 .741 2.993 2.993 0 002-.741 3.001 3.001 0 003.75.614z" />
                     </svg>
-                    <span>Store Profile</span>
+                    <span>Profile</span>
                 </a>
             </div>
         </div>
