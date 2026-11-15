@@ -1139,7 +1139,7 @@
                 
                 <!-- Column 1: Brand & Offline Retail Mission -->
                 <div class="md:col-span-1">
-                    <a href="{{ url('/') }}" class="flex items-center gap-2.5 mb-4 group inline-flex">
+                    <a href="{{ url('/') }}" class="inline-flex items-center gap-2.5 mb-4 group">
                         <div class="w-10 h-10 rounded-2xl flex items-center justify-center font-black text-white text-base bg-indigo-600 border border-indigo-500 shadow-xs shrink-0">
                             SN
                         </div>
