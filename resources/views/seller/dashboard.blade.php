@@ -304,17 +304,14 @@
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs min-w-[880px]">
+            <table class="w-full text-left text-xs">
                 <thead class="bg-slate-50/80 text-slate-500 uppercase tracking-wider font-extrabold text-[11px] border-b border-slate-100">
                     <tr>
-                        <th class="px-6 py-4">Order ID &amp; Date</th>
-                        <th class="px-6 py-4">Product Ordered</th>
-                        <th class="px-6 py-4">Quantity &amp; Size</th>
-                        <th class="px-6 py-4">Sale Amount</th>
-                        <th class="px-6 py-4">Platform Fee</th>
-                        <th class="px-6 py-4">Net Payout</th>
-                        <th class="px-6 py-4">Status</th>
-                        <th class="px-6 py-4 text-right">Dispatch Control</th>
+                        <th class="px-5 py-3.5">Order</th>
+                        <th class="px-5 py-3.5">Product &amp; Item Details</th>
+                        <th class="px-5 py-3.5">Net Payout (Breakdown)</th>
+                        <th class="px-5 py-3.5">Status</th>
+                        <th class="px-5 py-3.5 text-right">Dispatch Control</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 font-medium text-slate-700">
@@ -323,44 +320,40 @@
                             $productUrl = $item->product ? route('products.show', $item->product) : '#';
                         @endphp
                         <tr class="hover:bg-slate-50/60 transition-colors">
-                            <td class="px-6 py-4 whitespace-nowrap">
+                            <td class="px-5 py-3.5 whitespace-nowrap align-top">
                                 <span class="font-extrabold text-slate-900 block font-mono text-xs">
                                     #{{ $item->order->order_number ?? 'N/A' }}
                                 </span>
-                                <span class="text-[11px] text-slate-400 font-medium flex items-center gap-1 mt-0.5">
-                                    <span>{{ $item->created_at->format('M d, Y') }}</span>
+                                <span class="text-[10px] text-slate-400 font-medium flex items-center gap-1 mt-0.5">
+                                    <span>{{ $item->created_at->format('M d') }}</span>
                                     <span>&bull;</span>
                                     <span>{{ $item->created_at->format('h:i A') }}</span>
                                 </span>
                             </td>
-                            <td class="px-6 py-4 min-w-[200px] max-w-xs">
-                                <a href="{{ $productUrl }}" class="font-bold text-slate-900 line-clamp-2 hover:text-purple-600 transition leading-snug">
+                            <td class="px-5 py-3.5 align-top">
+                                <a href="{{ $productUrl }}" class="font-bold text-slate-900 hover:text-purple-600 transition leading-snug line-clamp-1 block">
                                     {{ $item->product_name }}
                                 </a>
-                                <div class="text-[10px] text-slate-400 font-mono mt-1">
-                                    <span class="bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded border border-slate-200/80">SKU: {{ $item->product_sku ?? 'N/A' }}</span>
-                                </div>
-                            </td>
-                            <td class="px-6 py-4 text-slate-600 whitespace-nowrap">
-                                <div class="flex items-center gap-1.5">
-                                    <span class="font-extrabold text-slate-900 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200/70">{{ $item->quantity }} pcs</span>
+                                <div class="text-[11px] text-slate-500 flex flex-wrap items-center gap-1.5 mt-1">
+                                    <span class="font-extrabold text-slate-900 bg-slate-100 px-2 py-0.5 rounded text-[10px] border border-slate-200/70">{{ $item->quantity }} pcs</span>
                                     @if($item->selected_size)
-                                        <span class="px-2 py-1 rounded-lg bg-purple-50 text-purple-700 border border-purple-200 text-[10px] font-bold">
+                                        <span class="px-1.5 py-0.5 rounded bg-purple-50 text-purple-700 border border-purple-200 text-[10px] font-bold">
                                             {{ $item->selected_size }}
                                         </span>
                                     @endif
+                                    <span class="text-slate-400 font-mono text-[10px]">SKU: {{ $item->product_sku ?? 'N/A' }}</span>
                                 </div>
                             </td>
-                            <td class="px-6 py-4 font-black text-slate-900 tracking-tight tabular-nums whitespace-nowrap">
-                                <span class="text-xs font-bold text-slate-400 select-none mr-0.5">৳</span>{{ number_format($item->subtotal, 2) }}
+                            <td class="px-5 py-3.5 whitespace-nowrap align-top">
+                                <div class="font-black text-emerald-600 tracking-tight tabular-nums text-sm flex items-baseline gap-0.5">
+                                    <span class="text-xs font-bold text-emerald-500 select-none">৳</span>
+                                    <span>{{ number_format($item->seller_earning, 2) }}</span>
+                                </div>
+                                <div class="text-[10px] text-slate-400 font-medium mt-0.5">
+                                    Sale: ৳{{ number_format($item->subtotal) }} &bull; Fee: -৳{{ number_format($item->commission_fee) }}
+                                </div>
                             </td>
-                            <td class="px-6 py-4 text-rose-600 font-bold tracking-tight tabular-nums whitespace-nowrap">
-                                -<span class="text-xs font-bold select-none mr-0.5">৳</span>{{ number_format($item->commission_fee, 2) }}
-                            </td>
-                            <td class="px-6 py-4 font-black text-emerald-600 tracking-tight tabular-nums whitespace-nowrap">
-                                <span class="text-xs font-bold select-none mr-0.5">৳</span>{{ number_format($item->seller_earning, 2) }}
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap">
+                            <td class="px-5 py-3.5 whitespace-nowrap align-top">
                                 @php
                                     $orderStatus = $item->order->order_status ?? 'pending';
                                     $statusPill = match($orderStatus) {
@@ -373,20 +366,20 @@
                                         default => 'bg-slate-100 text-slate-700 border border-slate-200',
                                     };
                                 @endphp
-                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider {{ $statusPill }}">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider {{ $statusPill }}">
                                     <span>{{ str_replace('_', ' ', $orderStatus) }}</span>
                                 </span>
                             </td>
-                            <td class="px-6 py-4 text-right whitespace-nowrap">
+                            <td class="px-5 py-3.5 text-right whitespace-nowrap align-top">
                                 @if($item->order && $item->order->order_status !== 'delivered' && $item->order->order_status !== 'cancelled')
                                     <form action="{{ route('seller.orders.status', $item->order) }}" method="POST" class="inline-flex items-center justify-end gap-1.5">
                                         @csrf
-                                        <select name="order_status" class="text-xs rounded-xl border border-slate-200 py-1.5 px-2.5 bg-white font-semibold text-slate-700 focus:border-purple-600 outline-none shadow-2xs">
+                                        <select name="order_status" class="text-xs rounded-xl border border-slate-200 py-1 px-2 bg-white font-semibold text-slate-700 focus:border-purple-600 outline-none shadow-2xs">
                                             <option value="processing" {{ $item->order->order_status === 'processing' ? 'selected' : '' }}>Packing</option>
                                             <option value="shipped" {{ $item->order->order_status === 'shipped' ? 'selected' : '' }}>Shipped</option>
                                             <option value="delivered" {{ $item->order->order_status === 'delivered' ? 'selected' : '' }}>Delivered</option>
                                         </select>
-                                        <button type="submit" class="h-8 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-[11px] shadow-2xs transition active:scale-95 cursor-pointer">
+                                        <button type="submit" class="h-7 px-2.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-bold text-[11px] shadow-2xs transition active:scale-95 cursor-pointer">
                                             Update
                                         </button>
                                     </form>
@@ -400,7 +393,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="px-6 py-12 text-center text-slate-400">
+                            <td colspan="5" class="px-6 py-12 text-center text-slate-400">
                                 <div class="w-12 h-12 mx-auto rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 mb-3">
                                     <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"/></svg>
                                 </div>
@@ -440,52 +433,48 @@
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs min-w-[880px]">
+            <table class="w-full text-left text-xs">
                 <thead class="bg-slate-50/80 text-slate-500 uppercase tracking-wider font-extrabold text-[11px] border-b border-slate-100">
                     <tr>
-                        <th class="px-6 py-4">Product Specs &amp; SKU</th>
-                        <th class="px-6 py-4">Category</th>
-                        <th class="px-6 py-4">Selling Price</th>
-                        <th class="px-6 py-4">Cost Price (COGS)</th>
-                        <th class="px-6 py-4">Est. Net Margin</th>
-                        <th class="px-6 py-4">Inventory Units</th>
-                        <th class="px-6 py-4">Status</th>
-                        <th class="px-6 py-4 text-right">Actions</th>
+                        <th class="px-5 py-3.5">Product Specs</th>
+                        <th class="px-5 py-3.5">Pricing &amp; Net Margin</th>
+                        <th class="px-5 py-3.5">Inventory</th>
+                        <th class="px-5 py-3.5">Status</th>
+                        <th class="px-5 py-3.5 text-right">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 font-medium text-slate-700">
                     @forelse($sellerProducts as $prod)
                         <tr class="hover:bg-slate-50/60 transition-colors group">
-                            <td class="px-6 py-4 flex items-center gap-3.5">
+                            <td class="px-5 py-3.5 flex items-center gap-3">
                                 <div class="relative shrink-0 overflow-hidden rounded-xl border border-slate-200/80 bg-white p-0.5 shadow-2xs group-hover:scale-105 transition-transform">
                                     <img src="{{ $prod->image_url ?: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=100' }}" 
                                          alt="{{ $prod->name }}" 
-                                         class="w-12 h-12 rounded-lg object-cover bg-slate-100">
+                                         class="w-10 h-10 rounded-lg object-cover bg-slate-100">
                                 </div>
                                 <div class="min-w-0">
-                                    <a href="{{ route('products.show', $prod) }}" class="font-extrabold text-sm text-slate-900 group-hover:text-purple-600 transition line-clamp-1">
+                                    <a href="{{ route('products.show', $prod) }}" class="font-extrabold text-sm text-slate-900 group-hover:text-purple-600 transition line-clamp-1 block">
                                         {{ $prod->name }}
                                     </a>
-                                    <div class="text-[10px] text-slate-400 font-mono mt-0.5">
-                                        SKU: {{ $prod->sku }}
+                                    <div class="text-[10px] text-slate-400 mt-0.5 flex items-center gap-1.5 flex-wrap">
+                                        <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-bold text-[10px]">
+                                            {{ $prod->category }}
+                                        </span>
+                                        <span>&bull;</span>
+                                        <span class="font-mono">SKU: {{ $prod->sku }}</span>
                                     </div>
                                 </div>
                             </td>
-                            <td class="px-6 py-4">
-                                <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-bold text-[11px]">
-                                    {{ $prod->category }}
-                                </span>
+                            <td class="px-5 py-3.5 whitespace-nowrap">
+                                <div class="font-black text-slate-900 tracking-tight tabular-nums text-sm flex items-baseline gap-0.5">
+                                    <span class="text-xs font-bold text-slate-400 select-none">৳</span>
+                                    <span>{{ number_format($prod->price, 2) }}</span>
+                                </div>
+                                <div class="text-[10px] text-slate-500 font-medium mt-0.5">
+                                    Cost: ৳{{ number_format($prod->cost_price) }} &bull; Margin: <strong class="text-emerald-600 font-bold">+৳{{ number_format($prod->price - ($prod->price * ($seller->commission_rate/100)) - $prod->cost_price) }}</strong>
+                                </div>
                             </td>
-                            <td class="px-6 py-4 font-black text-slate-900 tracking-tight tabular-nums text-sm whitespace-nowrap">
-                                <span class="text-xs font-bold text-slate-400 select-none mr-0.5">৳</span>{{ number_format($prod->price, 2) }}
-                            </td>
-                            <td class="px-6 py-4 text-slate-600 font-bold tracking-tight tabular-nums whitespace-nowrap">
-                                <span class="text-xs font-bold text-slate-400 select-none mr-0.5">৳</span>{{ number_format($prod->cost_price, 2) }}
-                            </td>
-                            <td class="px-6 py-4 font-black text-emerald-600 tracking-tight tabular-nums whitespace-nowrap">
-                                <span class="text-xs font-bold select-none mr-0.5">৳</span>{{ number_format($prod->price - ($prod->price * ($seller->commission_rate/100)) - $prod->cost_price, 2) }}
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap">
+                            <td class="px-5 py-3.5 whitespace-nowrap">
                                 @if($prod->stock > 5)
                                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-bold text-[11px] border border-emerald-200">
                                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
@@ -494,7 +483,7 @@
                                 @elseif($prod->stock > 0)
                                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 font-bold text-[11px] border border-amber-200">
                                         <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                                        <span>{{ $prod->stock }} Low Stock</span>
+                                        <span>{{ $prod->stock }} Low</span>
                                     </span>
                                 @else
                                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 font-bold text-[11px] border border-rose-200">
@@ -503,21 +492,21 @@
                                     </span>
                                 @endif
                             </td>
-                            <td class="px-6 py-4">
+                            <td class="px-5 py-3.5 whitespace-nowrap">
                                 <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider {{ $prod->status === 'active' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600' }}">
                                     {{ $prod->status }}
                                 </span>
                             </td>
-                            <td class="px-6 py-4 text-right">
+                            <td class="px-5 py-3.5 text-right whitespace-nowrap">
                                 <div class="flex items-center justify-end gap-1.5">
-                                    <a href="{{ route('seller.products.edit', $prod) }}" class="h-8 px-3 rounded-xl bg-slate-100 hover:bg-purple-50 text-slate-700 hover:text-purple-700 font-bold text-xs transition border border-slate-200/80 flex items-center gap-1">
-                                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/></svg>
+                                    <a href="{{ route('seller.products.edit', $prod) }}" class="h-7 px-2.5 rounded-lg bg-slate-100 hover:bg-purple-50 text-slate-700 hover:text-purple-700 font-bold text-xs transition border border-slate-200/80 flex items-center gap-1">
+                                        <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/></svg>
                                         <span>Edit</span>
                                     </a>
                                     <form action="{{ route('seller.products.destroy', $prod) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this product?');" class="inline m-0">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="h-8 w-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs transition border border-rose-200 flex items-center justify-center cursor-pointer active:scale-95" title="Delete Product">
+                                        <button type="submit" class="h-7 w-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs transition border border-rose-200 flex items-center justify-center cursor-pointer active:scale-95" title="Delete Product">
                                             &times;
                                         </button>
                                     </form>
@@ -526,7 +515,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="px-6 py-12 text-center text-slate-400">
+                            <td colspan="5" class="px-6 py-12 text-center text-slate-400">
                                 <div class="w-12 h-12 mx-auto rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 mb-3">
                                     <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.5v15m7.5-7.5h-15"/></svg>
                                 </div>
