@@ -83,7 +83,13 @@ class CustomerDashboardController extends Controller
 
         $order->load(['items.product', 'payments', 'reviews']);
 
-        return view('customer.orders.show', compact('order'));
+        $counts = [
+            'all' => Order::where('customer_id', Auth::id())->count(),
+            'cart' => CartItem::where('user_id', Auth::id())->sum('quantity'),
+            'reviews' => Review::where('user_id', Auth::id())->count(),
+        ];
+
+        return view('customer.orders.show', compact('order', 'counts'));
     }
 
     /**
