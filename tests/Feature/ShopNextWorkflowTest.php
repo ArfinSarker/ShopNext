@@ -602,6 +602,10 @@ class ShopNextWorkflowTest extends TestCase
             'name' => 'RoboVac Ultra AI',
             'category' => $customCatName,
         ]);
+
+        // Cleanup test creations so live DB remains clean
+        \App\Models\Product::where('name', 'Brand New Flagship Smartphone')->orWhere('name', 'RoboVac Ultra AI')->delete();
+        \App\Models\Category::where('name', $customCatName)->delete();
     }
 
     public function test_seller_can_create_category(): void
@@ -620,5 +624,8 @@ class ShopNextWorkflowTest extends TestCase
             'name' => $catName,
             'created_by' => $this->seller->id,
         ]);
+
+        // Cleanup category test creation
+        \App\Models\Category::where('name', $catName)->delete();
     }
 }
