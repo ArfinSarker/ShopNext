@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\CartItem;
 use App\Models\Product;
+use App\Services\CartService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -164,6 +165,10 @@ class CartController extends Controller
     protected function getCartItems(Request $request)
     {
         if (Auth::check()) {
+            if ($request->hasSession()) {
+                CartService::migrateGuestCart(Auth::user(), $request->session()->getId());
+            }
+
             return CartItem::with(['product.seller'])
                 ->where('user_id', Auth::id())
                 ->get();
@@ -171,6 +176,7 @@ class CartController extends Controller
 
         return CartItem::with(['product.seller'])
             ->where('session_id', $request->session()->getId())
+            ->whereNull('user_id')
             ->get();
     }
 
@@ -182,6 +188,6 @@ class CartController extends Controller
             return $query->where('user_id', Auth::id())->first();
         }
 
-        return $query->where('session_id', $request->session()->getId())->first();
+        return $query->where('session_id', $request->session()->getId())->whereNull('user_id')->first();
     }
 }

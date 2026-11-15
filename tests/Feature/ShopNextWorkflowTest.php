@@ -43,8 +43,8 @@ class ShopNextWorkflowTest extends TestCase
         );
 
         $this->customer = User::firstOrCreate(
-            ['email' => 'customer@shopnext.com'],
-            ['name' => 'Arfin Sarker', 'role' => 'customer', 'status' => 'active', 'is_approved' => true, 'password' => Hash::make('secret')]
+            ['email' => 'test.workflow.buyer@shopnext.test'],
+            ['name' => 'Automated Test Buyer', 'role' => 'customer', 'status' => 'active', 'is_approved' => true, 'password' => Hash::make('secret')]
         );
 
         $this->product = Product::firstOrCreate(
@@ -296,5 +296,72 @@ class ShopNextWorkflowTest extends TestCase
         // 6. Restore original settings so tests do not pollute live database storefront
         \App\Models\PlatformSetting::set('site_tagline', 'Your Favorite Retail Shop, Now Online 24/7');
         \App\Models\PlatformSetting::set('contact_phone', '01700000000');
+    }
+
+    public function test_guest_cart_migrates_to_user_on_login_and_persists_across_logout_and_login(): void
+    {
+        // 1. Create a guest cart item with a unique session ID
+        $guestSessionId = 'guest_sess_' . uniqid();
+        \App\Models\CartItem::create([
+            'product_id' => $this->product->id,
+            'quantity' => 3,
+            'session_id' => $guestSessionId,
+            'user_id' => null,
+        ]);
+
+        $this->assertDatabaseHas('cart_items', [
+            'product_id' => $this->product->id,
+            'quantity' => 3,
+            'session_id' => $guestSessionId,
+            'user_id' => null,
+        ]);
+
+        // 2. Perform CartService migration (same as called on login/register)
+        $migratedCount = \App\Services\CartService::migrateGuestCart($this->customer, $guestSessionId);
+        $this->assertEquals(1, $migratedCount);
+
+        // 3. Verify cart item is now transferred to the customer
+        $this->assertDatabaseHas('cart_items', [
+            'product_id' => $this->product->id,
+            'quantity' => 3,
+            'user_id' => $this->customer->id,
+            'session_id' => null,
+        ]);
+
+        // 4. Cart page shows the item for the logged-in customer
+        $cartPage = $this->actingAs($this->customer)->get('/cart');
+        $cartPage->assertStatus(200);
+        $cartPage->assertSee($this->product->name);
+
+        // 5. Checkout page also sees the item without redirecting back to empty cart
+        $checkoutPage = $this->actingAs($this->customer)->get('/checkout');
+        $checkoutPage->assertStatus(200);
+        $checkoutPage->assertSee($this->product->name);
+
+        // 6. Customer logs out
+        $logoutResponse = $this->actingAs($this->customer)->post('/logout');
+        $logoutResponse->assertRedirect('/login');
+
+        // 7. Verify the items REMAIN in database tied to the user account!
+        $this->assertDatabaseHas('cart_items', [
+            'product_id' => $this->product->id,
+            'quantity' => 3,
+            'user_id' => $this->customer->id,
+        ]);
+
+        // 8. Customer logs back in
+        $reLoginResponse = $this->post('/login', [
+            'email' => $this->customer->email,
+            'password' => 'secret',
+        ]);
+        $reLoginResponse->assertRedirect();
+
+        // 9. Verify cart page still has the items!
+        $reCartPage = $this->actingAs($this->customer)->get('/cart');
+        $reCartPage->assertStatus(200);
+        $reCartPage->assertSee($this->product->name);
+
+        // Clean up
+        \App\Models\CartItem::where('user_id', $this->customer->id)->delete();
     }
 }

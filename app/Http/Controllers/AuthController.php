@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\CartService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -17,6 +18,8 @@ class AuthController extends Controller
 
     public function register(Request $request)
     {
+        $previousSessionId = $request->session()->getId();
+
         $rules = [
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
@@ -68,6 +71,10 @@ class AuthController extends Controller
 
         Auth::login($user);
 
+        // Migrate guest cart items to the newly registered customer
+        CartService::migrateGuestCart($user, $previousSessionId);
+        $request->session()->regenerate();
+
         return $this->redirectBasedOnRole($user->role)->with('success', 'Welcome to ShopNext! Your customer account has been created successfully.');
     }
 
@@ -78,6 +85,8 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
+        $previousSessionId = $request->session()->getId();
+
         $credentials = $request->validate([
             'email' => 'required|email',
             'password' => 'required',
@@ -100,6 +109,9 @@ class AuthController extends Controller
                 Auth::logout();
                 return back()->withErrors(['email' => 'Your seller registration was rejected by the administrator.']);
             }
+
+            // Migrate guest cart items to the authenticated user before session regeneration
+            CartService::migrateGuestCart($user, $previousSessionId);
 
             $request->session()->regenerate();
 

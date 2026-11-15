@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Payment;
 use App\Models\Product;
+use App\Services\CartService;
 use App\Services\CommissionService;
 use App\Services\SSLCommerzService;
 use Illuminate\Http\Request;
@@ -31,6 +32,10 @@ class CheckoutController extends Controller
     {
         $isBuyNow = $request->query('buy_now') == 1 && session()->has('buy_now_item');
         $items = collect();
+
+        if (Auth::check() && $request->hasSession()) {
+            CartService::migrateGuestCart(Auth::user(), $request->session()->getId());
+        }
 
         if ($isBuyNow) {
             $buyNowData = session('buy_now_item');
@@ -96,6 +101,10 @@ class CheckoutController extends Controller
 
         $isBuyNow = $request->boolean('is_buy_now') && session()->has('buy_now_item');
         $itemsList = [];
+
+        if (Auth::check() && $request->hasSession()) {
+            CartService::migrateGuestCart(Auth::user(), $request->session()->getId());
+        }
 
         if ($isBuyNow) {
             $buyNowData = session('buy_now_item');

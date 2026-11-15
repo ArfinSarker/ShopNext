@@ -78,12 +78,10 @@
         <!-- Right Section: Search, Cart & Authentication Actions -->
         <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
             @php
-                $globalCartCount = 0;
-                if (auth()->check()) {
-                    $globalCartCount = \App\Models\CartItem::where('user_id', auth()->id())->sum('quantity');
-                } elseif (request()->hasSession()) {
-                    $globalCartCount = \App\Models\CartItem::where('session_id', request()->session()->getId())->sum('quantity');
-                }
+                $globalCartCount = \App\Services\CartService::getCount(
+                    auth()->user(), 
+                    request()->hasSession() ? request()->session()->getId() : null
+                );
             @endphp
 
             <!-- Compact Search Button (Never overflows or displaces nav items) -->
