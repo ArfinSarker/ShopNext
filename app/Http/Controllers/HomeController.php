@@ -56,7 +56,7 @@ class HomeController extends Controller
             $searched = true;
             $cleanNumber = ltrim($query, '#');
 
-            $order = Order::with(['items', 'customer'])
+            $order = Order::with(['items.product', 'customer'])
                 ->where('order_number', $cleanNumber)
                 ->orWhere('order_number', '#' . $cleanNumber)
                 ->orWhere('id', is_numeric($cleanNumber) ? (int)$cleanNumber : null)

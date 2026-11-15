@@ -164,6 +164,9 @@ class ShopNextWorkflowTest extends TestCase
             $showResponse = $this->actingAs($this->customer)->get('/customer/orders/' . $order->id);
             $showResponse->assertStatus(200);
             $showResponse->assertSee(route('products.show', $product));
+            $showResponse->assertSee('Live Order Tracking Timeline');
+            $showResponse->assertSee('Payment &amp; Bill Breakdown', false);
+            $showResponse->assertSee('Delivery Address');
         }
     }
 

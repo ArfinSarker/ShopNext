@@ -3,7 +3,7 @@
 @section('title', 'Order #' . $order->order_number . ' - ShopNext')
 
 @section('content')
-<div class="w-full max-w-6xl mx-auto">
+<div class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
 
     <!-- Top Navigation Hub (Synchronized with Customer Dashboard) -->
     <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-6 sm:mb-8 bg-white/80 backdrop-blur-md p-2 rounded-2xl border border-slate-200/80 shadow-2xs">
@@ -43,103 +43,173 @@
         </a>
     </div>
 
-    <!-- Page Header & Status -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-        <div>
-            <div class="flex items-center gap-2 mb-2">
-                <a href="{{ route('customer.orders') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 hover:text-indigo-600 border border-slate-200/90 text-xs font-bold transition shadow-2xs hover:shadow-xs active:scale-[0.98] group">
-                    <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-600 group-hover:-translate-x-0.5 transition-all" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
-                    </svg>
-                    <span>Back to My Orders</span>
-                </a>
+    <!-- Back Button & Breadcrumb -->
+    <div class="flex items-center justify-between mb-4">
+        <a href="{{ route('customer.orders') }}" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 hover:text-indigo-600 border border-slate-200/90 text-xs font-bold transition shadow-2xs hover:shadow-xs active:scale-[0.98] group">
+            <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-600 group-hover:-translate-x-0.5 transition-all" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+            </svg>
+            <span>Back to My Orders</span>
+        </a>
+
+        <a href="{{ route('orders.track', ['order_number' => $order->order_number]) }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 hover:text-indigo-800 transition group">
+            <svg class="w-3.5 h-3.5 text-indigo-500 group-hover:scale-110 transition-transform" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+            </svg>
+            <span>Track on Live Radar &rarr;</span>
+        </a>
+    </div>
+
+    <!-- Premium Dark Order Header Card -->
+    <div class="rounded-3xl bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 text-white p-6 sm:p-8 shadow-sm border border-slate-800 mb-8 relative overflow-hidden">
+        <!-- Background decorative ambient glow -->
+        <div class="absolute -right-16 -top-16 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div>
+                <div class="flex flex-wrap items-center gap-2 mb-2">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-white/10 text-slate-300 font-mono text-xs font-bold border border-white/10">
+                        <svg class="w-3 h-3 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 8.25h13.5m-13.5 7.5h13.5m-1.5-12l-1.5 16.5m-7.5-16.5l-1.5 16.5" />
+                        </svg>
+                        <span>ORDER ID</span>
+                    </span>
+                    <span class="text-xs text-slate-400">
+                        Placed on {{ $order->created_at->format('M d, Y \a\t h:i A') }}
+                    </span>
+                </div>
+
+                <h1 class="text-2xl sm:text-3xl font-black text-white font-display tracking-tight flex items-center gap-2.5">
+                    <span>#{{ $order->order_number }}</span>
+                </h1>
+
+                <div class="flex flex-wrap items-center gap-3 text-xs text-slate-300 mt-2 font-medium">
+                    <span class="flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                        </svg>
+                        <span>Customer: <strong class="text-white">{{ $order->customer_name }}</strong></span>
+                    </span>
+                    <span>&bull;</span>
+                    <span class="flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5 text-purple-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15A2.25 2.25 0 002.25 6.75v10.5A2.25 2.25 0 004.5 19.5z" />
+                        </svg>
+                        <span>Payment: <strong class="text-white uppercase">{{ $order->payment_method }} ({{ $order->payment_channel ?? 'Standard' }})</strong></span>
+                    </span>
+                </div>
             </div>
 
-            <h1 class="text-2xl sm:text-3xl font-black text-slate-900 font-display tracking-tight">
-                Order #{{ $order->order_number }}
-            </h1>
-            <p class="text-xs sm:text-sm text-slate-500 mt-1 font-medium">
-                Placed on {{ $order->created_at->format('M d, Y \a\t h:i A') }}
-            </p>
-        </div>
+            <!-- Total Amount & Status Badge -->
+            <div class="flex items-center md:items-end justify-between md:justify-center flex-row md:flex-col gap-3 pt-4 md:pt-0 border-t md:border-t-0 border-slate-700/60">
+                <div class="text-left md:text-right">
+                    <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold block">Total Bill</span>
+                    <span class="text-2xl sm:text-3xl font-black text-white font-mono">৳{{ number_format($order->total_amount, 2) }}</span>
+                </div>
 
-        <div class="flex items-center gap-3">
-            @php
-                $statusColors = [
-                    'pending' => 'bg-amber-50 text-amber-700 border border-amber-200',
-                    'payment_verification' => 'bg-indigo-50 text-indigo-700 border border-indigo-200',
-                    'confirmed' => 'bg-emerald-50 text-emerald-700 border border-emerald-200',
-                    'processing' => 'bg-blue-50 text-blue-700 border border-blue-200',
-                    'shipped' => 'bg-purple-50 text-purple-700 border border-purple-200',
-                    'delivered' => 'bg-emerald-600 text-white shadow-sm shadow-emerald-600/30',
-                    'cancelled' => 'bg-rose-50 text-rose-700 border border-rose-200',
-                    'returned_refunded' => 'bg-slate-100 text-slate-700 border border-slate-200',
-                ];
-            @endphp
-            <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider {{ $statusColors[$order->order_status] ?? 'bg-slate-100 text-slate-800' }}">
-                <span class="w-2 h-2 rounded-full {{ in_array($order->order_status, ['confirmed', 'delivered']) ? 'bg-emerald-500' : ($order->order_status === 'cancelled' ? 'bg-rose-500' : 'bg-amber-500') }}"></span>
-                <span>{{ str_replace('_', ' ', $order->order_status) }}</span>
-            </span>
+                @php
+                    $statusConfig = match($order->order_status) {
+                        'pending' => ['badge' => 'bg-amber-500/20 text-amber-300 border border-amber-500/30', 'dot' => 'bg-amber-400'],
+                        'confirmed', 'payment_verification' => ['badge' => 'bg-blue-500/20 text-blue-300 border border-blue-500/30', 'dot' => 'bg-blue-400'],
+                        'processing' => ['badge' => 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30', 'dot' => 'bg-indigo-400'],
+                        'shipped' => ['badge' => 'bg-purple-500/20 text-purple-300 border border-purple-500/30', 'dot' => 'bg-purple-400'],
+                        'delivered' => ['badge' => 'bg-emerald-500 text-white shadow-xs', 'dot' => 'bg-white'],
+                        'cancelled' => ['badge' => 'bg-rose-500/20 text-rose-300 border border-rose-500/30', 'dot' => 'bg-rose-400'],
+                        default => ['badge' => 'bg-slate-500/20 text-slate-300 border border-slate-500/30', 'dot' => 'bg-slate-400'],
+                    };
+                @endphp
+                <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider {{ $statusConfig['badge'] }}">
+                    <span class="w-2 h-2 rounded-full {{ $statusConfig['dot'] }} animate-pulse"></span>
+                    <span>{{ str_replace('_', ' ', $order->order_status) }}</span>
+                </span>
+            </div>
         </div>
     </div>
 
-    <!-- Order Tracking Progress Bar (Section 4.15) -->
+    <!-- Live Order Tracking Stepper Timeline -->
     @if($order->order_status !== 'cancelled')
         @php
-            $steps = ['pending', 'confirmed', 'processing', 'shipped', 'delivered'];
-            $currentIndex = array_search($order->order_status, $steps);
+            $steps = [
+                ['key' => 'pending', 'label' => 'Order Placed', 'desc' => 'Order logged in system'],
+                ['key' => 'confirmed', 'label' => 'Confirmed', 'desc' => 'Stock & payment verified'],
+                ['key' => 'processing', 'label' => 'Packing', 'desc' => 'Packed at verified shop'],
+                ['key' => 'shipped', 'label' => 'In Transit', 'desc' => 'Handed over to courier'],
+                ['key' => 'delivered', 'label' => 'Delivered', 'desc' => 'Delivered to doorstep'],
+            ];
+            $stepKeys = array_column($steps, 'key');
+            $currentIndex = array_search($order->order_status, $stepKeys);
             if ($currentIndex === false) {
-                $currentIndex = 1; // default to confirmed if payment_verification
+                $currentIndex = ($order->order_status === 'payment_verification') ? 1 : 0;
             }
         @endphp
         <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-2xs mb-8">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-6 flex items-center gap-2">
-                <svg class="w-4 h-4 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.125-.504 1.125-1.125V14.25m-18 0h18" />
-                </svg>
-                <span>Live Order Tracking Timeline</span>
-            </h3>
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                    <svg class="w-4 h-4 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                    <span>Live Order Tracking Timeline</span>
+                </h3>
+                <span class="text-[11px] font-bold text-indigo-600 bg-indigo-50 border border-indigo-100 px-3 py-1 rounded-full">
+                    Step {{ $currentIndex + 1 }} of {{ count($steps) }} &bull; {{ $steps[$currentIndex]['label'] }}
+                </span>
+            </div>
 
-            <div class="relative flex items-center justify-between px-2 sm:px-6">
-                <!-- Background track -->
-                <div class="absolute left-6 right-6 top-4 sm:top-5 h-1 bg-slate-100 -z-0"></div>
-                <div class="absolute left-6 top-4 sm:top-5 h-1 bg-gradient-to-r from-indigo-600 via-indigo-600 to-purple-600 transition-all duration-500 -z-0" 
-                     style="width: calc({{ ($currentIndex / (count($steps) - 1)) * 100 }}% - 24px);"></div>
+            <!-- Stepper Bar -->
+            <div class="relative py-4 px-2 sm:px-6">
+                <!-- Background Track Line -->
+                <div class="absolute left-6 right-6 top-8 sm:top-9 h-1 bg-slate-100 -z-0"></div>
+                <!-- Active Filled Track Line -->
+                <div class="absolute left-6 top-8 sm:top-9 h-1 bg-gradient-to-r from-indigo-600 via-indigo-600 to-purple-600 transition-all duration-700 -z-0" 
+                     style="width: calc({{ count($steps) > 1 ? ($currentIndex / (count($steps) - 1)) * 100 : 0 }}% - 24px);"></div>
 
-                @foreach($steps as $idx => $step)
-                    @php $isDone = $idx <= $currentIndex; @endphp
-                    <div class="relative z-10 flex flex-col items-center">
-                        <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-2xl flex items-center justify-center text-xs font-black transition-all duration-200 {{ $isDone ? 'bg-gradient-to-br from-indigo-600 to-purple-600 text-white shadow-md shadow-indigo-600/30' : 'bg-slate-100 text-slate-400 border border-slate-200/80' }}">
-                            @if($idx < $currentIndex)
-                                <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-                                </svg>
-                            @else 
-                                <span>{{ $idx + 1 }}</span>
-                            @endif
+                <div class="relative z-10 grid grid-cols-5 gap-2">
+                    @foreach($steps as $idx => $step)
+                        @php
+                            $isComplete = $idx <= $currentIndex;
+                            $isCurrent = $idx === $currentIndex;
+                        @endphp
+                        <div class="flex flex-col items-center text-center">
+                            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-2xl flex items-center justify-center text-xs font-black transition-all duration-200 {{ $isComplete ? 'bg-gradient-to-br from-indigo-600 to-purple-600 text-white shadow-md shadow-indigo-600/30 ring-4 ring-indigo-100' : 'bg-slate-100 text-slate-400 border border-slate-200/80' }}">
+                                @if($idx < $currentIndex)
+                                    <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                                    </svg>
+                                @else
+                                    <span>{{ $idx + 1 }}</span>
+                                @endif
+                            </div>
+                            <span class="text-xs font-bold mt-2.5 {{ $isCurrent ? 'text-indigo-600 font-black' : ($isComplete ? 'text-slate-900 font-extrabold' : 'text-slate-400') }}">
+                                {{ $step['label'] }}
+                            </span>
+                            <span class="text-[10px] text-slate-400 mt-0.5 hidden sm:block">
+                                {{ $step['desc'] }}
+                            </span>
                         </div>
-                        <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider mt-2.5 {{ $isDone ? 'text-indigo-600 font-black' : 'text-slate-400' }}">
-                            {{ ucfirst($step) }}
-                        </span>
-                    </div>
-                @endforeach
+                    @endforeach
+                </div>
             </div>
 
             @if($order->tracking_notes)
                 <div class="mt-8 p-4 rounded-2xl bg-indigo-50/70 border border-indigo-100 text-xs text-indigo-900 flex items-start gap-3">
-                    <div class="w-6 h-6 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0">
-                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
+                    <div class="w-7 h-7 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-2xs">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+                        </svg>
                     </div>
                     <div>
-                        <div class="font-bold text-slate-900">Courier Tracking Updates:</div>
-                        <p class="mt-0.5 text-slate-600 font-medium">{{ $order->tracking_notes }}</p>
+                        <div class="font-extrabold text-slate-900">Live Courier Dispatch Note:</div>
+                        <p class="mt-0.5 font-medium text-slate-700 leading-relaxed">{{ $order->tracking_notes }}</p>
                     </div>
                 </div>
             @endif
         </div>
     @else
+        <!-- Order Cancelled Banner -->
         <div class="bg-rose-50 border border-rose-200 rounded-3xl p-6 mb-8 text-rose-900 shadow-2xs">
-            <div class="flex items-center gap-2 font-bold text-sm mb-1">
+            <div class="flex items-center gap-2 font-extrabold text-sm mb-1 text-rose-800">
                 <svg class="w-5 h-5 text-rose-600" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                 </svg>
@@ -147,9 +217,10 @@
             </div>
             <p class="text-xs text-rose-700 font-medium">Reason: {{ $order->cancellation_reason ?? 'Cancelled by customer' }}</p>
             @if($order->refund_amount > 0)
-                <p class="text-xs font-bold text-rose-800 mt-2">
-                    Refund Amount: ৳{{ number_format($order->refund_amount, 2) }} (Status: {{ ucfirst($order->refund_status) }}). Delivery charge of ৳{{ number_format($order->delivery_charge, 2) }} was excluded per platform policy.
-                </p>
+                <div class="mt-3 p-3 rounded-2xl bg-white border border-rose-200 text-xs font-bold text-rose-900 flex items-center gap-2">
+                    <svg class="w-4 h-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span>Refund Amount: ৳{{ number_format($order->refund_amount, 2) }} (Status: {{ ucfirst($order->refund_status) }}). Delivery charge of ৳{{ number_format($order->delivery_charge, 2) }} was excluded per platform policy.</span>
+                </div>
             @endif
         </div>
     @endif
@@ -161,12 +232,15 @@
             <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-2xs">
                 <div class="flex items-center justify-between pb-5 border-b border-slate-100 mb-6">
                     <div>
-                        <h2 class="text-lg font-black text-slate-900 font-display">
-                            Ordered Products ({{ $order->items->count() }})
+                        <h2 class="text-lg font-black text-slate-900 font-display flex items-center gap-2">
+                            <span>Ordered Products</span>
+                            <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
+                                {{ $order->items->count() }}
+                            </span>
                         </h2>
-                        <p class="text-xs text-slate-500 font-medium mt-0.5">Click any product image or title to view full item specifications</p>
+                        <p class="text-xs text-slate-500 font-medium mt-0.5">Click any product image or title to view item specifications</p>
                     </div>
-                    <span class="px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">
+                    <span class="px-3 py-1 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">
                         {{ $order->items->sum('quantity') }} Total Units
                     </span>
                 </div>
@@ -178,7 +252,7 @@
                             $productUrl = $item->product ? route('products.show', $item->product) : route('products.show', $item->product_id);
                         @endphp
                         
-                        <div class="p-4 rounded-2xl bg-slate-50/70 hover:bg-indigo-50/40 border border-slate-100 hover:border-indigo-200 transition-all duration-200 group">
+                        <div class="p-4 sm:p-5 rounded-2xl bg-slate-50/70 hover:bg-indigo-50/30 border border-slate-200/80 hover:border-indigo-200 transition-all duration-200 group">
                             <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                                 
                                 <!-- Product Clickable Area (Image + Info) -->
@@ -213,7 +287,7 @@
 
                                 <!-- Price & Action Button -->
                                 <div class="text-right sm:self-center shrink-0 flex sm:flex-col items-center sm:items-end justify-between sm:justify-center w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
-                                    <div class="text-base sm:text-lg font-black text-indigo-600">
+                                    <div class="text-base sm:text-lg font-black text-indigo-600 font-mono">
                                         ৳{{ number_format($item->subtotal, 2) }}
                                     </div>
                                     <a href="{{ $productUrl }}" class="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 hover:text-indigo-800 transition-colors mt-1 group-hover:underline">
@@ -225,7 +299,7 @@
                                 </div>
                             </div>
 
-                            <!-- Review & Rating Section for Delivered Orders (Section 4.16) -->
+                            <!-- Review & Rating Section for Delivered Orders -->
                             @if($order->order_status === 'delivered')
                                 @php
                                     $existingReview = $order->reviews->where('product_id', $item->product_id)->first();
@@ -281,50 +355,58 @@
         <!-- Right Column: Bill Breakdown & Delivery Address (1 Col) -->
         <div class="lg:col-span-1 space-y-6">
             
-            <!-- Financial Details Card (Section 4.10) -->
+            <!-- Financial Details Card -->
             <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs">
-                <h3 class="text-base font-black text-slate-900 font-display pb-3 border-b border-slate-100">
-                    Payment &amp; Bill Breakdown
+                <h3 class="text-base font-black text-slate-900 font-display pb-3 border-b border-slate-100 flex items-center gap-2">
+                    <svg class="w-4 h-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15A2.25 2.25 0 002.25 6.75v10.5A2.25 2.25 0 004.5 19.5z" />
+                    </svg>
+                    <span>Payment &amp; Bill Breakdown</span>
                 </h3>
 
                 <div class="space-y-3 py-4 text-xs font-semibold text-slate-600 border-b border-slate-100">
                     <div class="flex justify-between items-center">
                         <span class="text-slate-500">Product Subtotal</span>
-                        <span class="text-slate-900 font-bold">৳{{ number_format($order->subtotal, 2) }}</span>
+                        <span class="text-slate-900 font-bold font-mono">৳{{ number_format($order->subtotal, 2) }}</span>
                     </div>
                     <div class="flex justify-between items-center">
                         <span class="text-slate-500">Delivery Charge</span>
-                        <span class="text-slate-900 font-bold">৳{{ number_format($order->delivery_charge, 2) }}</span>
+                        <span class="text-slate-900 font-bold font-mono">৳{{ number_format($order->delivery_charge, 2) }}</span>
                     </div>
                     @if($order->discount_amount > 0)
                         <div class="flex justify-between items-center text-emerald-600">
                             <span>Discount Voucher</span>
-                            <span class="font-bold">-৳{{ number_format($order->discount_amount, 2) }}</span>
+                            <span class="font-bold font-mono">-৳{{ number_format($order->discount_amount, 2) }}</span>
                         </div>
                     @endif
                     <div class="flex justify-between items-center text-base font-black text-slate-900 pt-3 border-t border-slate-100">
                         <span>Total Amount</span>
-                        <span class="text-indigo-600 text-lg">৳{{ number_format($order->total_amount, 2) }}</span>
+                        <span class="text-indigo-600 text-lg font-mono">৳{{ number_format($order->total_amount, 2) }}</span>
                     </div>
                 </div>
 
                 <div class="space-y-2.5 py-4 text-xs">
                     <div class="flex justify-between items-center">
                         <span class="text-slate-400 font-medium">Payment Method:</span>
-                        <span class="font-bold uppercase text-slate-800 px-2 py-0.5 rounded-lg bg-slate-100">{{ $order->payment_method }}</span>
+                        <span class="font-bold uppercase text-slate-800 px-2.5 py-0.5 rounded-lg bg-slate-100">{{ $order->payment_method }}</span>
                     </div>
                     <div class="flex justify-between items-center">
                         <span class="text-slate-400 font-medium">Channel / Card:</span>
-                        <span class="font-bold text-slate-800">{{ $order->payment_channel ?? 'Advance Fee' }}</span>
+                        <span class="font-bold text-slate-800">{{ $order->payment_channel ?? 'Standard COD / Wallet' }}</span>
                     </div>
                     <div class="flex justify-between items-center">
                         <span class="text-slate-400 font-medium">Advance Paid:</span>
-                        <span class="font-bold text-emerald-600">৳{{ number_format($order->advance_paid, 2) }}</span>
+                        <span class="font-bold text-emerald-600 font-mono">৳{{ number_format($order->advance_paid, 2) }}</span>
                     </div>
                     @if($order->due_amount > 0)
-                        <div class="flex justify-between items-center p-3 rounded-2xl bg-amber-50/80 border border-amber-200/80 text-amber-950 font-bold mt-2">
-                            <span>Amount Due on Delivery:</span>
-                            <span class="text-sm font-black">৳{{ number_format($order->due_amount, 2) }}</span>
+                        <div class="flex justify-between items-center p-3 rounded-2xl bg-amber-50 border border-amber-200/80 text-amber-950 font-bold mt-2 shadow-2xs">
+                            <span class="text-xs">Amount Due on Delivery:</span>
+                            <span class="text-sm font-black font-mono">৳{{ number_format($order->due_amount, 2) }}</span>
+                        </div>
+                    @else
+                        <div class="flex justify-between items-center p-3 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-emerald-950 font-bold mt-2 shadow-2xs">
+                            <span class="text-xs">Payment Status:</span>
+                            <span class="text-xs font-black uppercase text-emerald-700">Fully Paid</span>
                         </div>
                     @endif
                 </div>
@@ -352,20 +434,50 @@
                     </svg>
                     <span>Delivery Address</span>
                 </h3>
-                <div class="text-xs text-slate-600 space-y-2 mt-4">
-                    <div class="font-extrabold text-slate-900 text-sm">{{ $order->customer_name }}</div>
-                    <div class="leading-relaxed">{{ $order->shipping_address }}</div>
-                    <div>{{ $order->shipping_city }} @if($order->shipping_postal_code) - {{ $order->shipping_postal_code }} @endif</div>
+                <div class="text-xs text-slate-600 space-y-2.5 mt-4">
+                    <div class="font-extrabold text-slate-900 text-sm flex items-center gap-2">
+                        <span>{{ $order->customer_name }}</span>
+                        <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold">Recipient</span>
+                    </div>
+                    <div class="leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100 text-slate-700">
+                        {{ $order->shipping_address }}
+                    </div>
+                    <div class="text-slate-700 font-medium">
+                        {{ $order->shipping_city }} @if($order->shipping_postal_code) &bull; Postal Code: {{ $order->shipping_postal_code }} @endif
+                    </div>
                     <div class="pt-2 border-t border-slate-100 space-y-1.5">
                         <div class="flex items-center gap-2 text-slate-500">
                             <span>Phone:</span>
-                            <strong class="text-slate-800">{{ $order->customer_phone }}</strong>
+                            <strong class="text-slate-800 font-mono">{{ $order->customer_phone }}</strong>
                         </div>
                         <div class="flex items-center gap-2 text-slate-500">
                             <span>Email:</span>
                             <strong class="text-slate-800">{{ $order->customer_email }}</strong>
                         </div>
                     </div>
+                </div>
+            </div>
+
+            <!-- Need Assistance Card -->
+            <div class="rounded-3xl p-5 bg-gradient-to-br from-indigo-50/60 to-purple-50/60 border border-indigo-100/80 shadow-2xs">
+                <div class="flex items-center gap-2.5 mb-2">
+                    <div class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0">
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z" />
+                        </svg>
+                    </div>
+                    <span class="text-xs font-black text-slate-900">Need Help with this Order?</span>
+                </div>
+                <p class="text-[11px] text-slate-600 leading-relaxed mb-3">
+                    Have questions about package delivery or need to update shipping instructions?
+                </p>
+                <div class="flex items-center gap-2">
+                    <a href="{{ route('orders.track', ['order_number' => $order->order_number]) }}" class="flex-1 py-2 px-3 rounded-xl bg-white hover:bg-indigo-600 hover:text-white text-indigo-700 text-xs font-bold text-center border border-indigo-200 transition-all shadow-2xs">
+                        Public Tracker
+                    </a>
+                    <a href="mailto:support@shopnext.com" class="flex-1 py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold text-center transition-all shadow-2xs">
+                        Contact Support
+                    </a>
                 </div>
             </div>
 
