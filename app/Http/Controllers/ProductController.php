@@ -28,7 +28,12 @@ class ProductController extends Controller
         if ($scope === 'my' && Auth::check()) {
             $query->where('seller_id', Auth::id());
         } elseif ($sellerFilter) {
-            $query->where('seller_id', $sellerFilter);
+            $query->where(function ($q) use ($sellerFilter) {
+                $q->where('seller_id', $sellerFilter)
+                  ->orWhereHas('seller', function ($sq) use ($sellerFilter) {
+                      $sq->where('store_slug', $sellerFilter);
+                  });
+            });
         }
 
         if ($category && $category !== 'All') {

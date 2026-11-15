@@ -309,27 +309,77 @@
             </div>
 
             <!-- Store Public Info Card -->
-            <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs">
-                <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-2">
-                    <svg class="w-4 h-4 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
-                    <span>Storefront Public Presence</span>
-                </h3>
-                <div class="space-y-3 text-xs text-slate-600">
+            <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs group">
+                <div class="flex items-center justify-between pb-3.5 mb-3.5 border-b border-slate-100">
+                    <h3 class="text-xs font-black uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                        <div class="w-6 h-6 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+                        </div>
+                        <span>Storefront Public Presence</span>
+                    </h3>
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span>Live</span>
+                    </span>
+                </div>
+
+                <div class="space-y-3.5 text-xs text-slate-600">
                     <div>
-                        <span class="text-slate-400 block text-[10px] uppercase font-bold">Public Store Slug:</span>
-                        <code class="text-purple-700 font-mono font-bold">{{ $seller->store_slug ?? 'N/A' }}</code>
+                        <span class="text-slate-400 block text-[10px] uppercase font-bold tracking-wider">Public Store Slug</span>
+                        <div class="flex items-center gap-2 mt-1">
+                            <code class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-indigo-600 font-mono font-bold text-xs">
+                                {{ $seller->store_slug ?? Str::slug($seller->store_name ?? $seller->name) }}
+                            </code>
+                            <button 
+                                type="button" 
+                                onclick="copyStoreUrl('{{ route('products.index', ['seller' => $seller->id]) }}', this)" 
+                                class="text-[11px] font-bold text-slate-500 hover:text-indigo-600 transition-colors duration-200 cursor-pointer flex items-center gap-1"
+                                title="Copy Storefront URL"
+                            >
+                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.849A2.25 2.25 0 0118 6v12a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18V6A2.25 2.25 0 016 3.75h1.5m9 0.099h-9m9 0A2.25 2.25 0 0015 3h-6a2.25 2.25 0 00-2.25.849M9 9h6m-6 3h6m-6 3h3"/></svg>
+                                <span class="copy-text">Copy Link</span>
+                            </button>
+                        </div>
                     </div>
+
                     <div>
-                        <span class="text-slate-400 block text-[10px] uppercase font-bold">Total Platform Earnings:</span>
-                        <strong class="text-slate-900 font-mono text-sm">৳{{ number_format($totalEarnings, 2) }}</strong>
+                        <span class="text-slate-400 block text-[10px] uppercase font-bold tracking-wider">Total Platform Net Earnings</span>
+                        <div class="text-slate-900 font-mono font-black text-base mt-0.5 text-emerald-600 flex items-baseline gap-0.5">
+                            <span class="text-xs text-emerald-500 font-bold select-none">৳</span>
+                            <span>{{ number_format($totalEarnings, 2) }}</span>
+                        </div>
                     </div>
-                    <div class="pt-2 border-t border-slate-100">
-                        <a href="{{ route('products.index') }}" class="w-full py-2 px-3 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-bold text-center block transition">
-                            View Live Marketplace &rarr;
+
+                    <div class="pt-3 border-t border-slate-100 space-y-2">
+                        <!-- Primary Live Storefront Link with Smooth Transition -->
+                        <a 
+                            href="{{ route('products.index', ['seller' => $seller->id]) }}" 
+                            class="group/btn w-full py-2.5 px-4 rounded-xl bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white text-xs font-bold text-center flex items-center justify-center gap-2 border border-indigo-200/80 hover:border-indigo-600 shadow-2xs hover:shadow-md transition-all duration-300 ease-out hover:scale-[1.02] active:scale-[0.98]"
+                        >
+                            <span>View Live Marketplace</span>
+                            <svg class="w-4 h-4 transform group-hover/btn:translate-x-1 transition-transform duration-300 ease-out" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                            </svg>
                         </a>
+
+                        <p class="text-[10px] text-slate-400 text-center">
+                            Opens your live catalog as seen by marketplace customers
+                        </p>
                     </div>
                 </div>
             </div>
+
+            <script>
+                function copyStoreUrl(url, btn) {
+                    navigator.clipboard.writeText(url).then(() => {
+                        const textSpan = btn.querySelector('.copy-text');
+                        if (textSpan) {
+                            textSpan.textContent = 'Copied!';
+                            setTimeout(() => { textSpan.textContent = 'Copy Link'; }, 2000);
+                        }
+                    });
+                }
+            </script>
 
         </div>
     </div>
