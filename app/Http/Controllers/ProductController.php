@@ -120,10 +120,16 @@ class ProductController extends Controller
             'sizes' => 'nullable|string',
             'image_url' => 'nullable|string|max:1000',
             'gallery_urls' => 'nullable|string',
-            'image_files' => 'nullable|array',
-            'image_files.*' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:10240',
+            'image_files' => 'nullable',
+            'image_files.*' => 'nullable|file|mimes:jpeg,png,jpg,webp,gif,jfif,avif,svg|max:51200',
+            'image_file' => 'nullable|file|mimes:jpeg,png,jpg,webp,gif,jfif,avif,svg|max:51200',
+            'image' => 'nullable|file|mimes:jpeg,png,jpg,webp,gif,jfif,avif,svg|max:51200',
             'status' => 'required|in:active,draft,out_of_stock',
             'is_featured' => 'nullable|boolean',
+        ], [
+            'image_files.*.max' => 'Each uploaded image must not exceed 50MB.',
+            'image_files.*.mimes' => 'Images must be in JPG, PNG, WebP, GIF, or AVIF format.',
+            'image_files.*.file' => 'One of the selected files is invalid or corrupt.',
         ]);
 
         // Auto link or create Category if not exists
@@ -148,14 +154,28 @@ class ProductController extends Controller
         $images = [];
 
         if ($request->hasFile('image_files')) {
-            foreach ($request->file('image_files') as $file) {
+            $files = $request->file('image_files');
+            if (!is_array($files)) {
+                $files = [$files];
+            }
+            foreach ($files as $file) {
                 if ($file && $file->isValid()) {
                     $path = $file->store('products', 'public');
                     $images[] = '/storage/' . $path;
                 }
             }
-        } elseif ($request->hasFile('image_file')) {
+        }
+
+        if ($request->hasFile('image_file')) {
             $file = $request->file('image_file');
+            if ($file && $file->isValid()) {
+                $path = $file->store('products', 'public');
+                $images[] = '/storage/' . $path;
+            }
+        }
+
+        if ($request->hasFile('image')) {
+            $file = $request->file('image');
             if ($file && $file->isValid()) {
                 $path = $file->store('products', 'public');
                 $images[] = '/storage/' . $path;
@@ -251,10 +271,16 @@ class ProductController extends Controller
             'sizes' => 'nullable|string',
             'image_url' => 'nullable|string|max:1000',
             'gallery_urls' => 'nullable|string',
-            'image_files' => 'nullable|array',
-            'image_files.*' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:10240',
+            'image_files' => 'nullable',
+            'image_files.*' => 'nullable|file|mimes:jpeg,png,jpg,webp,gif,jfif,avif,svg|max:51200',
+            'image_file' => 'nullable|file|mimes:jpeg,png,jpg,webp,gif,jfif,avif,svg|max:51200',
+            'image' => 'nullable|file|mimes:jpeg,png,jpg,webp,gif,jfif,avif,svg|max:51200',
             'status' => 'required|in:active,draft,out_of_stock',
             'is_featured' => 'nullable|boolean',
+        ], [
+            'image_files.*.max' => 'Each uploaded image must not exceed 50MB.',
+            'image_files.*.mimes' => 'Images must be in JPG, PNG, WebP, GIF, or AVIF format.',
+            'image_files.*.file' => 'One of the selected files is invalid or corrupt.',
         ]);
 
         $validated['is_featured'] = $request->boolean('is_featured');
@@ -265,14 +291,28 @@ class ProductController extends Controller
         $newImages = [];
 
         if ($request->hasFile('image_files')) {
-            foreach ($request->file('image_files') as $file) {
+            $files = $request->file('image_files');
+            if (!is_array($files)) {
+                $files = [$files];
+            }
+            foreach ($files as $file) {
                 if ($file && $file->isValid()) {
                     $path = $file->store('products', 'public');
                     $newImages[] = '/storage/' . $path;
                 }
             }
-        } elseif ($request->hasFile('image_file')) {
+        }
+
+        if ($request->hasFile('image_file')) {
             $file = $request->file('image_file');
+            if ($file && $file->isValid()) {
+                $path = $file->store('products', 'public');
+                $newImages[] = '/storage/' . $path;
+            }
+        }
+
+        if ($request->hasFile('image')) {
+            $file = $request->file('image');
             if ($file && $file->isValid()) {
                 $path = $file->store('products', 'public');
                 $newImages[] = '/storage/' . $path;
