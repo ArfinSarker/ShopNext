@@ -4,11 +4,11 @@
 
 @section('content')
 <div class="w-full">
+    <!-- Unified Admin Navigation Hub -->
+    @include('partials.admin-nav')
+
     <div class="flex items-center justify-between mb-8">
         <div>
-            <div class="text-xs font-bold text-slate-500 mb-1">
-                <a href="{{ route('admin.dashboard') }}" class="hover:text-indigo-600"><svg class="w-4 h-4 inline-block mr-1 -mt-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" /></svg>Back to Admin Dashboard</a>
-            </div>
             <h1 class="text-2xl sm:text-3xl font-black text-slate-900 font-display">Marketplace Orders</h1>
             <p class="text-xs sm:text-sm text-slate-500 mt-1">Monitor, verify payments, and update lifecycle status for all customer orders</p>
         </div>

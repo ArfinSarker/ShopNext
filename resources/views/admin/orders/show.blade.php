@@ -4,6 +4,9 @@
 
 @section('content')
 <div class="w-full">
+    <!-- Unified Admin Navigation Hub -->
+    @include('partials.admin-nav')
+
     <div class="flex items-center justify-between mb-8">
         <div>
             <div class="text-xs font-bold text-slate-500 mb-1">
