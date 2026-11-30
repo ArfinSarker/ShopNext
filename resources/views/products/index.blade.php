@@ -42,7 +42,7 @@
 
     <!-- Filters, Search & Sort Toolbar (Section 4.4) -->
     <div id="catalog-toolbar" class="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs mb-8 scroll-mt-24">
-        <form id="catalogFilterForm" method="GET" action="{{ route('products.index') }}#catalog-toolbar" class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+        <form id="catalogFilterForm" method="GET" action="{{ route('products.index') }}" class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
             <input type="hidden" name="scope" id="catalogScopeInput" value="{{ request('scope', 'all') }}">
 
             <!-- Search Input (Section 4.4 Item 3) -->
@@ -288,15 +288,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const searchInput = document.getElementById('catalogSearchInput');
     const scopeInput = document.getElementById('catalogScopeInput');
 
-    // On page load with filter parameters, smoothly align with the catalog toolbar
-    if (window.location.hash === '#catalog-toolbar' || (window.location.search && !sessionStorage.getItem('suppressCatalogScroll'))) {
-        const toolbar = document.getElementById('catalog-toolbar');
-        if (toolbar) {
-            setTimeout(() => {
-                toolbar.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }, 120);
-        }
-    }
+
 
     // Live Scope (All vs My Products) Switcher
     window.setCatalogScope = function (e, scopeVal) {

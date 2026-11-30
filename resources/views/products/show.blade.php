@@ -32,15 +32,22 @@
                     $hasMultipleImages = count($allProductImages) > 1;
                 @endphp
                 
-                <div class="relative w-full aspect-square rounded-3xl bg-slate-100 overflow-hidden border border-slate-200/90 shadow-2xs group/slider" id="productImageSliderContainer">
-                    <!-- Main Product Image Display -->
-                    <img 
-                        id="mainProductImage"
-                        src="{{ $allProductImages[0] }}" 
-                        alt="{{ $product->name }}" 
-                        class="w-full h-full object-cover transition-opacity duration-300 cursor-zoom-in"
-                        onclick="openImageZoom(currentImageIndex)"
-                    >
+                <div class="relative w-full aspect-square rounded-3xl bg-slate-50 overflow-hidden border border-slate-200/90 shadow-sm group/slider" id="productImageSliderContainer">
+                    <!-- Smooth Sliding Track -->
+                    <div id="productSliderTrack" class="flex h-full w-full transition-transform duration-500 ease-out will-change-transform select-none">
+                        @foreach($allProductImages as $idx => $imgSrc)
+                            <div class="w-full h-full shrink-0 relative flex items-center justify-center p-3 bg-gradient-to-b from-slate-50 via-white to-slate-50/60">
+                                <img 
+                                    src="{{ $imgSrc }}" 
+                                    alt="{{ $product->name }} - View {{ $idx + 1 }}" 
+                                    class="max-w-full max-h-full object-contain cursor-zoom-in drop-shadow-xs transition-transform duration-300 hover:scale-[1.02]"
+                                    onclick="openImageZoom({{ $idx }})"
+                                    loading="{{ $idx === 0 ? 'eager' : 'lazy' }}"
+                                    draggable="false"
+                                >
+                            </div>
+                        @endforeach
+                    </div>
                     
                     <!-- Floating Badges -->
                     <div class="absolute top-4 left-4 flex flex-col gap-2 z-10 pointer-events-none">
@@ -60,11 +67,12 @@
                     <!-- Availability Status (Section 4.5 Item 9) -->
                     <div class="absolute top-4 right-4 z-10 pointer-events-none">
                         @if($product->isAvailable())
-                            <span class="px-3 py-1 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-md">
-                                ● In Stock ({{ $product->stock }} {{ Str::plural($product->unit, $product->stock) }})
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600/95 backdrop-blur-md text-white text-xs font-bold shadow-md">
+                                <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+                                <span>In Stock ({{ $product->stock }} {{ Str::plural($product->unit, $product->stock) }})</span>
                             </span>
                         @else
-                            <span class="px-3 py-1 rounded-xl bg-slate-900 text-rose-300 text-xs font-bold shadow-md">
+                            <span class="px-3 py-1.5 rounded-xl bg-slate-900/90 backdrop-blur-md text-rose-300 text-xs font-bold shadow-md">
                                 Out of Stock
                             </span>
                         @endif
@@ -74,7 +82,7 @@
                     <button 
                         type="button" 
                         onclick="openImageZoom(currentImageIndex)" 
-                        class="absolute bottom-4 right-4 z-10 h-9 px-3 rounded-xl bg-white/90 hover:bg-white text-slate-800 text-xs font-bold shadow-md backdrop-blur-md border border-slate-200 flex items-center gap-1.5 transition-all hover:scale-105 cursor-pointer"
+                        class="absolute bottom-4 right-4 z-20 h-9 px-3.5 rounded-full bg-white/95 hover:bg-white text-slate-800 text-xs font-bold shadow-md backdrop-blur-md border border-slate-200/90 flex items-center gap-1.5 transition-all hover:scale-105 active:scale-95 cursor-pointer"
                         title="Click to Zoom Fullscreen"
                     >
                         <svg class="w-4 h-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
@@ -89,7 +97,7 @@
                         <button 
                             type="button" 
                             onclick="prevSlide()" 
-                            class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-slate-800 shadow-md backdrop-blur-md flex items-center justify-center transition-all opacity-80 hover:opacity-100 hover:scale-110 z-10 cursor-pointer"
+                            class="absolute left-3.5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-slate-800 shadow-md backdrop-blur-md flex items-center justify-center transition-all opacity-85 hover:opacity-100 hover:scale-110 active:scale-95 z-20 cursor-pointer border border-slate-200/80"
                             title="Previous Image"
                         >
                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
@@ -101,7 +109,7 @@
                         <button 
                             type="button" 
                             onclick="nextSlide()" 
-                            class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-slate-800 shadow-md backdrop-blur-md flex items-center justify-center transition-all opacity-80 hover:opacity-100 hover:scale-110 z-10 cursor-pointer"
+                            class="absolute right-3.5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-slate-800 shadow-md backdrop-blur-md flex items-center justify-center transition-all opacity-85 hover:opacity-100 hover:scale-110 active:scale-95 z-20 cursor-pointer border border-slate-200/80"
                             title="Next Image"
                         >
                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
@@ -110,28 +118,34 @@
                         </button>
 
                         <!-- Slide Counter Indicator -->
-                        <div class="absolute bottom-4 left-4 z-10 bg-slate-900/75 backdrop-blur-md text-white px-2.5 py-1 rounded-full text-[11px] font-bold flex items-center gap-1 shadow-sm">
-                            <span id="sliderCurrentNum">1</span>
-                            <span>/</span>
-                            <span>{{ count($allProductImages) }}</span>
+                        <div class="absolute bottom-4 left-4 z-20 bg-slate-900/80 backdrop-blur-md text-white px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 shadow-md border border-white/10">
+                            <span id="sliderCurrentNum" class="font-extrabold text-white">1</span>
+                            <span class="text-slate-400">/</span>
+                            <span class="text-slate-300">{{ count($allProductImages) }}</span>
                         </div>
                     @endif
                 </div>
 
                 <!-- Multiple Images Thumbnails Strip -->
                 @if($hasMultipleImages)
-                    <div class="flex items-center gap-2.5 overflow-x-auto pb-1 scrollbar-thin">
-                        @foreach($allProductImages as $idx => $imgSrc)
-                            <button 
-                                type="button" 
-                                onclick="goToSlide({{ $idx }})" 
-                                class="thumb-btn w-16 h-16 sm:w-18 sm:h-18 rounded-2xl overflow-hidden border-2 transition-all shrink-0 cursor-pointer {{ $idx === 0 ? 'border-indigo-600 shadow-xs scale-105 ring-2 ring-indigo-500/20' : 'border-slate-200 opacity-60 hover:opacity-100 hover:border-slate-400' }}"
-                                data-index="{{ $idx }}"
-                                title="View Image {{ $idx + 1 }}"
-                            >
-                                <img src="{{ $imgSrc }}" alt="{{ $product->name }} Thumbnail {{ $idx + 1 }}" class="w-full h-full object-cover">
-                            </button>
-                        @endforeach
+                    <div class="relative w-full">
+                        <div 
+                            id="thumbnailStripContainer" 
+                            class="flex items-center gap-2.5 overflow-x-auto py-2 px-1 scroll-smooth no-scrollbar"
+                            style="scrollbar-width: none; -ms-overflow-style: none;"
+                        >
+                            @foreach($allProductImages as $idx => $imgSrc)
+                                <button 
+                                    type="button" 
+                                    onclick="goToSlide({{ $idx }})" 
+                                    class="thumb-btn relative w-16 h-16 sm:w-18 sm:h-18 rounded-2xl overflow-hidden border-2 transition-all duration-200 shrink-0 cursor-pointer bg-slate-50 flex items-center justify-center p-1.5 {{ $idx === 0 ? 'border-indigo-600 shadow-md ring-4 ring-indigo-500/20 scale-105 opacity-100' : 'border-slate-200/90 opacity-60 hover:opacity-100 hover:border-slate-300' }}"
+                                    data-index="{{ $idx }}"
+                                    title="View Image {{ $idx + 1 }}"
+                                >
+                                    <img src="{{ $imgSrc }}" alt="{{ $product->name }} Thumbnail {{ $idx + 1 }}" class="w-full h-full object-contain pointer-events-none select-none">
+                                </button>
+                            @endforeach
+                        </div>
                     </div>
                 @endif
 
@@ -486,24 +500,24 @@
     function goToSlide(index) {
         if (!productImages[index]) return;
         currentImageIndex = index;
-        const mainImg = document.getElementById('mainProductImage');
-        if (mainImg) {
-            mainImg.style.opacity = '0.4';
-            setTimeout(() => {
-                mainImg.src = productImages[index];
-                mainImg.style.opacity = '1';
-            }, 100);
+
+        // 1. Butter-smooth horizontal track translation
+        const track = document.getElementById('productSliderTrack');
+        if (track) {
+            track.style.transform = `translateX(-${index * 100}%)`;
         }
         
+        // 2. Counter update
         const counter = document.getElementById('sliderCurrentNum');
         if (counter) counter.textContent = index + 1;
 
-        // Update thumbnails
+        // 3. Thumbnails active state & auto-center in strip
         document.querySelectorAll('.thumb-btn').forEach((btn, idx) => {
             if (idx === index) {
-                btn.className = 'thumb-btn w-16 h-16 sm:w-18 sm:h-18 rounded-2xl overflow-hidden border-2 transition-all shrink-0 cursor-pointer border-indigo-600 shadow-xs scale-105 ring-2 ring-indigo-500/20';
+                btn.className = 'thumb-btn relative w-16 h-16 sm:w-18 sm:h-18 rounded-2xl overflow-hidden border-2 transition-all duration-200 shrink-0 cursor-pointer bg-slate-50 flex items-center justify-center p-1.5 border-indigo-600 shadow-md ring-4 ring-indigo-500/20 scale-105 opacity-100';
+                btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
             } else {
-                btn.className = 'thumb-btn w-16 h-16 sm:w-18 sm:h-18 rounded-2xl overflow-hidden border-2 transition-all shrink-0 cursor-pointer border-slate-200 opacity-60 hover:opacity-100 hover:border-slate-400';
+                btn.className = 'thumb-btn relative w-16 h-16 sm:w-18 sm:h-18 rounded-2xl overflow-hidden border-2 transition-all duration-200 shrink-0 cursor-pointer bg-slate-50 flex items-center justify-center p-1.5 border-slate-200/90 opacity-60 hover:opacity-100 hover:border-slate-300';
             }
         });
     }
@@ -537,6 +551,26 @@
     if (sliderContainer) {
         sliderContainer.addEventListener('mouseenter', stopAutoSlide);
         sliderContainer.addEventListener('mouseleave', startAutoSlide);
+
+        // Touch Swipe Gestures
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        sliderContainer.addEventListener('touchstart', function(e) {
+            touchStartX = e.changedTouches[0].screenX;
+            stopAutoSlide();
+        }, { passive: true });
+
+        sliderContainer.addEventListener('touchend', function(e) {
+            touchEndX = e.changedTouches[0].screenX;
+            const threshold = 40;
+            if (touchEndX < touchStartX - threshold) {
+                nextSlide();
+            } else if (touchEndX > touchStartX + threshold) {
+                prevSlide();
+            }
+            startAutoSlide();
+        }, { passive: true });
     }
 
     // Start auto slide on load

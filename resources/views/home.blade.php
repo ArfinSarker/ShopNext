@@ -6,6 +6,9 @@
     <title>ShopNext &bull; E-Commerce Platform for Digitalizing an Offline Retail Shop</title>
     <meta name="description" content="ShopNext - Transforming traditional physical retail into a 24/7 online shopping experience with live in-store stock, Buy Now, SSLCommerz instant payments (bKash/Nagad/Cards), and real-time order tracking.">
     
+    <!-- Clear Favicon -->
+    <link rel="icon" href="data:,">
+    
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
