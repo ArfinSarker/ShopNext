@@ -253,9 +253,9 @@
                 <div class="p-6 space-y-5">
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
-                            <label for="price" class="block text-xs font-semibold text-slate-700 mb-1.5">Selling Price (à§³) <span class="text-rose-500">*</span></label>
+                            <label for="price" class="block text-xs font-semibold text-slate-700 mb-1.5">Selling Price (&#2547;) <span class="text-rose-500">*</span></label>
                             <div class="relative">
-                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center font-black text-slate-400 text-sm pointer-events-none">à§³</span>
+                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center font-black text-slate-400 text-sm pointer-events-none">&#2547;</span>
                                 <input type="number" step="0.01" min="0" name="price" id="price" value="{{ old('price') }}" placeholder="2450.00" required
                                     class="w-full pl-8 pr-4 py-2.5 rounded-xl bg-slate-50 border @error('price') border-rose-400 @else border-slate-200 @enderror focus:bg-white focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/15 text-base font-black text-slate-900 transition">
                             </div>
@@ -264,11 +264,11 @@
 
                         <div>
                             <div class="flex items-center justify-between mb-1.5">
-                                <label for="original_price" class="text-xs font-semibold text-slate-700">Compare-at (à§³)</label>
+                                <label for="original_price" class="text-xs font-semibold text-slate-700">Compare-at (&#2547;)</label>
                                 <span id="discountTagBadge" class="hidden text-[10px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">0% off</span>
                             </div>
                             <div class="relative">
-                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center font-bold text-slate-400 text-sm pointer-events-none">à§³</span>
+                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center font-bold text-slate-400 text-sm pointer-events-none">&#2547;</span>
                                 <input type="number" step="0.01" min="0" name="original_price" id="original_price" value="{{ old('original_price') }}" placeholder="2950.00"
                                     class="w-full pl-8 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/15 text-sm font-semibold text-slate-600 transition">
                             </div>
@@ -277,11 +277,11 @@
 
                         <div>
                             <div class="flex items-center justify-between mb-1.5">
-                                <label for="cost_price" class="text-xs font-semibold text-slate-700">Cost per Item (à§³)</label>
+                                <label for="cost_price" class="text-xs font-semibold text-slate-700">Cost per Item (&#2547;)</label>
                                 <span id="marginBadge" class="hidden text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">Margin: 0%</span>
                             </div>
                             <div class="relative">
-                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center font-bold text-slate-400 text-sm pointer-events-none">à§³</span>
+                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center font-bold text-slate-400 text-sm pointer-events-none">&#2547;</span>
                                 <input type="number" step="0.01" min="0" name="cost_price" id="cost_price" value="{{ old('cost_price') }}" placeholder="1800.00"
                                     class="w-full pl-8 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/15 text-sm font-semibold text-slate-700 transition">
                             </div>
@@ -595,8 +595,8 @@
                         <h3 id="previewTitle" class="text-sm font-extrabold text-slate-900 line-clamp-2 leading-snug mb-1">Your Product Title</h3>
                         <p id="previewDesc" class="text-[11px] text-slate-500 line-clamp-2 mb-3">Your short description highlights will appear here.</p>
                         <div class="flex items-baseline gap-2 pt-3 border-t border-slate-100">
-                            <span id="previewPrice" class="text-lg font-black text-slate-900">à§³ 0.00</span>
-                            <span id="previewOriginalPrice" class="hidden text-xs text-slate-400 line-through">à§³ 0.00</span>
+                            <span id="previewPrice" class="text-lg font-black text-slate-900">&#2547; 0.00</span>
+                            <span id="previewOriginalPrice" class="hidden text-xs text-slate-400 line-through">&#2547; 0.00</span>
                             <span id="previewUnit" class="text-[11px] text-slate-400 font-medium">/ piece</span>
                         </div>
                     </div>
@@ -1102,12 +1102,12 @@
             previewSku.textContent = skuInput.value.trim() ? 'SKU: ' + skuInput.value.trim().toUpperCase() : 'SKU: AUTO';
             
             const price = parseFloat(priceInput.value) || 0;
-            previewPrice.textContent = 'à§³ ' + price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            previewPrice.textContent = '&#2547; ' + price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
             const origPrice = parseFloat(origPriceInput.value) || 0;
             if (origPrice > price && price > 0) {
                 previewOriginalPrice.classList.remove('hidden');
-                previewOriginalPrice.textContent = 'à§³ ' + origPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                previewOriginalPrice.textContent = '&#2547; ' + origPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                 const discount = Math.round(((origPrice - price) / origPrice) * 100);
                 previewDiscount.classList.remove('hidden');
                 previewDiscount.textContent = '-' + discount + '%';
@@ -1128,10 +1128,10 @@
                 marginBadge.classList.remove('hidden');
                 if (profit >= 0) {
                     marginBadge.className = 'text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200';
-                    marginBadge.textContent = 'Margin: ' + margin + '% (à§³' + profit.toFixed(0) + ')';
+                    marginBadge.textContent = 'Margin: ' + margin + '% (&#2547;' + profit.toFixed(0) + ')';
                 } else {
                     marginBadge.className = 'text-[10px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200';
-                    marginBadge.textContent = 'Loss: à§³' + Math.abs(profit).toFixed(0);
+                    marginBadge.textContent = 'Loss: &#2547;' + Math.abs(profit).toFixed(0);
                 }
             } else {
                 marginBadge.classList.add('hidden');
