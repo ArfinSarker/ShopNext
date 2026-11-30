@@ -47,7 +47,7 @@ class AdminController extends Controller
 
         // 7 & 8: Pending Orders & Pending Payments
         $pendingOrders = Order::where('order_status', 'pending')->count();
-        $pendingPayments = Payment::where('status', 'initiated')->orWhere('status', 'pending')->count();
+        $pendingPayments = Payment::whereIn('status', ['initiated', 'pending'])->count();
 
         // 10, 11, 12: Seller Platform Fees
         $totalPlatformFees = SellerCommission::sum('commission_amount');
@@ -101,13 +101,22 @@ class AdminController extends Controller
         $search = $request->query('search');
         $status = $request->query('status');
 
-        $query = User::where('role', 'seller')->latest();
+        $totalSellersCount = User::where('role', 'seller')->count();
+        $pendingSellersCount = User::where('role', 'seller')->where('is_approved', false)->count();
+        $activeSellersCount = User::where('role', 'seller')->where('is_approved', true)->where('status', 'active')->count();
+        $suspendedSellersCount = User::where('role', 'seller')->where('status', 'suspended')->count();
+
+        $query = User::where('role', 'seller')
+            ->withCount('products')
+            ->withSum('sellerOrderItems as total_sales', 'subtotal')
+            ->latest();
 
         if ($search) {
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
                   ->orWhere('email', 'like', "%{$search}%")
-                  ->orWhere('store_name', 'like', "%{$search}%");
+                  ->orWhere('store_name', 'like', "%{$search}%")
+                  ->orWhere('phone', 'like', "%{$search}%");
             });
         }
 
@@ -121,7 +130,15 @@ class AdminController extends Controller
 
         $sellers = $query->paginate(15)->withQueryString();
 
-        return view('admin.sellers.index', compact('sellers', 'search', 'status'));
+        return view('admin.sellers.index', compact(
+            'sellers',
+            'search',
+            'status',
+            'totalSellersCount',
+            'pendingSellersCount',
+            'activeSellersCount',
+            'suspendedSellersCount'
+        ));
     }
 
     /**
@@ -337,8 +354,12 @@ class AdminController extends Controller
             abort(403, 'Unauthorized. Admin access required.');
         }
 
-        $settings = PlatformSetting::orderBy('group')->orderBy('key')->get()->groupBy('group');
-        return view('admin.settings.index', compact('settings'));
+        $allSettings = PlatformSetting::orderBy('group')->orderBy('key')->get();
+        $totalParameters = $allSettings->count();
+        $settings = $allSettings->groupBy('group');
+        $groupsCount = $settings->count();
+
+        return view('admin.settings.index', compact('settings', 'totalParameters', 'groupsCount'));
     }
 
     public function updateSettings(Request $request)
