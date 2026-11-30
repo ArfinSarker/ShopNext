@@ -5,7 +5,7 @@
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-1.5 w-full">
             
             <!-- Tier 1 (Daily Operations: Overview, Orders, Products, Add Product) -->
-            <div class="grid grid-cols-4 md:flex md:flex-1 md:items-center gap-1 sm:gap-1.5 min-w-0">
+            <div class="grid grid-cols-4 md:contents gap-1 sm:gap-1.5 min-w-0">
                 <!-- 1. Store Overview / Dashboard -->
                 <a href="{{ route('seller.dashboard') }}" 
                    title="Store Overview & Dashboard"
@@ -43,12 +43,12 @@
                     <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('seller.products.create') ? 'text-white' : 'text-emerald-600' }}" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                     </svg>
-                    <span class="truncate">+ Add<span class="hidden lg:inline">&nbsp;Product</span></span>
+                    <span class="truncate">Add<span class="hidden lg:inline">&nbsp;Product</span></span>
                 </a>
             </div>
 
             <!-- Tier 2 (Management & Settings: Categories, Commissions, Store Profile) -->
-            <div class="grid grid-cols-3 md:flex md:flex-1 md:items-center gap-1 sm:gap-1.5 min-w-0">
+            <div class="grid grid-cols-3 md:contents gap-1 sm:gap-1.5 min-w-0">
                 <!-- 5. Categories -->
                 <a href="{{ route('categories.index') }}" 
                    title="Department Categories & Icons"
