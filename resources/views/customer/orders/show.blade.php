@@ -479,7 +479,7 @@
                     <a href="{{ route('orders.track', ['order_number' => $order->order_number]) }}" class="flex-1 py-2 px-3 rounded-xl bg-white hover:bg-indigo-600 hover:text-white text-indigo-700 text-xs font-bold text-center border border-indigo-200 transition-all shadow-2xs">
                         Public Tracker
                     </a>
-                    <a href="mailto:support@shopnext.com" class="flex-1 py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold text-center transition-all shadow-2xs">
+                    <a href="mailto:{{ $siteSettings['contact_email'] ?? 'support@shopnext.com' }}?subject={{ rawurlencode('Support Request for Order #' . $order->order_number) }}&body={{ rawurlencode('Hello Support Team,' . "\n\n" . 'I need help regarding my order #' . $order->order_number . '.' . "\n\n" . 'Thank you.') }}" class="flex-1 py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold text-center transition-all shadow-2xs">
                         Contact Support
                     </a>
                 </div>
