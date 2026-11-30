@@ -6,6 +6,9 @@
     <title>Sign In &bull; ShopNext &bull; Digitalizing Offline Retail</title>
     <meta name="description" content="Sign in to your ShopNext account to access live store inventory, track customer orders, or manage your retail merchant store.">
     
+    <!-- Clear Favicon -->
+    <link rel="icon" href="data:,">
+    
     <!-- Google Fonts: Plus Jakarta Sans & Outfit (Matches Home) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

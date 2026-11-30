@@ -6,6 +6,9 @@
     <title>Create Free Account &bull; ShopNext &bull; Digitalizing Offline Retail</title>
     <meta name="description" content="Register for a free ShopNext account as a customer or seller to start buying or selling products online with live store inventory.">
     
+    <!-- Clear Favicon -->
+    <link rel="icon" href="data:,">
+    
     <!-- Google Fonts: Plus Jakarta Sans & Outfit (Matches Home) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
