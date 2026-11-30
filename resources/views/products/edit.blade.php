@@ -3,7 +3,7 @@
 @section('title', 'Edit Product - ' . $product->name)
 
 @section('content')
-<div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+<div class="w-full">
 
     <!-- Unified Seller Navigation Hub -->
     @if(auth()->check() && (auth()->user()->isSeller() || auth()->user()->isAdmin()))
@@ -104,7 +104,7 @@
                                 </label>
                                 <button type="button" onclick="document.getElementById('quick-add-category-modal').classList.remove('hidden')" class="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 transition cursor-pointer">
                                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-                                    <span>+ New Category</span>
+                                    <span>New Category</span>
                                 </button>
                             </div>
                             <select 
@@ -299,42 +299,123 @@
                         <label class="block text-xs font-bold text-slate-700 mb-1.5">
                             Upload New Images from Device (Single or Multiple)
                         </label>
+                        <input 
+                            type="file" 
+                            name="image_files[]" 
+                            id="imageFilesInput" 
+                            multiple 
+                            accept="image/*"
+                            class="hidden"
+                        >
+                        <input 
+                            type="file" 
+                            id="imageFilesInputAdd" 
+                            multiple 
+                            accept="image/*"
+                            class="hidden"
+                        >
+
                         <div 
                             id="dropzone" 
-                            class="relative border-2 border-dashed border-slate-200 hover:border-indigo-500 rounded-3xl p-6 sm:p-8 text-center bg-slate-50/50 hover:bg-indigo-50/30 transition-all duration-200 cursor-pointer group"
-                            onclick="document.getElementById('imageFilesInput').click()"
+                            class="relative border-2 border-dashed border-slate-200 hover:border-indigo-500 rounded-3xl p-4 sm:p-6 transition-all duration-200 bg-slate-50/60 hover:bg-indigo-50/20 group"
                         >
-                            <input 
-                                type="file" 
-                                name="image_files[]" 
-                                id="imageFilesInput" 
-                                multiple 
-                                accept="image/jpeg,image/png,image/jpg,image/webp,image/gif"
-                                class="hidden"
+                            <!-- Empty / Idle State -->
+                            <label 
+                                for="imageFilesInput" 
+                                id="dropzoneEmptyState"
+                                class="flex flex-col items-center justify-center py-6 sm:py-8 text-center cursor-pointer select-none"
                             >
-                            <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 mx-auto flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
-                                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
-                                </svg>
-                            </div>
-                            <h3 class="text-xs sm:text-sm font-extrabold text-slate-800 mb-1">
-                                Drag &amp; drop product photos, or <span class="text-indigo-600 underline">browse device</span>
-                            </h3>
-                            <p class="text-[11px] text-slate-400">
-                                Supports JPEG, PNG, WebP, GIF up to 10MB each.
-                            </p>
-                        </div>
+                                <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 mx-auto flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                                    </svg>
+                                </div>
+                                <h3 class="text-xs sm:text-sm font-extrabold text-slate-800 mb-1">
+                                    Drag &amp; drop product photos, or <span class="text-indigo-600 underline">browse device</span>
+                                </h3>
+                                <p class="text-[11px] text-slate-400">
+                                    Supports JPEG, PNG, WebP, GIF, AVIF up to 50MB each.
+                                </p>
+                            </label>
 
-                        <!-- Live File Preview Container -->
-                        <div id="filePreviewContainer" class="hidden mt-4">
-                            <div class="flex items-center justify-between mb-2">
-                                <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                                    <span>Selected New Files (<span id="selectedFileCount">0</span>)</span>
-                                </span>
-                                <button type="button" onclick="clearSelectedFiles()" class="text-xs text-rose-500 hover:text-rose-700 font-bold">Clear All</button>
+                            <!-- Active State: Integrated inside dropzone with horizontal scrolling -->
+                            <div id="filePreviewContainer" class="hidden">
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-3 border-b border-slate-200/80">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                        <span class="text-xs font-bold text-slate-800">
+                                            Selected New Images (<span id="selectedFileCount">0</span>)
+                                        </span>
+                                        <span class="text-[11px] text-slate-400 hidden sm:inline">&bull; 1st photo is New Cover</span>
+                                    </div>
+                                    <div class="flex items-center gap-1.5">
+                                        <button 
+                                            type="button" 
+                                            onclick="scrollUploadCarousel(-1)" 
+                                            title="Scroll Left"
+                                            class="w-7 h-7 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 active:scale-95 text-slate-700 flex items-center justify-center transition shadow-2xs cursor-pointer"
+                                        >
+                                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+                                            </svg>
+                                        </button>
+                                        <button 
+                                            type="button" 
+                                            onclick="scrollUploadCarousel(1)" 
+                                            title="Scroll Right"
+                                            class="w-7 h-7 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 active:scale-95 text-slate-700 flex items-center justify-center transition shadow-2xs cursor-pointer"
+                                        >
+                                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                                            </svg>
+                                        </button>
+                                        <label 
+                                            for="imageFilesInputAdd" 
+                                            class="px-2.5 py-1 text-xs font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/70 rounded-xl transition cursor-pointer flex items-center gap-1"
+                                        >
+                                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                                            </svg>
+                                            <span>Add More</span>
+                                        </label>
+                                        <button 
+                                            type="button" 
+                                            onclick="clearSelectedFiles()" 
+                                            class="px-2.5 py-1 text-xs font-bold text-rose-600 hover:bg-rose-50 rounded-xl transition cursor-pointer"
+                                        >
+                                            Clear all
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Horizontal Scrolling Strip inside dropzone -->
+                                <div 
+                                    id="filePreviewCarousel" 
+                                    class="flex items-center gap-3 overflow-x-auto py-2 px-1 scroll-smooth"
+                                    style="scroll-snap-type: x mandatory;"
+                                >
+                                    <div id="filePreviewGrid" class="flex items-center gap-3"></div>
+
+                                    <!-- Add More Tile at end of carousel -->
+                                    <label 
+                                        for="imageFilesInputAdd" 
+                                        class="w-28 h-28 sm:w-32 sm:h-32 shrink-0 rounded-2xl border-2 border-dashed border-indigo-300 hover:border-indigo-600 bg-white hover:bg-indigo-50/50 flex flex-col items-center justify-center cursor-pointer transition text-indigo-600 group/add shadow-2xs"
+                                        title="Click to add more photos"
+                                        style="scroll-snap-align: start;"
+                                    >
+                                        <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center group-hover/add:scale-110 transition">
+                                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                                            </svg>
+                                        </div>
+                                        <span class="text-[11px] font-bold mt-1 text-slate-600 group-hover/add:text-indigo-600">Add Photos</span>
+                                    </label>
+                                </div>
+
+                                <div class="mt-2.5 pt-2 border-t border-slate-200/50 flex items-center justify-between text-[11px] text-slate-400">
+                                    <span>💡 <b>Cover:</b> Click <b>Set Cover</b> on any photo to make it primary &bull; Click <b class="text-rose-500 font-black">✕</b> to delete photo</span>
+                                </div>
                             </div>
-                            <div id="filePreviewGrid" class="grid grid-cols-3 sm:grid-cols-6 gap-3"></div>
                         </div>
                     </div>
 
@@ -580,7 +661,7 @@
                             class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
                         >
                             <svg class="w-3.5 h-3.5 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-                            <span>+ Add Specification Row</span>
+                            <span>Add Specification Row</span>
                         </button>
                     </div>
 
@@ -701,27 +782,50 @@
                 <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
                     
                     <!-- Slider Container -->
-                    <div class="relative aspect-square bg-slate-100 overflow-hidden group">
+                    <div class="relative aspect-square bg-slate-900/5 dark:bg-slate-900 overflow-hidden flex items-center justify-center group/preview">
+                        <!-- Ambient blurred backdrop for letterboxing wide/tall images -->
+                        <img 
+                            id="previewImgBlur" 
+                            src="{{ $product->image_url }}" 
+                            class="absolute inset-0 w-full h-full object-cover blur-xl opacity-35 scale-125 pointer-events-none select-none transition-all duration-300"
+                            aria-hidden="true"
+                        >
+
+                        <!-- Main Full Image (contain mode ensures full photo is completely visible without any cropping) -->
                         <img 
                             id="previewImg" 
                             src="{{ $product->image_url }}" 
                             alt="Product Preview"
-                            class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                            class="relative z-1 max-w-full max-h-full object-contain p-2 transition-all duration-300 drop-shadow-sm select-none"
                         >
 
                         <!-- Featured Badge -->
-                        <div id="previewFeatured" class="{{ $product->is_featured ? '' : 'hidden' }} absolute top-3 left-3 bg-amber-400 text-slate-900 text-[10px] font-black px-2 py-0.5 rounded-md shadow-xs uppercase tracking-wider">
+                        <div id="previewFeatured" class="{{ $product->is_featured ? '' : 'hidden' }} absolute top-3 left-3 bg-amber-400 text-slate-900 text-[10px] font-black px-2 py-0.5 rounded-md shadow-xs uppercase tracking-wider z-10 pointer-events-none">
                             Featured
                         </div>
 
                         <!-- Discount Badge -->
-                        <div id="previewDiscount" class="hidden absolute top-3 right-3 bg-rose-500 text-white text-[10px] font-black px-2 py-0.5 rounded-md shadow-xs">
+                        <div id="previewDiscount" class="hidden absolute top-3 right-3 bg-rose-500 text-white text-[10px] font-black px-2 py-0.5 rounded-md shadow-xs z-10 pointer-events-none">
                             -0%
                         </div>
 
-                        <!-- Gallery Dots / Counter -->
-                        <div id="previewGalleryNav" class="hidden absolute bottom-3 right-3 bg-slate-900/70 backdrop-blur-xs text-white text-[10px] font-mono font-bold px-2 py-0.5 rounded-md">
-                            <span id="previewGalleryCount">1 of 1</span>
+                        <!-- Gallery Counter & View Mode Toggle -->
+                        <div id="previewGalleryNav" class="absolute bottom-3 inset-x-3 flex items-center justify-between z-10 pointer-events-none">
+                            <span id="previewGalleryCount" class="hidden px-2 py-0.5 rounded-md bg-slate-900/80 text-white text-[10px] font-mono font-bold backdrop-blur-xs shadow-xs">
+                                1 of 1
+                            </span>
+                            <button 
+                                type="button" 
+                                id="previewFitBtn"
+                                onclick="togglePreviewFit()" 
+                                title="Toggle between Full Image (Contain) and Fill (Cover)"
+                                class="pointer-events-auto px-2 py-0.5 rounded-md bg-slate-900/80 hover:bg-slate-900 active:scale-95 text-white text-[10px] font-bold backdrop-blur-xs transition shadow-xs flex items-center gap-1 cursor-pointer"
+                            >
+                                <svg class="w-3 h-3 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" />
+                                </svg>
+                                <span id="previewFitText">Full View</span>
+                            </button>
                         </div>
                     </div>
 
@@ -847,7 +951,9 @@
         const descInput = document.getElementById('short_description');
         const featInput = document.getElementById('is_featured');
         const fileInput = document.getElementById('imageFilesInput');
+        const fileInputAdd = document.getElementById('imageFilesInputAdd');
         const dropzone = document.getElementById('dropzone');
+        const dropzoneEmptyState = document.getElementById('dropzoneEmptyState');
 
         const previewTitle = document.getElementById('previewTitle');
         const previewCat = document.getElementById('previewCat');
@@ -865,9 +971,11 @@
         const previewThumbnailStrip = document.getElementById('previewThumbnailStrip');
         
         const filePreviewContainer = document.getElementById('filePreviewContainer');
+        const filePreviewCarousel = document.getElementById('filePreviewCarousel');
         const filePreviewGrid = document.getElementById('filePreviewGrid');
         const selectedFileCount = document.getElementById('selectedFileCount');
 
+        let selectedFiles = []; // Array of { file: File, previewUrl: string }
         let previewImagesList = [];
         let currentSlideIndex = 0;
         let slideTimer = null;
@@ -897,63 +1005,181 @@
             dropzone.addEventListener('drop', (e) => {
                 const dt = e.dataTransfer;
                 if (dt && dt.files && dt.files.length) {
-                    fileInput.files = dt.files;
-                    handleFilesSelected(dt.files);
+                    handleFilesSelected(dt.files, true);
                 }
             });
         }
 
         if (fileInput) {
             fileInput.addEventListener('change', function() {
-                handleFilesSelected(this.files);
+                handleFilesSelected(this.files, true);
             });
         }
 
-        function handleFilesSelected(files) {
-            if (!files || files.length === 0) {
-                filePreviewContainer.classList.add('hidden');
+        if (fileInputAdd) {
+            fileInputAdd.addEventListener('change', function() {
+                handleFilesSelected(this.files, true);
+                this.value = '';
+            });
+        }
+
+        function handleFilesSelected(newFiles, append = true) {
+            if (!newFiles || newFiles.length === 0) return;
+
+            if (!append) {
+                selectedFiles.forEach(item => {
+                    if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+                });
+                selectedFiles = [];
+            }
+
+            Array.from(newFiles).forEach(file => {
+                if (file.type && !file.type.startsWith('image/')) return;
+                const previewUrl = URL.createObjectURL(file);
+                selectedFiles.push({ file, previewUrl });
+            });
+
+            syncFilesAndRender();
+        }
+
+        function syncFilesAndRender() {
+            try {
+                const dt = new DataTransfer();
+                selectedFiles.forEach(item => {
+                    dt.items.add(item.file);
+                });
+                if (fileInput) {
+                    fileInput.files = dt.files;
+                }
+            } catch (err) {
+                console.warn('DataTransfer sync warning:', err);
+            }
+
+            if (selectedFiles.length === 0) {
+                if (dropzoneEmptyState) dropzoneEmptyState.classList.remove('hidden');
+                if (filePreviewContainer) filePreviewContainer.classList.add('hidden');
+                if (filePreviewGrid) filePreviewGrid.innerHTML = '';
+                if (selectedFileCount) selectedFileCount.textContent = '0';
                 refreshPreviewImages();
                 return;
             }
 
-            filePreviewContainer.classList.remove('hidden');
-            selectedFileCount.textContent = files.length;
-            filePreviewGrid.innerHTML = '';
+            if (dropzoneEmptyState) dropzoneEmptyState.classList.add('hidden');
+            if (filePreviewContainer) filePreviewContainer.classList.remove('hidden');
+            if (selectedFileCount) selectedFileCount.textContent = selectedFiles.length;
 
-            Array.from(files).forEach((file, index) => {
-                const reader = new FileReader();
-                reader.onload = function(e) {
+            if (filePreviewGrid) {
+                filePreviewGrid.innerHTML = '';
+                selectedFiles.forEach((item, index) => {
+                    const isCover = (index === 0);
                     const card = document.createElement('div');
-                    card.className = 'relative aspect-square rounded-xl bg-slate-100 overflow-hidden border border-slate-200 shadow-xs';
+                    card.className = `w-28 h-28 sm:w-32 sm:h-32 shrink-0 relative rounded-2xl overflow-hidden border-2 transition-all shadow-xs group/card bg-slate-100 ${
+                        isCover ? 'border-indigo-600 ring-2 ring-indigo-500/20 shadow-md' : 'border-slate-200 hover:border-slate-300'
+                    }`;
+                    card.style.scrollSnapAlign = 'start';
+
                     card.innerHTML = `
-                        <img src="${e.target.result}" class="w-full h-full object-cover">
-                        <span class="absolute top-1 left-1 px-1.5 py-0.5 rounded-md text-[9px] font-black ${index === 0 ? 'bg-indigo-600 text-white' : 'bg-slate-800/80 text-white'}">
-                            ${index === 0 ? 'New Primary' : '#' + (index + 1)}
-                        </span>
+                        <img src="${item.previewUrl}" class="w-full h-full object-cover select-none">
+
+                        <!-- Top-Right Red Cross Delete Button -->
+                        <button 
+                            type="button" 
+                            onclick="removeUploadedFile(${index}, event)" 
+                            title="Remove this photo" 
+                            class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-rose-500 hover:bg-rose-600 active:scale-90 text-white flex items-center justify-center shadow-md transition-all cursor-pointer z-20"
+                        >
+                            <svg class="w-3.5 h-3.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                        </button>
+
+                        <!-- Top-Left Cover Badge or Set as Cover Button -->
+                        <div class="absolute top-1.5 left-1.5 z-20">
+                            ${isCover ? `
+                                <span class="px-2 py-0.5 rounded-lg text-[10px] font-black bg-indigo-600 text-white shadow flex items-center gap-1 select-none">
+                                    <svg class="w-3 h-3 text-amber-300" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                                    </svg>
+                                    Cover
+                                </span>
+                            ` : `
+                                <button 
+                                    type="button" 
+                                    onclick="makeCoverUploadedFile(${index}, event)" 
+                                    title="Set as Cover image" 
+                                    class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-slate-900/80 hover:bg-indigo-600 text-white backdrop-blur-xs transition shadow flex items-center gap-1 opacity-90 hover:opacity-100 cursor-pointer"
+                                >
+                                    Set Cover
+                                </button>
+                            `}
+                        </div>
+
+                        <!-- Bottom Index Label -->
+                        <div class="absolute bottom-1.5 left-1.5 right-1.5 flex items-center justify-between pointer-events-none z-10">
+                            <span class="px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-black/60 text-white backdrop-blur-xs">
+                                #${index + 1}
+                            </span>
+                        </div>
                     `;
                     filePreviewGrid.appendChild(card);
-                    refreshPreviewImages();
-                };
-                reader.readAsDataURL(file);
-            });
+                });
+            }
+
+            refreshPreviewImages();
         }
 
+        window.removeUploadedFile = function(index, e) {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            if (index >= 0 && index < selectedFiles.length) {
+                const removed = selectedFiles.splice(index, 1);
+                if (removed[0] && removed[0].previewUrl) {
+                    URL.revokeObjectURL(removed[0].previewUrl);
+                }
+                syncFilesAndRender();
+            }
+        };
+
+        window.makeCoverUploadedFile = function(index, e) {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            if (index > 0 && index < selectedFiles.length) {
+                const [item] = selectedFiles.splice(index, 1);
+                selectedFiles.unshift(item);
+                syncFilesAndRender();
+                if (filePreviewCarousel) {
+                    filePreviewCarousel.scrollTo({ left: 0, behavior: 'smooth' });
+                }
+            }
+        };
+
+        window.scrollUploadCarousel = function(direction) {
+            if (filePreviewCarousel) {
+                filePreviewCarousel.scrollBy({ left: direction * 240, behavior: 'smooth' });
+            }
+        };
+
         window.clearSelectedFiles = function() {
+            selectedFiles.forEach(item => {
+                if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+            });
+            selectedFiles = [];
             if (fileInput) fileInput.value = '';
-            filePreviewContainer.classList.add('hidden');
-            filePreviewGrid.innerHTML = '';
-            selectedFileCount.textContent = '0';
-            refreshPreviewImages();
+            if (fileInputAdd) fileInputAdd.value = '';
+            syncFilesAndRender();
         };
 
         function refreshPreviewImages() {
             previewImagesList = [];
 
             // 1. Uploaded files
-            if (fileInput && fileInput.files && fileInput.files.length > 0) {
-                const loadedImgs = filePreviewGrid.querySelectorAll('img');
-                loadedImgs.forEach(img => {
-                    if (img.src) previewImagesList.push(img.src);
+            if (selectedFiles.length > 0) {
+                selectedFiles.forEach(item => {
+                    if (item.previewUrl) previewImagesList.push(item.previewUrl);
                 });
             }
 
@@ -983,23 +1209,25 @@
 
             // Render thumbnails strip in preview card if > 1 image
             if (previewImagesList.length > 1) {
-                previewThumbnailStrip.classList.remove('hidden');
-                previewGalleryNav.classList.remove('hidden');
-                previewThumbnailStrip.innerHTML = '';
-                previewImagesList.forEach((src, idx) => {
-                    const thumb = document.createElement('button');
-                    thumb.type = 'button';
-                    thumb.className = `w-10 h-10 rounded-lg overflow-hidden border-2 transition shrink-0 cursor-pointer ${idx === currentSlideIndex ? 'border-indigo-600 shadow-xs' : 'border-slate-200 opacity-60 hover:opacity-100'}`;
-                    thumb.innerHTML = `<img src="${src}" class="w-full h-full object-cover">`;
-                    thumb.onclick = () => {
-                        goToSlide(idx);
-                        resetAutoSlide();
-                    };
-                    previewThumbnailStrip.appendChild(thumb);
-                });
+                if (previewThumbnailStrip) {
+                    previewThumbnailStrip.classList.remove('hidden');
+                    previewThumbnailStrip.innerHTML = '';
+                    previewImagesList.forEach((src, idx) => {
+                        const thumb = document.createElement('button');
+                        thumb.type = 'button';
+                        thumb.className = `w-10 h-10 rounded-lg overflow-hidden border-2 transition shrink-0 cursor-pointer ${idx === currentSlideIndex ? 'border-indigo-600 shadow-xs' : 'border-slate-200 opacity-60 hover:opacity-100'}`;
+                        thumb.innerHTML = `<img src="${src}" class="w-full h-full object-cover">`;
+                        thumb.onclick = () => {
+                            goToSlide(idx);
+                            resetAutoSlide();
+                        };
+                        previewThumbnailStrip.appendChild(thumb);
+                    });
+                }
+                if (previewGalleryCount) previewGalleryCount.classList.remove('hidden');
             } else {
-                previewThumbnailStrip.classList.add('hidden');
-                previewGalleryNav.classList.add('hidden');
+                if (previewThumbnailStrip) previewThumbnailStrip.classList.add('hidden');
+                if (previewGalleryCount) previewGalleryCount.classList.add('hidden');
             }
 
             if (currentSlideIndex >= previewImagesList.length) {
@@ -1008,10 +1236,38 @@
             goToSlide(currentSlideIndex);
         }
 
+        let previewFitMode = 'contain';
+
+        window.togglePreviewFit = function() {
+            previewFitMode = (previewFitMode === 'contain') ? 'cover' : 'contain';
+            applyPreviewFit();
+        };
+
+        function applyPreviewFit() {
+            const img = document.getElementById('previewImg');
+            const blurImg = document.getElementById('previewImgBlur');
+            const fitText = document.getElementById('previewFitText');
+            if (!img) return;
+
+            if (previewFitMode === 'contain') {
+                img.className = 'relative z-1 max-w-full max-h-full object-contain p-2 transition-all duration-300 drop-shadow-sm select-none';
+                if (blurImg) blurImg.classList.remove('hidden');
+                if (fitText) fitText.textContent = 'Full View';
+            } else {
+                img.className = 'relative z-1 w-full h-full object-cover transition-all duration-300 select-none';
+                if (blurImg) blurImg.classList.add('hidden');
+                if (fitText) fitText.textContent = 'Fill View';
+            }
+        }
+
         function goToSlide(index) {
             currentSlideIndex = index;
             if (previewImagesList[index]) {
                 previewImg.src = previewImagesList[index];
+                const previewImgBlur = document.getElementById('previewImgBlur');
+                if (previewImgBlur) {
+                    previewImgBlur.src = previewImagesList[index];
+                }
                 if (previewGalleryCount) {
                     previewGalleryCount.textContent = `${index + 1} of ${previewImagesList.length}`;
                 }
