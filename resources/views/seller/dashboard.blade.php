@@ -3,7 +3,7 @@
 @section('title', 'Seller Dashboard - ' . ($seller->store_name ?? 'ShopNext Merchant'))
 
 @section('content')
-<div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+<div class="w-full">
 
     <!-- Unified Seller Navigation Hub -->
     @include('partials.seller-nav')
@@ -46,14 +46,14 @@
                     <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                     </svg>
-                    <span>+ Add Product</span>
+                    <span>Add Product</span>
                 </a>
 
                 <button type="button" onclick="document.getElementById('seller-category-modal').classList.remove('hidden')" class="h-9 px-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-amber-300 hover:text-white font-bold text-xs border border-slate-700 hover:border-amber-400/50 transition-all flex items-center gap-1.5 active:scale-[0.98] cursor-pointer shadow-xs">
                     <svg class="w-4 h-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                     </svg>
-                    <span>+ Category</span>
+                    <span>Add Category</span>
                 </button>
 
                 <a href="{{ route('seller.orders') }}" class="h-9 px-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 hover:text-white font-bold text-xs border border-slate-700 hover:border-indigo-400/50 transition-all flex items-center gap-1.5 active:scale-[0.98] shadow-xs">
@@ -402,7 +402,7 @@
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                     </svg>
-                    <span>+ Add Product</span>
+                    <span>Add Product</span>
                 </a>
             </div>
         </div>
