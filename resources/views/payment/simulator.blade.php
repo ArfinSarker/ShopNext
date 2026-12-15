@@ -257,9 +257,7 @@
                 <div>
                     <div class="flex items-center justify-between mb-2.5">
                         <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Select Mobile Wallet</span>
-                        <button type="button" onclick="fillDemoMobile()" class="text-[11px] font-bold text-indigo-500 hover:underline cursor-pointer">
-                            Auto-fill Demo Wallet
-                        </button>
+                        <span class="text-[11px] font-semibold text-slate-400">Instant Verification</span>
                     </div>
                     <div class="grid grid-cols-4 gap-2.5">
                         <!-- bKash -->
@@ -336,13 +334,13 @@
                     <!-- Step 2: OTP + PIN -->
                     <div id="mobile-step-2" class="hidden space-y-3">
                         <div class="p-3 rounded-xl bg-white border border-slate-200 text-xs text-slate-600 flex items-center justify-between">
-                            <span>OTP sent to <strong id="mobile-masked-num" class="text-slate-900">017****0000</strong></span>
-                            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold text-[10px]">Demo OTP: 123456</span>
+                            <span>OTP sent to <strong id="mobile-masked-num" class="text-slate-900"></strong></span>
+                            <span id="mobile-otp-timer" class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-bold text-[10px] tabular-nums">02:00</span>
                         </div>
                         <div class="grid grid-cols-2 gap-3">
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Verification OTP</label>
-                                <input type="text" id="mobile-otp-input" placeholder="123456" maxlength="6"
+                                <input type="text" id="mobile-otp-input" placeholder="••••••" maxlength="6"
                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-black text-center tracking-widest text-slate-900 focus:ring-2 focus:ring-indigo-500 outline-none">
                             </div>
                             <div>
@@ -372,18 +370,16 @@
                         <span class="px-2.5 py-1 rounded-md bg-red-600 text-white text-[10px] font-black tracking-wider">Mastercard</span>
                         <span class="px-2.5 py-1 rounded-md bg-sky-700 text-white text-[10px] font-black tracking-wider">AMEX</span>
                     </div>
-                    <button type="button" onclick="fillDemoCard()" class="text-[11px] font-bold text-indigo-500 hover:underline cursor-pointer">
-                        Use Test Visa Card
-                    </button>
+                    <span class="text-[11px] font-semibold text-slate-400">3D Secure Protected</span>
                 </div>
 
                 <div id="card-step-1" class="space-y-3.5">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Card Number</label>
                         <div class="relative">
-                            <input type="text" id="card-number-input" placeholder="4111 1111 1111 1111" maxlength="19"
+                            <input type="text" id="card-number-input" placeholder="XXXX XXXX XXXX XXXX" maxlength="19"
                                    class="w-full pl-4 pr-20 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold tracking-wider text-slate-900 focus:ring-2 focus:ring-indigo-500 outline-none">
-                            <span id="detected-card-brand" class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-black text-indigo-500">VISA</span>
+                            <span id="detected-card-brand" class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-black text-indigo-500">CARD</span>
                         </div>
                     </div>
 
@@ -395,7 +391,7 @@
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1">CVC / CVV</label>
-                            <input type="password" id="card-cvv-input" placeholder="123" maxlength="4"
+                            <input type="password" id="card-cvv-input" placeholder="•••" maxlength="4"
                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-900 focus:ring-2 focus:ring-indigo-500 outline-none">
                         </div>
                     </div>
@@ -416,10 +412,10 @@
                 <div id="card-step-2" class="hidden space-y-3.5 p-4 rounded-2xl sslcz-wallet-box">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-black text-slate-800 sslcz-strong-text">3D Secure Verification</span>
-                        <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold">Demo OTP: 123456</span>
+                        <span id="card-otp-timer" class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-bold tabular-nums">02:00</span>
                     </div>
                     <p class="text-[11px] text-slate-600 sslcz-muted-text">Enter the 6-digit One-Time Password (OTP) sent to your bank-registered mobile number.</p>
-                    <input type="text" id="card-otp-input" placeholder="123456" maxlength="6"
+                    <input type="text" id="card-otp-input" placeholder="••••••" maxlength="6"
                            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-center text-base font-black tracking-widest text-slate-900 focus:ring-2 focus:ring-indigo-500 outline-none">
                     <div class="flex items-center gap-2">
                         <button type="button" onclick="backCardStep1()" class="px-4 py-3 rounded-xl bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer">Back</button>
@@ -463,14 +459,14 @@
                 </button>
             </div>
 
-            <!-- Secondary Sandbox Controls (Fail / Cancel) -->
+            <!-- Secondary Gateway Controls (Fail / Cancel) -->
             <div class="mt-6 pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
-                <button type="button" onclick="simulateFailure()"
+                <button type="button" onclick="declinePayment()"
                         class="sslcz-btn-fail inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-extrabold transition cursor-pointer">
                     <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
                     </svg>
-                    <span>Simulate Failed Payment</span>
+                    <span>Decline Payment</span>
                 </button>
                 <a href="{{ route('payment.sslcommerz.cancel', ['tran_id' => $payment->transaction_id]) }}"
                    class="sslcz-btn-cancel inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-extrabold transition">
@@ -488,7 +484,7 @@
                 <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                 256-Bit SSL Encrypted &bull; PCI-DSS Certified
             </span>
-            <span>SSLCommerz Sandbox Environment</span>
+            <span>SSLCommerz Gateway &bull; {{ config('sslcommerz.sandbox', true) ? 'Sandbox' : 'Live' }}</span>
         </div>
     </div>
 </div>
@@ -536,18 +532,32 @@
         backMobileStep1();
     }
 
-    function fillDemoMobile() {
-        document.getElementById('mobile-account-input').value = '01711223344';
-        if (!document.getElementById('mobile-step-2').classList.contains('hidden')) {
-            document.getElementById('mobile-otp-input').value = '123456';
-            document.getElementById('mobile-pin-input').value = '1234';
-        }
+    let otpInterval = null;
+    function startOtpTimer(elementId) {
+        if (otpInterval) clearInterval(otpInterval);
+        let seconds = 120;
+        const el = document.getElementById(elementId);
+        const render = () => {
+            if (!el) return;
+            const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+            const s = String(seconds % 60).padStart(2, '0');
+            el.textContent = m + ':' + s;
+        };
+        render();
+        otpInterval = setInterval(() => {
+            if (seconds > 0) {
+                seconds--;
+                render();
+            } else {
+                clearInterval(otpInterval);
+            }
+        }, 1000);
     }
 
     function goMobileStep2() {
         const num = document.getElementById('mobile-account-input').value.trim();
-        if (num.length < 11) {
-            showShopNextToast('Please enter a valid 11-digit mobile number (e.g. 01711223344).', 'warning');
+        if (!/^01[3-9]\d{8}$/.test(num)) {
+            showShopNextToast('Please enter a valid 11-digit Bangladeshi mobile number.', 'warning');
             return;
         }
         if (!document.getElementById('mobile-terms').checked) {
@@ -557,8 +567,9 @@
         document.getElementById('mobile-masked-num').textContent = num.slice(0, 3) + '****' + num.slice(-4);
         document.getElementById('mobile-step-1').classList.add('hidden');
         document.getElementById('mobile-step-2').classList.remove('hidden');
-        document.getElementById('mobile-otp-input').value = '123456';
-        document.getElementById('mobile-pin-input').value = '1234';
+        document.getElementById('mobile-otp-input').value = '';
+        document.getElementById('mobile-pin-input').value = '';
+        startOtpTimer('mobile-otp-timer');
     }
 
     function backMobileStep1() {
@@ -569,8 +580,8 @@
     function confirmMobilePayment() {
         const otp = document.getElementById('mobile-otp-input').value.trim();
         const pin = document.getElementById('mobile-pin-input').value.trim();
-        if (otp.length < 4 || pin.length < 4) {
-            showShopNextToast('Please enter OTP (123456) and your Wallet PIN (1234).', 'warning');
+        if (!/^\d{4,6}$/.test(otp) || !/^\d{4,5}$/.test(pin)) {
+            showShopNextToast('Please enter a valid OTP and your Wallet PIN.', 'warning');
             return;
         }
         submitSuccessWithOverlay('Authorizing ' + currentWallet + ' Transaction...', 'Verifying PIN & wallet balance with ' + currentWallet + ' server');
@@ -582,20 +593,12 @@
         cardInput.addEventListener('input', function () {
             let v = this.value.replace(/\D/g, '').slice(0, 16);
             this.value = v.replace(/(.{4})/g, '$1 ').trim();
-            const brand = v.startsWith('5') ? 'Mastercard' : (v.startsWith('3') ? 'AMEX' : 'VISA');
+            const brand = v.startsWith('5') ? 'Mastercard' : (v.startsWith('3') ? 'AMEX' : (v.startsWith('4') ? 'VISA' : 'CARD'));
             document.getElementById('detected-card-brand').textContent = brand;
             if (currentTab === 'cards') {
-                document.getElementById('selected-card-type').value = brand + ' Card';
+                document.getElementById('selected-card-type').value = (brand === 'CARD' ? 'Card' : brand + ' Card');
             }
         });
-    }
-
-    function fillDemoCard() {
-        document.getElementById('card-number-input').value = '4111 1111 1111 1111';
-        document.getElementById('card-expiry-input').value = '12 / 28';
-        document.getElementById('card-cvv-input').value = '123';
-        document.getElementById('detected-card-brand').textContent = 'VISA';
-        document.getElementById('selected-card-type').value = 'VISA Card';
     }
 
     function goCardOtpStep() {
@@ -603,12 +606,13 @@
         const exp = document.getElementById('card-expiry-input').value.trim();
         const cvv = document.getElementById('card-cvv-input').value.trim();
         if (num.length < 13 || !exp || cvv.length < 3) {
-            showShopNextToast('Please enter valid card details or click "Use Test Visa Card".', 'warning');
+            showShopNextToast('Please enter valid card number, expiry date, and CVV.', 'warning');
             return;
         }
         document.getElementById('card-step-1').classList.add('hidden');
         document.getElementById('card-step-2').classList.remove('hidden');
-        document.getElementById('card-otp-input').value = '123456';
+        document.getElementById('card-otp-input').value = '';
+        startOtpTimer('card-otp-timer');
     }
 
     function backCardStep1() {
@@ -618,8 +622,8 @@
 
     function confirmCardPayment() {
         const otp = document.getElementById('card-otp-input').value.trim();
-        if (otp.length < 4) {
-            showShopNextToast('Please enter the 3D Secure OTP (123456).', 'warning');
+        if (!/^\d{4,6}$/.test(otp)) {
+            showShopNextToast('Please enter the 3D Secure OTP.', 'warning');
             return;
         }
         submitSuccessWithOverlay('Processing 3D Secure Authorization...', 'Contacting issuing bank for card verification');
@@ -651,8 +655,8 @@
         }, 900);
     }
 
-    function simulateFailure() {
-        document.getElementById('sslcz-processing-title').textContent = 'Simulating Gateway Decline...';
+    function declinePayment() {
+        document.getElementById('sslcz-processing-title').textContent = 'Processing Payment Decline...';
         document.getElementById('sslcz-processing-sub').textContent = 'Returning failure callback to ShopNext';
         document.getElementById('sslcz-processing-overlay').classList.remove('hidden');
         setTimeout(function () {
