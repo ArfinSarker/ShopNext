@@ -566,14 +566,14 @@
                 </div>
 
                 <div>
-                    <div class="relative w-full aspect-square bg-slate-100 overflow-hidden flex items-center justify-center">
+                    <div class="relative w-full aspect-square bg-slate-900 overflow-hidden flex items-center justify-center">
                         <img id="previewImgBlur"
                             src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800&auto=format&fit=crop&q=80"
-                            class="absolute inset-0 w-full h-full object-cover blur-xl opacity-35 scale-125 pointer-events-none select-none transition-all duration-300" aria-hidden="true">
+                            class="hidden absolute inset-0 w-full h-full object-cover blur-2xl opacity-15 scale-125 pointer-events-none select-none transition-all duration-300" aria-hidden="true">
                         <img id="previewImg"
                             src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800&auto=format&fit=crop&q=80"
                             alt="Product Preview"
-                            class="relative z-10 max-w-full max-h-full object-contain p-2 transition-all duration-300 drop-shadow-sm select-none">
+                            class="relative z-10 w-full h-full object-cover transition-all duration-300 select-none">
                         <div class="absolute top-2.5 left-2.5 flex flex-col gap-1 items-start z-10 pointer-events-none">
                             <span id="previewFeatured" class="hidden px-2 py-0.5 rounded-lg bg-amber-500 text-white text-[10px] font-black uppercase tracking-wider shadow-sm">★ Featured</span>
                             <span id="previewDiscount" class="hidden px-2 py-0.5 rounded-lg bg-rose-600 text-white text-[10px] font-black shadow-sm">-0%</span>
@@ -586,7 +586,7 @@
                             <button type="button" id="previewFitBtn" onclick="togglePreviewFit()"
                                 class="pointer-events-auto px-2 py-0.5 rounded-md bg-slate-900/80 hover:bg-slate-900 text-white text-[10px] font-bold backdrop-blur-sm transition shadow-sm flex items-center gap-1 cursor-pointer ml-auto">
                                 <svg class="w-3 h-3 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15"/></svg>
-                                <span id="previewFitText">Full View</span>
+                                <span id="previewFitText">Fill View</span>
                             </button>
                         </div>
                     </div>
@@ -1041,7 +1041,7 @@
             goToSlide(currentSlideIndex);
         }
 
-        let previewFitMode = 'contain';
+        let previewFitMode = 'cover';
 
         window.togglePreviewFit = function() {
             previewFitMode = (previewFitMode === 'contain') ? 'cover' : 'contain';

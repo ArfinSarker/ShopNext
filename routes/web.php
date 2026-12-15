@@ -28,6 +28,7 @@ Route::match(['get', 'post'], '/track-order', [HomeController::class, 'trackOrde
 Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
 Route::post('/cart/add', [CartController::class, 'add'])->name('cart.add');
 Route::post('/cart/buy-now', [CartController::class, 'buyNow'])->name('cart.buy-now');
+Route::post('/cart/delivery-zone', [CartController::class, 'updateDeliveryZone'])->name('cart.delivery-zone');
 Route::post('/cart/{cartItem}/update', [CartController::class, 'updateQuantity'])->name('cart.update');
 Route::delete('/cart/{cartItem}', [CartController::class, 'remove'])->name('cart.remove');
 

@@ -182,7 +182,7 @@
                             <!-- Delete Review Button (Direct User Empowerment) -->
                             <form action="{{ route('customer.reviews.delete', $review) }}" 
                                   method="POST" 
-                                  onsubmit="return confirm('Are you sure you want to delete this review? This action cannot be undone.');" 
+                                  data-confirm-title="Delete Review" data-confirm="Are you sure you want to delete this review? This action cannot be undone." data-confirm-btn="Delete Review" 
                                   class="inline">
                                 @csrf
                                 @method('DELETE')

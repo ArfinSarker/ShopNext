@@ -123,6 +123,7 @@
             color: #1e1b4b !important;
         }
     </style>
+    @include('partials.night-mode')
 </head>
 <body class="min-h-screen flex flex-col selection:bg-indigo-600 selection:text-white antialiased text-slate-900">
 
@@ -558,8 +559,8 @@
                         </div>
 
                         <div>
-                            <a href="{{ auth()->check() && auth()->user()->role === 'admin' ? url('/admin/dashboard') : route('login') }}" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer group/btn">
-                                <svg class="w-4 h-4 text-rose-400 group-hover/btn:scale-110 transition-transform" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
+                            <a href="{{ auth()->check() && auth()->user()->role === 'admin' ? url('/admin/dashboard') : route('login') }}" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-rose-600/25 hover:shadow-lg transition-all duration-200 cursor-pointer group/btn">
+                                <svg class="w-4 h-4 text-rose-100 group-hover/btn:scale-110 transition-transform" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
                                 </svg>
                                 <span>{{ auth()->check() && auth()->user()->role === 'admin' ? 'Open Admin Dashboard' : 'Admin Login' }}</span>
@@ -646,8 +647,8 @@
                         </div>
 
                         <div>
-                            <a href="{{ auth()->check() && (auth()->user()->role === 'seller' || auth()->user()->role === 'admin') ? url('/seller/dashboard') : route('login') }}" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer group/btn">
-                                <svg class="w-4 h-4 text-violet-400 group-hover/btn:scale-110 transition-transform" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
+                            <a href="{{ auth()->check() && (auth()->user()->role === 'seller' || auth()->user()->role === 'admin') ? url('/seller/dashboard') : route('login') }}" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-violet-600/25 hover:shadow-lg transition-all duration-200 cursor-pointer group/btn">
+                                <svg class="w-4 h-4 text-violet-100 group-hover/btn:scale-110 transition-transform" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 21v-7.5a.75.75 0 01.75-.75h3a.75.75 0 01.75.75V21m-4.5 0H2.36m11.14 0H18m0 0h3.64m-1.39 0V9.349m-16.5 11.65V9.35m0 0a3.001 3.001 0 003.75-.615A2.993 2.993 0 009 9.35c.664-.476 1.157-1.18 1.406-1.99a3 3 0 005.188 0c.25.81.742 1.514 1.406 1.99a2.993 2.993 0 003.75.615zM3.75 6.75h16.5" />
                                 </svg>
                                 <span>{{ auth()->check() && auth()->user()->role === 'seller' ? 'Open Seller Dashboard' : 'Seller Access' }}</span>
@@ -1262,5 +1263,6 @@
         </div>
     </footer>
 
+    @include('partials.ui-dialogs')
 </body>
 </html>

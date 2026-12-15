@@ -158,6 +158,7 @@
             background: #475569;
         }
     </style>
+    @include('partials.night-mode')
 </head>
 <body class="min-h-[100dvh] solid-dark-canvas text-slate-100 flex flex-col justify-between selection:bg-indigo-600 selection:text-white antialiased relative overflow-x-hidden">
 
@@ -187,7 +188,20 @@
         </a>
 
         <!-- Right Quick Action Links -->
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2.5 sm:gap-3">
+            <button type="button"
+                    id="themeToggleBtn"
+                    onclick="toggleShopNextTheme()"
+                    class="h-9 w-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-all flex items-center justify-center shrink-0 cursor-pointer"
+                    title="Toggle Night Mode"
+                    aria-label="Toggle Night Mode">
+                <svg id="themeIconMoon" class="w-4 h-4 text-slate-300" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+                </svg>
+                <svg id="themeIconSun" class="hidden w-4 h-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+                </svg>
+            </button>
             <a href="{{ url('/') }}" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white border border-slate-700 text-xs sm:text-sm font-bold flex items-center gap-2 transition duration-200">
                 <svg class="w-4 h-4 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
@@ -579,7 +593,7 @@
                                         class="w-4 h-4 mt-0.5 rounded border-2 border-slate-400 text-indigo-600 focus:ring-indigo-500 cursor-pointer accent-indigo-600 shrink-0"
                                     >
                                     <span class="text-xs text-slate-800 font-bold leading-snug">
-                                        I agree to the <a href="#" class="text-indigo-600 hover:text-indigo-800 hover:underline font-black" onclick="alert('ShopNext Terms: You are agreeing to our fair commerce, privacy, and retail fulfillment policies.'); return false;">Terms of Service</a> &amp; <a href="#" class="text-indigo-600 hover:text-indigo-800 hover:underline font-black" onclick="alert('ShopNext Privacy Policy: Your personal and payment data is secured with 256-bit encryption.'); return false;">Privacy Policy</a>.
+                                        I agree to the <a href="#" class="text-indigo-600 hover:text-indigo-800 hover:underline font-black" onclick="showShopNextAlert('Terms of Service', 'You are agreeing to our fair commerce, privacy, and retail fulfillment policies.', 'info'); return false;">Terms of Service</a> &amp; <a href="#" class="text-indigo-600 hover:text-indigo-800 hover:underline font-black" onclick="showShopNextAlert('Privacy Policy', 'Your personal and payment data is secured with 256-bit encryption.', 'info'); return false;">Privacy Policy</a>.
                                     </span>
                                 </label>
                             </div>
@@ -752,5 +766,6 @@
         if (passwordInput) passwordInput.addEventListener('input', checkPasswords);
         if (confirmPasswordInput) confirmPasswordInput.addEventListener('input', checkPasswords);
     </script>
+    @include('partials.ui-dialogs')
 </body>
 </html>

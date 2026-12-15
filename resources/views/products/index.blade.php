@@ -380,7 +380,7 @@
                                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/></svg>
                                     <span>Edit</span>
                                 </a>
-                                <form action="{{ route('seller.products.destroy', $product) }}" method="POST" class="m-0" onsubmit="return confirm('Are you sure you want to delete this product?');">
+                                <form action="{{ route('seller.products.destroy', $product) }}" method="POST" class="m-0" data-confirm-title="Delete Product" data-confirm="Are you sure you want to delete this product?" data-confirm-btn="Delete Product">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="w-full h-9 px-2.5 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 hover:border-rose-600 text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer">

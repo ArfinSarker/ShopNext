@@ -194,7 +194,7 @@
     <div class="mb-8">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <!-- 5. Registered Merchants -->
-            <div class="bg-white rounded-2xl p-4.5 border border-slate-200/80 shadow-2xs hover:shadow-sm transition-all duration-200">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs hover:shadow-sm transition-all duration-200">
                 <div class="flex items-center justify-between mb-2">
                     <span class="text-xs font-bold text-slate-500">Registered Sellers</span>
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $pendingSellersCount > 0 ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-600' }}">
@@ -206,7 +206,7 @@
             </div>
 
             <!-- 6. Total Customers -->
-            <div class="bg-white rounded-2xl p-4.5 border border-slate-200/80 shadow-2xs hover:shadow-sm transition-all duration-200">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs hover:shadow-sm transition-all duration-200">
                 <div class="flex items-center justify-between mb-2">
                     <span class="text-xs font-bold text-slate-500">Customer Accounts</span>
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">Verified</span>
@@ -216,7 +216,7 @@
             </div>
 
             <!-- 7. Product Catalog -->
-            <div class="bg-white rounded-2xl p-4.5 border border-slate-200/80 shadow-2xs hover:shadow-sm transition-all duration-200">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs hover:shadow-sm transition-all duration-200">
                 <div class="flex items-center justify-between mb-2">
                     <span class="text-xs font-bold text-slate-500">Live Listings</span>
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-700">Catalog</span>
@@ -226,7 +226,7 @@
             </div>
 
             <!-- 8. Unsettled Commission Fees -->
-            <div class="bg-white rounded-2xl p-4.5 border border-slate-200/80 shadow-2xs hover:shadow-sm transition-all duration-200">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs hover:shadow-sm transition-all duration-200">
                 <div class="flex items-center justify-between mb-2">
                     <span class="text-xs font-bold text-slate-500">Pending Fees</span>
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $pendingPayments > 0 ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-600' }}">

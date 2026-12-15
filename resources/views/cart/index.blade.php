@@ -179,6 +179,27 @@
                         </div>
                     </div>
 
+                    <!-- Delivery Zone Selector (Inside Dhaka vs Outside Dhaka) -->
+                    <div class="pt-4 pb-3 border-b border-slate-100">
+                        <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">
+                            Delivery Location *
+                        </label>
+                        <div class="grid grid-cols-2 gap-2" id="deliveryZoneSelector">
+                            <button type="button"
+                                    data-delivery-zone="Dhaka"
+                                    class="js-delivery-zone-btn px-3 py-2.5 rounded-xl border text-left transition-all cursor-pointer {{ $deliveryZone === 'Dhaka' ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-indigo-300' }}">
+                                <span class="block text-xs font-extrabold leading-tight">Inside Dhaka</span>
+                                <span class="block text-[11px] font-bold opacity-90 mt-0.5">৳{{ number_format($deliveryFeeInside, 0) }}</span>
+                            </button>
+                            <button type="button"
+                                    data-delivery-zone="Outside Dhaka"
+                                    class="js-delivery-zone-btn px-3 py-2.5 rounded-xl border text-left transition-all cursor-pointer {{ $deliveryZone === 'Outside Dhaka' ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-indigo-300' }}">
+                                <span class="block text-xs font-extrabold leading-tight">Outside Dhaka</span>
+                                <span class="block text-[11px] font-bold opacity-90 mt-0.5">৳{{ number_format($deliveryFeeOutside, 0) }}</span>
+                            </button>
+                        </div>
+                    </div>
+
                     <!-- Cost Breakdown -->
                     <div class="space-y-3 py-4 text-xs font-semibold text-slate-600 border-b border-slate-100">
                         <div class="flex justify-between items-center">
@@ -188,7 +209,7 @@
                         <div class="flex justify-between items-center">
                             <span class="flex items-center gap-1.5">
                                 <span>Advance Delivery Fee</span>
-                                <span class="text-[10px] font-bold text-indigo-600 bg-indigo-50 px-1.5 py-0.2 rounded border border-indigo-100">Fixed</span>
+                                <span id="summaryDeliveryZoneLabel" class="text-[10px] font-bold text-indigo-600 bg-indigo-50 px-1.5 py-0.2 rounded border border-indigo-100">{{ $deliveryZone === 'Outside Dhaka' ? 'Outside Dhaka' : 'Inside Dhaka' }}</span>
                             </span>
                             <span id="summaryDelivery" class="text-slate-900 font-black font-display text-sm tabular-nums">৳{{ number_format($deliveryCharge, 2) }}</span>
                         </div>
@@ -199,7 +220,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
                             </svg>
                             <div>
-                                <strong class="font-extrabold text-amber-900">COD Advance Policy:</strong> The ৳{{ number_format($deliveryCharge, 2) }} delivery fee is paid in advance via bKash, Nagad, or Cards to confirm dispatch. Product amount is collected in cash at your doorstep.
+                                <strong class="font-extrabold text-amber-900">COD Advance Policy:</strong> The <span id="codPolicyDeliveryFee" class="font-bold">৳{{ number_format($deliveryCharge, 2) }}</span> delivery fee is paid in advance via bKash, Nagad, or Cards to confirm dispatch. Product amount is collected in cash at your doorstep.
                             </div>
                         </div>
                     </div>
@@ -265,7 +286,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 });
                 const data = await res.json();
                 if (!res.ok || !data.success) {
-                    if (data.message) alert(data.message);
+                    if (data.message) showShopNextToast(data.message, 'error');
                     return;
                 }
                 if (data.removed) {
@@ -287,9 +308,11 @@ document.addEventListener('DOMContentLoaded', function () {
                 const sSub = document.getElementById('summarySubtotal');
                 const sDel = document.getElementById('summaryDelivery');
                 const sTot = document.getElementById('summaryTotal');
+                const sCod = document.getElementById('codPolicyDeliveryFee');
                 if (sSub) sSub.textContent = '৳' + data.subtotal;
                 if (sDel) sDel.textContent = '৳' + data.delivery_charge;
                 if (sTot) sTot.textContent = '৳' + data.total;
+                if (sCod) sCod.textContent = '৳' + data.delivery_charge;
                 const headerBadge = document.querySelector('#quickCartBtn span');
                 if (headerBadge) headerBadge.textContent = data.cart_count;
             } catch (err) {
@@ -301,6 +324,51 @@ document.addEventListener('DOMContentLoaded', function () {
                     // keep disabled state synced by response; if fetch errored, re-enable
                     if (!qtyEl) btn.disabled = false;
                 }
+            }
+        });
+    });
+
+    const zoneButtons = document.querySelectorAll('.js-delivery-zone-btn');
+    zoneButtons.forEach(function (btn) {
+        btn.addEventListener('click', async function () {
+            const zone = btn.getAttribute('data-delivery-zone');
+            zoneButtons.forEach(function (other) {
+                const isActive = other === btn;
+                other.classList.toggle('bg-indigo-600', isActive);
+                other.classList.toggle('text-white', isActive);
+                other.classList.toggle('border-indigo-600', isActive);
+                other.classList.toggle('shadow-sm', isActive);
+                other.classList.toggle('bg-slate-50', !isActive);
+                other.classList.toggle('text-slate-700', !isActive);
+                other.classList.toggle('border-slate-200', !isActive);
+            });
+
+            try {
+                const res = await fetch("{{ route('cart.delivery-zone') }}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify({ delivery_zone: zone })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    if (data.message) showShopNextToast(data.message, 'error');
+                    return;
+                }
+                const sDel = document.getElementById('summaryDelivery');
+                const sTot = document.getElementById('summaryTotal');
+                const sCod = document.getElementById('codPolicyDeliveryFee');
+                const sLbl = document.getElementById('summaryDeliveryZoneLabel');
+                if (sDel) sDel.textContent = '৳' + data.delivery_charge;
+                if (sTot) sTot.textContent = '৳' + data.total;
+                if (sCod) sCod.textContent = '৳' + data.delivery_charge;
+                if (sLbl) sLbl.textContent = zone === 'Outside Dhaka' ? 'Outside Dhaka' : 'Inside Dhaka';
+            } catch (err) {
+                showShopNextToast('Failed to update delivery location.', 'error');
             }
         });
     });

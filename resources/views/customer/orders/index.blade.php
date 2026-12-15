@@ -24,26 +24,26 @@
     </div>
 
     <!-- Status Filter Tabs (Section 4.14) -->
-    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-6 bg-white p-2 rounded-2xl border border-slate-200/90 shadow-2xs">
-        <a href="{{ route('customer.orders') }}" class="h-10 px-4 rounded-xl text-xs font-bold transition-all duration-200 flex items-center gap-1.5 active:scale-[0.98] {{ !$status ? 'bg-indigo-50 text-indigo-700 border-2 border-indigo-400 shadow-xs' : 'text-slate-700 hover:text-indigo-600 hover:bg-slate-100' }}">
+    <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 mb-6 bg-white p-1.5 sm:p-2 rounded-2xl border border-slate-200/90 shadow-xs">
+        <a href="{{ route('customer.orders') }}" class="h-10 px-3 rounded-xl text-xs transition-all duration-200 flex items-center justify-center gap-2 active:scale-[0.98] {{ !$status ? 'bg-indigo-600 text-white font-extrabold shadow-sm shadow-indigo-600/25 border border-indigo-600' : 'bg-slate-50 text-slate-700 hover:text-indigo-600 hover:bg-indigo-50/70 font-bold border border-slate-200/80' }}">
             <span>All Orders</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ !$status ? 'bg-indigo-200/70 text-indigo-800' : 'bg-slate-200/70 text-slate-600' }}">{{ $counts['all'] }}</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-black {{ !$status ? 'bg-white/20 text-white' : 'bg-slate-200/80 text-slate-700' }}">{{ $counts['all'] }}</span>
         </a>
-        <a href="{{ route('customer.orders', ['status' => 'pending']) }}" class="h-10 px-4 rounded-xl text-xs font-bold transition-all duration-200 flex items-center gap-1.5 active:scale-[0.98] {{ $status === 'pending' ? 'bg-amber-50 text-amber-700 border-2 border-amber-400 shadow-xs' : 'text-slate-700 hover:text-amber-600 hover:bg-slate-100' }}">
+        <a href="{{ route('customer.orders', ['status' => 'pending']) }}" class="h-10 px-3 rounded-xl text-xs transition-all duration-200 flex items-center justify-center gap-2 active:scale-[0.98] {{ $status === 'pending' ? 'bg-amber-600 text-white font-extrabold shadow-sm shadow-amber-600/25 border border-amber-600' : 'bg-slate-50 text-slate-700 hover:text-amber-600 hover:bg-amber-50/70 font-bold border border-slate-200/80' }}">
             <span>Pending</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $status === 'pending' ? 'bg-amber-200/70 text-amber-800' : 'bg-slate-200/70 text-slate-600' }}">{{ $counts['pending'] }}</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-black {{ $status === 'pending' ? 'bg-white/20 text-white' : 'bg-slate-200/80 text-slate-700' }}">{{ $counts['pending'] }}</span>
         </a>
-        <a href="{{ route('customer.orders', ['status' => 'confirmed']) }}" class="h-10 px-4 rounded-xl text-xs font-bold transition-all duration-200 flex items-center gap-1.5 active:scale-[0.98] {{ $status === 'confirmed' ? 'bg-blue-50 text-blue-700 border-2 border-blue-400 shadow-xs' : 'text-slate-700 hover:text-blue-600 hover:bg-slate-100' }}">
+        <a href="{{ route('customer.orders', ['status' => 'confirmed']) }}" class="h-10 px-3 rounded-xl text-xs transition-all duration-200 flex items-center justify-center gap-2 active:scale-[0.98] {{ $status === 'confirmed' ? 'bg-blue-600 text-white font-extrabold shadow-sm shadow-blue-600/25 border border-blue-600' : 'bg-slate-50 text-slate-700 hover:text-blue-600 hover:bg-blue-50/70 font-bold border border-slate-200/80' }}">
             <span>Confirmed</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $status === 'confirmed' ? 'bg-blue-200/70 text-blue-800' : 'bg-slate-200/70 text-slate-600' }}">{{ $counts['confirmed'] }}</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-black {{ $status === 'confirmed' ? 'bg-white/20 text-white' : 'bg-slate-200/80 text-slate-700' }}">{{ $counts['confirmed'] }}</span>
         </a>
-        <a href="{{ route('customer.orders', ['status' => 'delivered']) }}" class="h-10 px-4 rounded-xl text-xs font-bold transition-all duration-200 flex items-center gap-1.5 active:scale-[0.98] {{ $status === 'delivered' ? 'bg-emerald-50 text-emerald-700 border-2 border-emerald-400 shadow-xs' : 'text-slate-700 hover:text-emerald-600 hover:bg-slate-100' }}">
+        <a href="{{ route('customer.orders', ['status' => 'delivered']) }}" class="h-10 px-3 rounded-xl text-xs transition-all duration-200 flex items-center justify-center gap-2 active:scale-[0.98] {{ $status === 'delivered' ? 'bg-emerald-600 text-white font-extrabold shadow-sm shadow-emerald-600/25 border border-emerald-600' : 'bg-slate-50 text-slate-700 hover:text-emerald-600 hover:bg-emerald-50/70 font-bold border border-slate-200/80' }}">
             <span>Delivered</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $status === 'delivered' ? 'bg-emerald-200/70 text-emerald-800' : 'bg-slate-200/70 text-slate-600' }}">{{ $counts['delivered'] }}</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-black {{ $status === 'delivered' ? 'bg-white/20 text-white' : 'bg-slate-200/80 text-slate-700' }}">{{ $counts['delivered'] }}</span>
         </a>
-        <a href="{{ route('customer.orders', ['status' => 'cancelled']) }}" class="h-10 px-4 rounded-xl text-xs font-bold transition-all duration-200 flex items-center gap-1.5 active:scale-[0.98] {{ $status === 'cancelled' ? 'bg-rose-50 text-rose-700 border-2 border-rose-400 shadow-xs' : 'text-slate-700 hover:text-rose-600 hover:bg-slate-100' }}">
+        <a href="{{ route('customer.orders', ['status' => 'cancelled']) }}" class="col-span-2 sm:col-span-1 h-10 px-3 rounded-xl text-xs transition-all duration-200 flex items-center justify-center gap-2 active:scale-[0.98] {{ $status === 'cancelled' ? 'bg-rose-600 text-white font-extrabold shadow-sm shadow-rose-600/25 border border-rose-600' : 'bg-slate-50 text-slate-700 hover:text-rose-600 hover:bg-rose-50/70 font-bold border border-slate-200/80' }}">
             <span>Cancelled</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $status === 'cancelled' ? 'bg-rose-200/70 text-rose-800' : 'bg-slate-200/70 text-slate-600' }}">{{ $counts['cancelled'] }}</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-black {{ $status === 'cancelled' ? 'bg-white/20 text-white' : 'bg-slate-200/80 text-slate-700' }}">{{ $counts['cancelled'] }}</span>
         </a>
     </div>
 
@@ -95,39 +95,45 @@
                     </div>
 
                     <!-- Items Preview with Clickable Product Links -->
-                    <div class="py-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    @php
+                        $itemCount = $order->items->count();
+                        $itemsGridClass = $itemCount === 1
+                            ? 'grid-cols-1'
+                            : ($itemCount === 2 ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3');
+                    @endphp
+                    <div class="py-4 grid {{ $itemsGridClass }} gap-3">
                         @foreach($order->items as $item)
-                            @if($item->product)
-                                <a href="{{ route('products.show', $item->product) }}" 
-                                   title="Click to view {{ $item->product_name }}"
-                                   class="flex items-center gap-3 p-2.5 rounded-2xl bg-slate-50/80 hover:bg-indigo-50/60 border border-slate-100 hover:border-indigo-200 transition-all duration-200 group">
-                                    <img src="{{ $item->product_image ?? 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=100' }}" 
-                                         alt="{{ $item->product_name }}"
-                                         class="w-12 h-12 rounded-xl object-cover bg-slate-200 shrink-0 group-hover:scale-105 transition-transform duration-200 shadow-2xs">
-                                    <div class="overflow-hidden min-w-0 flex-1">
-                                        <h4 class="text-xs font-bold text-slate-800 group-hover:text-indigo-600 truncate transition-colors">
-                                            {{ $item->product_name }}
-                                        </h4>
-                                        <div class="text-[11px] text-slate-500 mt-0.5">
-                                            Qty: {{ $item->quantity }} @if($item->selected_size) &bull; Size: {{ $item->selected_size }} @endif
+                            @php
+                                $itemInner = '
+                                    <img src="' . e($item->product_image ?? 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=160') . '"
+                                         alt="' . e($item->product_name) . '"
+                                         class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl object-cover bg-slate-200 shrink-0 group-hover:scale-105 transition-transform duration-200 shadow-2xs">
+                                    <div class="min-w-0 flex-1 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                        <div class="min-w-0">
+                                            <h4 class="text-xs sm:text-sm font-extrabold text-slate-900 group-hover:text-indigo-600 leading-snug transition-colors">
+                                                ' . e($item->product_name) . '
+                                            </h4>
+                                            <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-500 mt-1 font-medium">
+                                                <span class="px-2 py-0.5 rounded-md bg-white border border-slate-200/80 font-bold text-slate-700">Qty: ' . e($item->quantity) . '</span>
+                                                ' . ($item->selected_size ? '<span class="px-2 py-0.5 rounded-md bg-indigo-50 border border-indigo-200/70 font-bold text-indigo-700">Size: ' . e($item->selected_size) . '</span>' : '') . '
+                                                <span>Unit: ৳' . number_format($item->unit_price ?? ($item->subtotal / max(1, $item->quantity)), 2) . '</span>
+                                            </div>
                                         </div>
-                                        <div class="text-xs font-black text-slate-900 mt-0.5">৳{{ number_format($item->subtotal, 2) }}</div>
+                                        <div class="sm:text-right shrink-0">
+                                            <span class="text-sm font-black text-slate-900 font-display">৳' . number_format($item->subtotal, 2) . '</span>
+                                        </div>
                                     </div>
+                                ';
+                            @endphp
+                            @if($item->product)
+                                <a href="{{ route('products.show', $item->product) }}"
+                                   title="Click to view {{ $item->product_name }}"
+                                   class="flex items-center gap-3.5 p-3 sm:p-3.5 rounded-2xl bg-slate-50/80 hover:bg-indigo-50/60 border border-slate-200/70 hover:border-indigo-300 transition-all duration-200 group">
+                                    {!! $itemInner !!}
                                 </a>
                             @else
-                                <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-slate-50/80 border border-slate-100">
-                                    <img src="{{ $item->product_image ?? 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=100' }}" 
-                                         alt="{{ $item->product_name }}"
-                                         class="w-12 h-12 rounded-xl object-cover bg-slate-200 shrink-0 shadow-2xs">
-                                    <div class="overflow-hidden min-w-0 flex-1">
-                                        <h4 class="text-xs font-bold text-slate-800 truncate">
-                                            {{ $item->product_name }}
-                                        </h4>
-                                        <div class="text-[11px] text-slate-500 mt-0.5">
-                                            Qty: {{ $item->quantity }} @if($item->selected_size) &bull; Size: {{ $item->selected_size }} @endif
-                                        </div>
-                                        <div class="text-xs font-black text-slate-900 mt-0.5">৳{{ number_format($item->subtotal, 2) }}</div>
-                                    </div>
+                                <div class="flex items-center gap-3.5 p-3 sm:p-3.5 rounded-2xl bg-slate-50/80 border border-slate-200/70">
+                                    {!! $itemInner !!}
                                 </div>
                             @endif
                         @endforeach
@@ -147,22 +153,25 @@
 
                         <!-- Cancellation Button (Section 4.14 Item 9) -->
                         @if($order->canBeCancelled())
-                            <form action="{{ route('customer.orders.cancel', $order) }}" method="POST" onsubmit="return confirm('Are you sure you want to cancel this order? Note: If already paid, the product amount will be refunded excluding the non-refundable delivery charge.');">
+                            <form action="{{ route('customer.orders.cancel', $order) }}" method="POST" class="m-0 shrink-0" data-confirm-title="Cancel Order" data-confirm="Are you sure you want to cancel this order? Note: If already paid, the product amount will be refunded excluding the non-refundable delivery charge." data-confirm-btn="Cancel Order">
                                 @csrf
-                                <button type="submit" class="text-rose-600 hover:text-rose-800 font-bold text-xs underline cursor-pointer">
-                                    Cancel Order
+                                <button type="submit" class="h-9 px-3.5 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 hover:border-rose-600 font-bold text-xs transition-all inline-flex items-center gap-1.5 shadow-2xs cursor-pointer active:scale-[0.98]">
+                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 9.75l4.5 4.5m0-4.5l-4.5 4.5M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    <span>Cancel Order</span>
                                 </button>
                             </form>
                         @elseif($order->order_status === 'cancelled')
-                            <div class="text-rose-600 font-semibold text-xs">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 font-bold text-xs">
                                 Order Cancelled @if($order->refund_amount > 0) &bull; Refund of ৳{{ number_format($order->refund_amount, 2) }} {{ $order->refund_status }} @endif
-                            </div>
+                            </span>
                         @endif
                     </div>
                 </div>
             @endforeach
 
-            <div class="mt-8 flex justify-center">
+            <div class="mt-8">
                 {{ $orders->links() }}
             </div>
         </div>

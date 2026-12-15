@@ -310,7 +310,7 @@
                                                                     class="font-bold text-indigo-600 hover:text-indigo-800 cursor-pointer">
                                                                 Edit
                                                             </button>
-                                                            <form action="{{ route('customer.reviews.delete', $rev) }}" method="POST" class="inline" onsubmit="return confirm('Delete this review?')">
+                                                            <form action="{{ route('customer.reviews.delete', $rev) }}" method="POST" class="inline" data-confirm-title="Delete Review" data-confirm="Delete this review?" data-confirm-btn="Delete Review">
                                                                 @csrf
                                                                 @method('DELETE')
                                                                 <button type="submit" class="font-bold text-rose-600 hover:text-rose-800 cursor-pointer">Delete</button>
@@ -437,7 +437,7 @@
 
                 <!-- Cancel Button -->
                 @if($order->canBeCancelled())
-                    <form action="{{ route('customer.orders.cancel', $order) }}" method="POST" onsubmit="return confirm('Are you sure you want to cancel this order? If already paid online, product cost will be refunded excluding the non-refundable delivery charge.');" class="mt-4 pt-4 border-t border-slate-100">
+                    <form action="{{ route('customer.orders.cancel', $order) }}" method="POST" data-confirm-title="Cancel Order" data-confirm="Are you sure you want to cancel this order? If already paid online, product cost will be refunded excluding the non-refundable delivery charge." data-confirm-btn="Cancel Order" class="mt-4 pt-4 border-t border-slate-100">
                         @csrf
                         <button type="submit" class="w-full h-11 px-4 rounded-xl border border-rose-200/90 bg-rose-50/50 hover:bg-rose-100/80 text-rose-700 text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-2xs hover:shadow-xs active:scale-[0.98]">
                             <svg class="w-4 h-4 text-rose-500" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">

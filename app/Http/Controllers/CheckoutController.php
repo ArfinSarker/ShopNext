@@ -6,6 +6,7 @@ use App\Models\CartItem;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Payment;
+use App\Models\PlatformSetting;
 use App\Models\Product;
 use App\Services\CartService;
 use App\Services\CommissionService;
@@ -74,12 +75,32 @@ class CheckoutController extends Controller
         }
 
         $subtotal = $items->sum('subtotal');
-        $deliveryCharge = 60.00; // Standard Dhaka advance delivery charge (or 120 outside)
+        $user = Auth::user();
+        $deliveryFeeInside = PlatformSetting::getDeliveryFeeInside();
+        $deliveryFeeOutside = PlatformSetting::getDeliveryFeeOutside();
+
+        $defaultCity = ($user && $user->city && strcasecmp(trim($user->city), 'Dhaka') !== 0)
+            ? 'Outside Dhaka'
+            : 'Dhaka';
+        $selectedCity = session('delivery_zone', $defaultCity);
+        if (!in_array($selectedCity, ['Dhaka', 'Outside Dhaka'], true)) {
+            $selectedCity = $defaultCity;
+        }
+
+        $deliveryCharge = PlatformSetting::getDeliveryChargeForZone($selectedCity);
         $total = $subtotal + $deliveryCharge;
 
-        $user = Auth::user();
-
-        return view('checkout.index', compact('items', 'subtotal', 'deliveryCharge', 'total', 'user', 'isBuyNow'));
+        return view('checkout.index', compact(
+            'items',
+            'subtotal',
+            'deliveryCharge',
+            'deliveryFeeInside',
+            'deliveryFeeOutside',
+            'selectedCity',
+            'total',
+            'user',
+            'isBuyNow'
+        ));
     }
 
     /**
@@ -92,7 +113,7 @@ class CheckoutController extends Controller
             'customer_email' => 'required|email|max:255',
             'customer_phone' => 'required|string|max:20',
             'shipping_address' => 'required|string|max:500',
-            'shipping_city' => 'required|string|max:100',
+            'shipping_city' => 'required|in:Dhaka,Outside Dhaka',
             'shipping_postal_code' => 'nullable|string|max:20',
             'order_notes' => 'nullable|string|max:1000',
             'payment_method' => 'required|in:cod,sslcommerz',
@@ -141,7 +162,8 @@ class CheckoutController extends Controller
         }
 
         $subtotal = array_sum(array_column($itemsList, 'subtotal'));
-        $deliveryCharge = ($request->shipping_city === 'Dhaka') ? 60.00 : 120.00;
+        session(['delivery_zone' => $request->shipping_city]);
+        $deliveryCharge = PlatformSetting::getDeliveryChargeForZone($request->shipping_city);
         $totalAmount = $subtotal + $deliveryCharge;
 
         return DB::transaction(function () use ($request, $itemsList, $subtotal, $deliveryCharge, $totalAmount, $isBuyNow) {

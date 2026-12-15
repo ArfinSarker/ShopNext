@@ -64,4 +64,30 @@ class PlatformSetting extends Model
             return [];
         }
     }
+
+    /**
+     * Get standard delivery charge inside Dhaka.
+     */
+    public static function getDeliveryFeeInside(): float
+    {
+        return (float) static::get('delivery_fee_inside', 60);
+    }
+
+    /**
+     * Get standard delivery charge outside Dhaka.
+     */
+    public static function getDeliveryFeeOutside(): float
+    {
+        return (float) static::get('delivery_fee_outside', 120);
+    }
+
+    /**
+     * Calculate delivery charge based on selected zone ('Dhaka' or 'Outside Dhaka').
+     */
+    public static function getDeliveryChargeForZone(?string $zone): float
+    {
+        return ($zone === 'Outside Dhaka')
+            ? static::getDeliveryFeeOutside()
+            : static::getDeliveryFeeInside();
+    }
 }

@@ -265,7 +265,7 @@
                                         <span>Edit Product</span>
                                     </a>
 
-                                    <form action="{{ route('seller.products.destroy', $product) }}" method="POST" class="inline m-0" onsubmit="return confirm('Are you sure you want to delete this product? This action cannot be undone.');">
+                                    <form action="{{ route('seller.products.destroy', $product) }}" method="POST" class="inline m-0" data-confirm-title="Delete Product" data-confirm="Are you sure you want to delete this product? This action cannot be undone." data-confirm-btn="Delete Product">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="h-9 px-3.5 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 hover:border-rose-600 font-bold transition inline-flex items-center gap-1.5 cursor-pointer shadow-2xs">

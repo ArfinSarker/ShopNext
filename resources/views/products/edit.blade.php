@@ -770,7 +770,7 @@
                 </div>
             </form>
 
-            <form id="deleteProductForm" action="{{ route('seller.products.destroy', $product) }}" method="POST" class="hidden" onsubmit="return confirm('Are you sure you want to delete this product? This action cannot be undone.');">
+            <form id="deleteProductForm" action="{{ route('seller.products.destroy', $product) }}" method="POST" class="hidden" data-confirm-title="Delete Product" data-confirm="Are you sure you want to delete this product? This action cannot be undone." data-confirm-btn="Delete Product">
                 @csrf
                 @method('DELETE')
             </form>
@@ -1343,7 +1343,7 @@
             goToSlide(currentSlideIndex);
         }
 
-        let previewFitMode = 'contain';
+        let previewFitMode = 'cover';
 
         window.togglePreviewFit = function() {
             previewFitMode = (previewFitMode === 'contain') ? 'cover' : 'contain';

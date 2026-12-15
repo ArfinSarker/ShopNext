@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\CartItem;
+use App\Models\PlatformSetting;
 use App\Models\Product;
 use App\Services\CartService;
 use Illuminate\Http\Request;
@@ -21,11 +22,23 @@ class CartController extends Controller
             return $item->quantity * ($item->product ? (float) $item->product->price : 0);
         });
 
-        // Advance Delivery Charge: ৳60 (Standard inside city) or ৳120
-        $deliveryCharge = $cartItems->isNotEmpty() ? 60.00 : 0.00;
+        $deliveryZone = $this->resolveDeliveryZone($request);
+        $deliveryFeeInside = PlatformSetting::getDeliveryFeeInside();
+        $deliveryFeeOutside = PlatformSetting::getDeliveryFeeOutside();
+        $deliveryCharge = $cartItems->isNotEmpty()
+            ? PlatformSetting::getDeliveryChargeForZone($deliveryZone)
+            : 0.00;
         $total = $subtotal + $deliveryCharge;
 
-        return view('cart.index', compact('cartItems', 'subtotal', 'deliveryCharge', 'total'));
+        return view('cart.index', compact(
+            'cartItems',
+            'subtotal',
+            'deliveryZone',
+            'deliveryFeeInside',
+            'deliveryFeeOutside',
+            'deliveryCharge',
+            'total'
+        ));
     }
 
     /**
@@ -154,7 +167,10 @@ class CartController extends Controller
         if ($request->expectsJson()) {
             $cartItems = $this->getCartItems($request);
             $subtotal = $cartItems->sum(fn ($item) => $item->quantity * ($item->product ? (float) $item->product->price : 0));
-            $deliveryCharge = $cartItems->isNotEmpty() ? 60.00 : 0.00;
+            $deliveryZone = $this->resolveDeliveryZone($request);
+            $deliveryCharge = $cartItems->isNotEmpty()
+                ? PlatformSetting::getDeliveryChargeForZone($deliveryZone)
+                : 0.00;
             $total = $subtotal + $deliveryCharge;
             $cartCount = (int) $cartItems->sum('quantity');
 
@@ -165,6 +181,7 @@ class CartController extends Controller
                 'stock' => (int) $product->stock,
                 'item_subtotal' => $removed ? '0.00' : number_format($cartItem->fresh()->quantity * (float) $product->price, 2),
                 'subtotal' => number_format($subtotal, 2),
+                'delivery_zone' => $deliveryZone,
                 'delivery_charge' => number_format($deliveryCharge, 2),
                 'total' => number_format($total, 2),
                 'cart_count' => $cartCount,
@@ -221,5 +238,54 @@ class CartController extends Controller
         }
 
         return $query->where('session_id', $request->session()->getId())->whereNull('user_id')->first();
+    }
+
+    /**
+     * Update selected delivery zone (Inside Dhaka / Outside Dhaka) in session
+     */
+    public function updateDeliveryZone(Request $request)
+    {
+        $request->validate([
+            'delivery_zone' => 'required|in:Dhaka,Outside Dhaka',
+        ]);
+
+        $zone = $request->input('delivery_zone');
+        session(['delivery_zone' => $zone]);
+
+        $cartItems = $this->getCartItems($request);
+        $subtotal = $cartItems->sum(fn ($item) => $item->quantity * ($item->product ? (float) $item->product->price : 0));
+        $deliveryCharge = $cartItems->isNotEmpty()
+            ? PlatformSetting::getDeliveryChargeForZone($zone)
+            : 0.00;
+        $total = $subtotal + $deliveryCharge;
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'delivery_zone' => $zone,
+                'delivery_charge' => number_format($deliveryCharge, 2),
+                'subtotal' => number_format($subtotal, 2),
+                'total' => number_format($total, 2),
+            ]);
+        }
+
+        return back()->with('success', 'Delivery zone updated.');
+    }
+
+    /**
+     * Resolve active delivery zone from session or authenticated user's city
+     */
+    protected function resolveDeliveryZone(Request $request): string
+    {
+        $sessionZone = session('delivery_zone');
+        if (in_array($sessionZone, ['Dhaka', 'Outside Dhaka'], true)) {
+            return $sessionZone;
+        }
+
+        if (Auth::check() && Auth::user()->city && strcasecmp(trim(Auth::user()->city), 'Dhaka') !== 0) {
+            return 'Outside Dhaka';
+        }
+
+        return 'Dhaka';
     }
 }

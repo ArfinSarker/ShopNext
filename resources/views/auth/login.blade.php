@@ -146,6 +146,7 @@
             background: #475569;
         }
     </style>
+    @include('partials.night-mode')
 </head>
 <body class="min-h-[100dvh] solid-dark-canvas text-slate-100 flex flex-col justify-between selection:bg-indigo-600 selection:text-white antialiased relative overflow-x-hidden">
 
@@ -175,7 +176,20 @@
         </a>
 
         <!-- Right Quick Action Links -->
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2.5 sm:gap-3">
+            <button type="button"
+                    id="themeToggleBtn"
+                    onclick="toggleShopNextTheme()"
+                    class="h-9 w-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-all flex items-center justify-center shrink-0 cursor-pointer"
+                    title="Toggle Night Mode"
+                    aria-label="Toggle Night Mode">
+                <svg id="themeIconMoon" class="w-4 h-4 text-slate-300" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+                </svg>
+                <svg id="themeIconSun" class="hidden w-4 h-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+                </svg>
+            </button>
             <a href="{{ url('/') }}" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white border border-slate-700 text-xs sm:text-sm font-bold flex items-center gap-2 transition duration-200">
                 <svg class="w-4 h-4 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
@@ -392,7 +406,7 @@
                                     <label for="password" class="block text-xs font-black uppercase tracking-wider text-slate-800">
                                         Password <span class="text-rose-600">*</span>
                                     </label>
-                                    <a href="#" onclick="alert('Password reset link will be sent to your registered email.'); return false;" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 transition">
+                                    <a href="#" onclick="showShopNextAlert('Password Reset', 'Password reset link will be sent to your registered email.', 'info'); return false;" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 transition">
                                         Forgot password?
                                     </a>
                                 </div>
@@ -515,5 +529,6 @@
             }
         }
     </script>
+    @include('partials.ui-dialogs')
 </body>
 </html>

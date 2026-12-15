@@ -66,7 +66,7 @@
                                         </button>
                                     </form>
 
-                                    <form action="{{ route('admin.reviews.delete', $rev) }}" method="POST" onsubmit="return confirm('Delete this review permanently?');" class="inline">
+                                    <form action="{{ route('admin.reviews.delete', $rev) }}" method="POST" data-confirm-title="Delete Review" data-confirm="Delete this review permanently?" data-confirm-btn="Delete Review" class="inline">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 font-bold text-[11px]">

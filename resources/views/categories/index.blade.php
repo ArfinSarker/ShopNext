@@ -155,7 +155,7 @@
                                 </button>
 
                                 @if($category->products_count === 0)
-                                    <form action="{{ route('seller.categories.destroy', $category) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete category \'{{ $category->name }}\'?');" class="inline m-0">
+                                    <form action="{{ route('seller.categories.destroy', $category) }}" method="POST" data-confirm-title="Delete Category" data-confirm="Are you sure you want to delete category '{{ $category->name }}'?" data-confirm-btn="Delete Category" class="inline m-0">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="h-8 w-8 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 flex items-center justify-center transition cursor-pointer" title="Delete Empty Category">

@@ -297,8 +297,8 @@
                         <th class="px-5 py-3.5">Order &amp; Customer</th>
                         <th class="px-5 py-3.5">Package Items</th>
                         <th class="px-5 py-3.5">Net Payout (Breakdown)</th>
-                        <th class="px-5 py-3.5">Status</th>
-                        <th class="px-5 py-3.5 text-right">Dispatch Control</th>
+                        <th class="px-5 py-3.5 text-center">Status</th>
+                        <th class="px-5 py-3.5 text-center">Dispatch Control</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 font-medium text-slate-700">
@@ -355,7 +355,7 @@
                                     Sale: ৳{{ number_format($orderGross, 2) }} &bull; Fee: -৳{{ number_format($orderFee, 2) }}
                                 </div>
                             </td>
-                            <td class="px-5 py-3.5 whitespace-nowrap align-top">
+                            <td class="px-5 py-3.5 whitespace-nowrap align-middle text-center">
                                 @php
                                     $orderStatus = $order->order_status ?? 'pending';
                                     $statusPill = match($orderStatus) {
@@ -372,9 +372,9 @@
                                     <span>{{ str_replace('_', ' ', $orderStatus) }}</span>
                                 </span>
                             </td>
-                            <td class="px-5 py-3.5 text-right whitespace-nowrap align-top">
+                            <td class="px-5 py-3.5 text-center whitespace-nowrap align-middle">
                                 @if($order->order_status !== 'delivered' && $order->order_status !== 'cancelled')
-                                    <form action="{{ route('seller.orders.status', $order) }}" method="POST" class="inline-flex items-center justify-end gap-1.5">
+                                    <form action="{{ route('seller.orders.status', $order) }}" method="POST" class="inline-flex items-center justify-center gap-1.5">
                                         @csrf
                                         <select name="order_status" class="text-xs rounded-xl border border-slate-200 py-1 px-2 bg-white font-semibold text-slate-700 focus:border-purple-600 outline-none shadow-2xs">
                                             <option value="processing" {{ $order->order_status === 'processing' ? 'selected' : '' }}>Packing</option>
@@ -508,7 +508,7 @@
                                         <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/></svg>
                                         <span>Edit</span>
                                     </a>
-                                    <form action="{{ route('seller.products.destroy', $prod) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this product?');" class="inline m-0">
+                                    <form action="{{ route('seller.products.destroy', $prod) }}" method="POST" data-confirm-title="Delete Product" data-confirm="Are you sure you want to delete this product?" data-confirm-btn="Delete Product" class="inline m-0">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="h-7 w-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs transition border border-rose-200 flex items-center justify-center cursor-pointer active:scale-95" title="Delete Product">
