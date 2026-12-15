@@ -272,27 +272,22 @@
                     </div>
                     <p class="text-xs text-slate-500 mb-5 ml-10">Direct image uploads from disk or external high-resolution web image links</p>
 
-                    <!-- Current Images Display -->
-                    @if(!empty($product->all_images))
-                        <div class="mb-5 p-4 rounded-2xl bg-slate-50 border border-slate-200">
-                            <div class="flex items-center justify-between mb-2.5">
-                                <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                                    <span>📸</span> Current Gallery Images ({{ count($product->all_images) }})
-                                </span>
-                                <span class="text-[10px] text-slate-400 font-semibold">Uploading new images below will update this gallery</span>
-                            </div>
-                            <div class="flex items-center gap-2.5 overflow-x-auto pb-1">
-                                @foreach($product->all_images as $cIdx => $cImg)
-                                    <div class="relative w-16 h-16 rounded-xl overflow-hidden border-2 {{ $cIdx === 0 ? 'border-indigo-600 ring-2 ring-indigo-500/20' : 'border-slate-200' }} shrink-0 group">
-                                        <img src="{{ $cImg }}" class="w-full h-full object-cover">
-                                        <span class="absolute bottom-0 inset-x-0 {{ $cIdx === 0 ? 'bg-indigo-600 text-white' : 'bg-slate-900/80 text-white' }} text-[8px] font-bold text-center py-0.5">
-                                            {{ $cIdx === 0 ? 'Primary' : '#' . ($cIdx + 1) }}
-                                        </span>
-                                    </div>
-                                @endforeach
+                    <!-- Current Images Display (Interactive: Set Cover, Reorder, Remove) -->
+                    <input type="hidden" name="gallery_managed" value="1">
+                    <div id="currentGalleryWrapper" class="mb-5 p-4 rounded-2xl bg-slate-50 border border-slate-200 {{ empty($product->all_images) ? 'hidden' : '' }}">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                                <span>📸</span> Current Gallery Images (<span id="currentGalleryCount">{{ count($product->all_images) }}</span>)
+                            </span>
+                            <div class="flex items-center gap-2">
+                                <span class="text-[10px] text-slate-400 font-semibold hidden sm:inline">Set Cover, Reorder, or Remove</span>
+                                <button type="button" id="resetCurrentGalleryBtn" onclick="resetExistingGallery()" class="hidden px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-bold transition cursor-pointer">
+                                    Reset
+                                </button>
                             </div>
                         </div>
-                    @endif
+                        <div id="currentGalleryGrid" class="flex items-center gap-3 overflow-x-auto py-1 px-0.5"></div>
+                    </div>
 
                     <!-- Drag & Drop Zone for New Images -->
                     <div class="mb-5">
@@ -748,20 +743,36 @@
                 </div>
 
                 <!-- Action Toolbar -->
-                <div class="flex items-center justify-end gap-3 pt-6 border-t border-slate-100">
-                    <a href="{{ route('products.show', $product) }}" class="h-11 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center justify-center">
-                        Cancel
-                    </a>
-                    <button 
-                        type="submit" 
-                        class="h-11 px-7 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow-md shadow-indigo-600/25 transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer"
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-6 border-t border-slate-100">
+                    <button
+                        type="submit"
+                        form="deleteProductForm"
+                        class="h-11 px-4 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 hover:border-rose-600 text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer"
                     >
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/>
-                        </svg>
-                        <span>Update Product Listing</span>
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                        <span>Delete Product</span>
                     </button>
+
+                    <div class="flex items-center gap-3">
+                        <a href="{{ route('products.show', $product) }}" class="h-11 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center justify-center">
+                            Cancel
+                        </a>
+                        <button 
+                            type="submit" 
+                            class="h-11 px-7 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow-md shadow-indigo-600/25 transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer"
+                        >
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/>
+                            </svg>
+                            <span>Update Product Listing</span>
+                        </button>
+                    </div>
                 </div>
+            </form>
+
+            <form id="deleteProductForm" action="{{ route('seller.products.destroy', $product) }}" method="POST" class="hidden" onsubmit="return confirm('Are you sure you want to delete this product? This action cannot be undone.');">
+                @csrf
+                @method('DELETE')
             </form>
         </div>
 
@@ -769,11 +780,11 @@
         <div class="lg:col-span-1 space-y-6">
             
             <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm sticky top-6">
-                <div class="flex items-center justify-between pb-3.5 mb-4 border-b border-slate-100">
-                    <h3 class="text-xs font-black uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                <div class="flex items-center justify-between gap-2 pb-3.5 mb-4 border-b border-slate-100">
+                    <h3 class="text-xs font-black uppercase tracking-wider text-slate-400 flex items-center gap-2 min-w-0">
                         <span>👁️</span> Live Storefront Preview
                     </h3>
-                    <span id="previewStockBadge" class="px-2.5 py-1 rounded-xl bg-emerald-500 text-white text-[10px] font-bold shadow-xs">
+                    <span id="previewStockBadge" class="px-2.5 py-1 rounded-xl bg-emerald-500 text-white text-[10px] font-bold shadow-xs whitespace-nowrap shrink-0">
                         ● In Stock
                     </span>
                 </div>
@@ -1173,6 +1184,109 @@
             syncFilesAndRender();
         };
 
+        // Interactive Current Gallery Management (Set Cover, Reorder, Remove, Reset)
+        const originalExistingImages = @json($product->all_images ?? []);
+        let existingGalleryImages = [...originalExistingImages];
+        const currentGalleryWrapper = document.getElementById('currentGalleryWrapper');
+        const currentGalleryGrid = document.getElementById('currentGalleryGrid');
+        const currentGalleryCount = document.getElementById('currentGalleryCount');
+        const resetCurrentGalleryBtn = document.getElementById('resetCurrentGalleryBtn');
+
+        function syncExistingGalleryInputs() {
+            if (imgInput) {
+                imgInput.value = existingGalleryImages[0] || '';
+            }
+            if (galleryUrlsInput) {
+                galleryUrlsInput.value = existingGalleryImages.slice(1).join('\n');
+            }
+            if (resetCurrentGalleryBtn) {
+                const changed = JSON.stringify(existingGalleryImages) !== JSON.stringify(originalExistingImages);
+                resetCurrentGalleryBtn.classList.toggle('hidden', !changed);
+            }
+        }
+
+        function renderExistingGallery() {
+            if (!currentGalleryGrid || !currentGalleryWrapper) return;
+            if (currentGalleryCount) currentGalleryCount.textContent = existingGalleryImages.length;
+
+            if (existingGalleryImages.length === 0) {
+                currentGalleryGrid.innerHTML = '<div class="text-xs text-slate-400 italic py-2">All existing images removed. Upload new photos below or click Reset.</div>';
+            } else {
+                currentGalleryGrid.innerHTML = '';
+                existingGalleryImages.forEach((src, idx) => {
+                    const isCover = idx === 0;
+                    const card = document.createElement('div');
+                    card.className = `relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden border-2 shrink-0 group bg-white shadow-2xs ${isCover ? 'border-indigo-600 ring-2 ring-indigo-500/20' : 'border-slate-200 hover:border-slate-300'}`;
+
+                    const coverControl = isCover
+                        ? `<span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-lg bg-indigo-600 text-white text-[9px] font-black uppercase tracking-wider shadow-sm">Cover</span>`
+                        : `<button type="button" onclick="setExistingCover(${idx})" class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-lg bg-slate-900/80 hover:bg-indigo-600 text-white text-[9px] font-bold shadow-sm transition cursor-pointer">Set Cover</button>`;
+
+                    const removeBtn = `<button type="button" onclick="removeExistingImage(${idx})" title="Remove image" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-lg bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-black flex items-center justify-center shadow-sm transition cursor-pointer">✕</button>`;
+
+                    const leftBtn = idx > 0
+                        ? `<button type="button" onclick="moveExistingImage(${idx}, -1)" title="Move left" class="w-5 h-5 rounded bg-white/20 hover:bg-white/40 text-white flex items-center justify-center cursor-pointer"><svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke-width="2.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" /></svg></button>`
+                        : `<span class="w-5 h-5"></span>`;
+
+                    const rightBtn = idx < existingGalleryImages.length - 1
+                        ? `<button type="button" onclick="moveExistingImage(${idx}, 1)" title="Move right" class="w-5 h-5 rounded bg-white/20 hover:bg-white/40 text-white flex items-center justify-center cursor-pointer"><svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke-width="2.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg></button>`
+                        : `<span class="w-5 h-5"></span>`;
+
+                    card.innerHTML = `
+                        <img src="${src}" alt="Gallery ${idx + 1}" class="w-full h-full object-cover">
+                        ${coverControl}
+                        ${removeBtn}
+                        <div class="absolute bottom-0 inset-x-0 bg-slate-900/75 backdrop-blur-xs px-1.5 py-1 flex items-center justify-between">
+                            ${leftBtn}
+                            <span class="text-[9px] font-bold text-white">#${idx + 1}</span>
+                            ${rightBtn}
+                        </div>
+                    `;
+                    currentGalleryGrid.appendChild(card);
+                });
+            }
+        }
+
+        window.setExistingCover = function(idx) {
+            if (idx > 0 && idx < existingGalleryImages.length) {
+                const [picked] = existingGalleryImages.splice(idx, 1);
+                existingGalleryImages.unshift(picked);
+                syncExistingGalleryInputs();
+                renderExistingGallery();
+                refreshPreviewImages();
+            }
+        };
+
+        window.moveExistingImage = function(idx, dir) {
+            const target = idx + dir;
+            if (target >= 0 && target < existingGalleryImages.length) {
+                const temp = existingGalleryImages[idx];
+                existingGalleryImages[idx] = existingGalleryImages[target];
+                existingGalleryImages[target] = temp;
+                syncExistingGalleryInputs();
+                renderExistingGallery();
+                refreshPreviewImages();
+            }
+        };
+
+        window.removeExistingImage = function(idx) {
+            if (idx >= 0 && idx < existingGalleryImages.length) {
+                existingGalleryImages.splice(idx, 1);
+                syncExistingGalleryInputs();
+                renderExistingGallery();
+                refreshPreviewImages();
+            }
+        };
+
+        window.resetExistingGallery = function() {
+            existingGalleryImages = [...originalExistingImages];
+            syncExistingGalleryInputs();
+            renderExistingGallery();
+            refreshPreviewImages();
+        };
+
+        renderExistingGallery();
+
         function refreshPreviewImages() {
             previewImagesList = [];
 
@@ -1195,16 +1309,9 @@
                 urls.forEach(u => previewImagesList.push(u));
             }
 
-            // 4. Fallback to existing product images
-            @if(!empty($product->all_images))
-                if (previewImagesList.length === 0) {
-                    @json($product->all_images).forEach(img => previewImagesList.push(img));
-                }
-            @endif
-
             // Fallback placeholder
             if (previewImagesList.length === 0) {
-                previewImagesList = ['{{ $product->image_url }}'];
+                previewImagesList = ['https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800&auto=format&fit=crop&q=80'];
             }
 
             // Render thumbnails strip in preview card if > 1 image
@@ -1318,10 +1425,10 @@
 
             const stock = parseInt(stockInput.value) || 0;
             if (stock > 0) {
-                previewStockBadge.className = 'px-2.5 py-1 rounded-xl bg-emerald-500 text-white text-[10px] font-bold shadow-xs';
+                previewStockBadge.className = 'px-2.5 py-1 rounded-xl bg-emerald-500 text-white text-[10px] font-bold shadow-xs whitespace-nowrap shrink-0';
                 previewStockBadge.textContent = '● In Stock (' + stock + ')';
             } else {
-                previewStockBadge.className = 'px-2.5 py-1 rounded-xl bg-slate-900 text-rose-300 text-[10px] font-bold shadow-xs';
+                previewStockBadge.className = 'px-2.5 py-1 rounded-xl bg-slate-900 text-rose-300 text-[10px] font-bold shadow-xs whitespace-nowrap shrink-0';
                 previewStockBadge.textContent = 'Out of Stock';
             }
 

@@ -1,4 +1,4 @@
-﻿@extends('layouts.app')
+@extends('layouts.app')
 
 @section('title', 'Add New Product Listing - ShopNext Merchant Center')
 
@@ -9,7 +9,7 @@
         @include('partials.seller-nav')
     @endif
 
-    {{-- â”€â”€ Page Header â”€â”€ --}}
+    {{-- ── Page Header ── --}}
     <div class="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
             <nav class="flex items-center gap-1.5 text-xs font-medium text-slate-400 mb-2.5">
@@ -41,7 +41,7 @@
         </a>
     </div>
 
-    {{-- â”€â”€ Validation Errors â”€â”€ --}}
+    {{-- ── Validation Errors ── --}}
     @if(isset($errors) && $errors->any())
         <div class="mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-sm shadow-sm">
             <div class="flex items-center gap-2 font-bold mb-2">
@@ -56,7 +56,7 @@
         </div>
     @endif
 
-    {{-- â”€â”€ Main 8+4 Grid â”€â”€ --}}
+    {{-- ── Main 8+4 Grid ── --}}
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
 
         {{-- LEFT: 8-col form --}}
@@ -89,7 +89,7 @@
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <div class="flex items-center justify-between mb-1.5">
+                            <div class="flex items-center justify-between min-h-6 mb-1.5">
                                 <label for="category" class="text-xs font-semibold text-slate-700">Category <span class="text-rose-500">*</span></label>
                                 <button type="button" onclick="document.getElementById('quick-add-category-modal').classList.remove('hidden')"
                                     class="inline-flex items-center gap-1 h-6 px-2.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-[11px] font-bold text-indigo-600 transition cursor-pointer">
@@ -99,10 +99,10 @@
                             </div>
                             <div class="relative">
                                 <select name="category" id="category" required
-                                    class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border @error('category') border-rose-400 @else border-slate-200 @enderror focus:bg-white focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/15 text-sm font-medium text-slate-800 cursor-pointer appearance-none transition">
+                                    class="w-full h-[42px] pl-4 pr-10 rounded-xl bg-slate-50 border @error('category') border-rose-400 @else border-slate-200 @enderror focus:bg-white focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/15 text-sm font-medium text-slate-800 cursor-pointer appearance-none transition">
                                     <option value="" disabled {{ old('category') ? '' : 'selected' }}>Select Department...</option>
                                     @foreach($categories as $cat)
-                                        @php $cName = is_object($cat) ? $cat->name : $cat; $cIcon = is_object($cat) && !empty($cat->icon) ? $cat->icon : 'ðŸ“¦'; @endphp
+                                        @php $cName = is_object($cat) ? $cat->name : $cat; $cIcon = is_object($cat) && !empty($cat->icon) ? $cat->icon : '📦'; @endphp
                                         <option value="{{ $cName }}" {{ old('category') === $cName ? 'selected' : '' }}>{{ $cIcon }} {{ $cName }}</option>
                                     @endforeach
                                 </select>
@@ -114,12 +114,12 @@
                         </div>
 
                         <div>
-                            <div class="flex items-center justify-between mb-1.5">
+                            <div class="flex items-center justify-between min-h-6 mb-1.5">
                                 <label for="sku" class="text-xs font-semibold text-slate-700">SKU / Barcode</label>
                                 <span class="text-[10px] text-slate-400">Leave blank for auto-SKU</span>
                             </div>
                             <input type="text" name="sku" id="sku" value="{{ old('sku') }}" placeholder="e.g. SN-SNY-002"
-                                class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/15 text-sm font-mono font-bold uppercase tracking-wider transition placeholder:normal-case placeholder:font-sans placeholder:text-slate-400">
+                                class="w-full h-[42px] px-4 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/15 text-sm font-mono font-bold uppercase tracking-wider transition placeholder:normal-case placeholder:font-sans placeholder:text-slate-400">
                             @error('sku')<p class="text-xs text-rose-600 mt-1 font-medium">{{ $message }}</p>@enderror
                         </div>
                     </div>
@@ -202,7 +202,7 @@
                             </div>
 
                             <p class="mt-3 pt-3 border-t border-slate-100 text-[11px] text-slate-400">
-                                ðŸ’¡ Click <strong>Set Cover</strong> on any photo to make it primary &bull; Click <strong class="text-rose-500">âœ•</strong> to remove
+                                💡 Click <strong>Set Cover</strong> on any photo to make it primary &bull; Click <strong class="text-rose-500">✕</strong> to remove
                             </p>
                         </div>
                     </div>
@@ -217,7 +217,7 @@
                                 <svg class="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244"/></svg>
                                 Paste image web links or CDN URLs instead
                             </span>
-                            <span id="urlChevron" class="text-slate-400 text-xs">â–¼</span>
+                            <span id="urlChevron" class="text-slate-400 text-xs">▼</span>
                         </button>
                         <div id="urlSectionBody" class="hidden p-4 border-t border-slate-100 bg-slate-50 space-y-3">
                             <div>
@@ -251,41 +251,47 @@
                     </div>
                 </div>
                 <div class="p-6 space-y-5">
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-start">
                         <div>
-                            <label for="price" class="block text-xs font-semibold text-slate-700 mb-1.5">Selling Price (&#2547;) <span class="text-rose-500">*</span></label>
+                            <div class="h-6 flex items-center justify-between gap-2 mb-1.5">
+                                <label for="price" class="text-xs font-semibold text-slate-700 whitespace-nowrap">Selling Price (&#2547;) <span class="text-rose-500">*</span></label>
+                            </div>
                             <div class="relative">
                                 <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center font-black text-slate-400 text-sm pointer-events-none">&#2547;</span>
                                 <input type="number" step="0.01" min="0" name="price" id="price" value="{{ old('price') }}" placeholder="2450.00" required
-                                    class="w-full pl-8 pr-4 py-2.5 rounded-xl bg-slate-50 border @error('price') border-rose-400 @else border-slate-200 @enderror focus:bg-white focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/15 text-base font-black text-slate-900 transition">
+                                    class="w-full h-11 pl-8 pr-4 rounded-xl bg-slate-50 border @error('price') border-rose-400 @else border-slate-200 @enderror focus:bg-white focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/15 text-base font-black text-slate-900 transition">
                             </div>
                             @error('price')<p class="text-xs text-rose-600 mt-1 font-medium">{{ $message }}</p>@enderror
                         </div>
 
                         <div>
-                            <div class="flex items-center justify-between mb-1.5">
-                                <label for="original_price" class="text-xs font-semibold text-slate-700">Compare-at (&#2547;)</label>
-                                <span id="discountTagBadge" class="hidden text-[10px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">0% off</span>
+                            <div class="h-6 flex items-center justify-between gap-2 mb-1.5">
+                                <label for="original_price" class="text-xs font-semibold text-slate-700 whitespace-nowrap">Compare-at (&#2547;)</label>
                             </div>
                             <div class="relative">
                                 <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center font-bold text-slate-400 text-sm pointer-events-none">&#2547;</span>
                                 <input type="number" step="0.01" min="0" name="original_price" id="original_price" value="{{ old('original_price') }}" placeholder="2950.00"
-                                    class="w-full pl-8 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/15 text-sm font-semibold text-slate-600 transition">
+                                    class="w-full h-11 pl-8 pr-4 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/15 text-sm font-semibold text-slate-600 transition">
                             </div>
-                            <p class="text-[10px] text-slate-400 mt-1">Strikethrough for discount badge</p>
+                            <div class="flex items-center justify-between gap-2 mt-1.5 min-h-[20px]">
+                                <p class="text-[10px] text-slate-400 truncate">Strikethrough discount</p>
+                                <span id="discountTagBadge" class="hidden text-[10px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200 whitespace-nowrap shrink-0">0% off</span>
+                            </div>
                         </div>
 
                         <div>
-                            <div class="flex items-center justify-between mb-1.5">
-                                <label for="cost_price" class="text-xs font-semibold text-slate-700">Cost per Item (&#2547;)</label>
-                                <span id="marginBadge" class="hidden text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">Margin: 0%</span>
+                            <div class="h-6 flex items-center justify-between gap-2 mb-1.5">
+                                <label for="cost_price" class="text-xs font-semibold text-slate-700 whitespace-nowrap">Cost per Item (&#2547;)</label>
                             </div>
                             <div class="relative">
                                 <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center font-bold text-slate-400 text-sm pointer-events-none">&#2547;</span>
                                 <input type="number" step="0.01" min="0" name="cost_price" id="cost_price" value="{{ old('cost_price') }}" placeholder="1800.00"
-                                    class="w-full pl-8 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/15 text-sm font-semibold text-slate-700 transition">
+                                    class="w-full h-11 pl-8 pr-4 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/15 text-sm font-semibold text-slate-700 transition">
                             </div>
-                            <p class="text-[10px] text-slate-400 mt-1">Private Â· for analytics only</p>
+                            <div class="flex items-center justify-between gap-2 mt-1.5 min-h-[20px]">
+                                <p class="text-[10px] text-slate-400 truncate">Analytics only</p>
+                                <span id="marginBadge" class="hidden text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 whitespace-nowrap shrink-0">Margin: 0%</span>
+                            </div>
                         </div>
                     </div>
 
@@ -377,9 +383,9 @@
                         </div>
                         <div class="flex flex-wrap gap-1.5 mb-3">
                             <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider self-center mr-0.5">Presets:</span>
-                            <button type="button" onclick="loadVariantPreset('clothing')" class="h-7 px-2.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-400 text-slate-700 text-xs font-semibold transition cursor-pointer shadow-sm">ðŸ‘• S, M, L, XL, 2XL</button>
-                            <button type="button" onclick="loadVariantPreset('tech')" class="h-7 px-2.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-400 text-slate-700 text-xs font-semibold transition cursor-pointer shadow-sm">ðŸ’¾ 128/256/512GB</button>
-                            <button type="button" onclick="loadVariantPreset('shoes')" class="h-7 px-2.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-400 text-slate-700 text-xs font-semibold transition cursor-pointer shadow-sm">ðŸ‘Ÿ EU 40â€“44</button>
+                            <button type="button" onclick="loadVariantPreset('clothing')" class="h-7 px-2.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-400 text-slate-700 text-xs font-semibold transition cursor-pointer shadow-sm">👕 S, M, L, XL, 2XL</button>
+                            <button type="button" onclick="loadVariantPreset('tech')" class="h-7 px-2.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-400 text-slate-700 text-xs font-semibold transition cursor-pointer shadow-sm">💾 128/256/512GB</button>
+                            <button type="button" onclick="loadVariantPreset('shoes')" class="h-7 px-2.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-400 text-slate-700 text-xs font-semibold transition cursor-pointer shadow-sm">👟 EU 40–44</button>
                         </div>
                         <div class="flex items-center gap-2 mb-3">
                             <input type="text" id="customVariantInput" placeholder="Custom option (e.g. 2 Meters, 500ml, XL)..."
@@ -451,11 +457,11 @@
                                 <div class="relative">
                                     <select onchange="loadSpecPreset(this.value); this.value='';"
                                         class="h-8 pl-3 pr-7 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 outline-none cursor-pointer hover:border-indigo-400 hover:bg-white transition appearance-none">
-                                        <option value="" selected>ðŸ’¡ Presetsâ€¦</option>
-                                        <option value="electronics">ðŸ“± Electronics</option>
-                                        <option value="apparel">ðŸ‘• Apparel</option>
-                                        <option value="general">ðŸ“¦ General</option>
-                                        <option value="clear">ðŸ—‘ï¸ Clear All</option>
+                                        <option value="" selected>💡 Presets…</option>
+                                        <option value="electronics">📱 Electronics</option>
+                                        <option value="apparel">👕 Apparel</option>
+                                        <option value="general">📦 General</option>
+                                        <option value="clear">🗑️ Clear All</option>
                                     </select>
                                     <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2 text-slate-400">
                                         <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
@@ -499,10 +505,10 @@
                             <label for="status" class="block text-xs font-semibold text-slate-700 mb-1.5">Publishing Status <span class="text-rose-500">*</span></label>
                             <div class="relative">
                                 <select name="status" id="status"
-                                    class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/15 text-sm font-semibold text-slate-800 cursor-pointer appearance-none transition">
-                                    <option value="active" {{ old('status', 'active') == 'active' ? 'selected' : '' }}>ðŸŸ¢ Active (Live on Storefront)</option>
-                                    <option value="draft" {{ old('status') == 'draft' ? 'selected' : '' }}>âšª Draft (Hidden from Public)</option>
-                                    <option value="out_of_stock" {{ old('status') == 'out_of_stock' ? 'selected' : '' }}>ðŸ”´ Out of Stock</option>
+                                    class="w-full h-[58px] pl-4 pr-10 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/15 text-sm font-semibold text-slate-800 cursor-pointer appearance-none transition">
+                                    <option value="active" {{ old('status', 'active') == 'active' ? 'selected' : '' }}>🟢 Active (Live on Storefront)</option>
+                                    <option value="draft" {{ old('status') == 'draft' ? 'selected' : '' }}>⚪ Draft (Hidden from Public)</option>
+                                    <option value="out_of_stock" {{ old('status') == 'out_of_stock' ? 'selected' : '' }}>🔴 Out of Stock</option>
                                 </select>
                                 <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400">
                                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
@@ -511,9 +517,9 @@
                         </div>
                         <div>
                             <span class="block text-xs font-semibold text-slate-700 mb-1.5">Storefront Highlights</span>
-                            <label class="flex items-center justify-between px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-amber-50/60 hover:border-amber-300 transition cursor-pointer group select-none">
+                            <label class="flex items-center justify-between h-[58px] px-4 rounded-xl border border-slate-200 bg-slate-50 hover:bg-amber-50/60 hover:border-amber-300 transition cursor-pointer group select-none">
                                 <div class="flex items-center gap-2.5">
-                                    <div class="w-7 h-7 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform text-sm font-bold">â˜…</div>
+                                    <div class="w-7 h-7 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform text-sm font-bold">★</div>
                                     <div>
                                         <span class="text-xs font-bold text-slate-900 block">Promote as Featured</span>
                                         <span class="text-[10px] text-slate-400 block">Highlight on homepage banners</span>
@@ -569,11 +575,11 @@
                             alt="Product Preview"
                             class="relative z-10 max-w-full max-h-full object-contain p-2 transition-all duration-300 drop-shadow-sm select-none">
                         <div class="absolute top-2.5 left-2.5 flex flex-col gap-1 items-start z-10 pointer-events-none">
-                            <span id="previewFeatured" class="hidden px-2 py-0.5 rounded-lg bg-amber-500 text-white text-[10px] font-black uppercase tracking-wider shadow-sm">â˜… Featured</span>
+                            <span id="previewFeatured" class="hidden px-2 py-0.5 rounded-lg bg-amber-500 text-white text-[10px] font-black uppercase tracking-wider shadow-sm">★ Featured</span>
                             <span id="previewDiscount" class="hidden px-2 py-0.5 rounded-lg bg-rose-600 text-white text-[10px] font-black shadow-sm">-0%</span>
                         </div>
                         <div class="absolute top-2.5 right-2.5 z-10 pointer-events-none">
-                            <span id="previewStockBadge" class="px-2 py-0.5 rounded-lg bg-emerald-600 text-white text-[10px] font-bold shadow-sm">â— In Stock (10)</span>
+                            <span id="previewStockBadge" class="px-2 py-0.5 rounded-lg bg-emerald-600 text-white text-[10px] font-bold shadow-sm whitespace-nowrap shrink-0">● In Stock (10)</span>
                         </div>
                         <div id="previewGalleryNav" class="absolute bottom-2.5 inset-x-2.5 flex items-center justify-between z-10 pointer-events-none">
                             <span id="previewGalleryCount" class="hidden px-2 py-0.5 rounded-md bg-slate-900/80 text-white text-[10px] font-bold backdrop-blur-sm shadow-sm">1 of 1</span>
@@ -617,7 +623,7 @@
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                 <div class="px-5 py-3.5 border-b border-slate-100 bg-gradient-to-r from-indigo-50/80 to-white">
                     <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-                        <span>ðŸš€</span> Quick Launch Checklist
+                        <span>🚀</span> Quick Launch Checklist
                     </h4>
                 </div>
                 <div class="p-5 space-y-2.5">
@@ -652,7 +658,7 @@
         <div class="bg-white rounded-2xl p-6 max-w-md w-full shadow-2xl border border-slate-200">
             <div class="flex items-center justify-between mb-5">
                 <div class="flex items-center gap-2.5">
-                    <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg">ðŸ“¦</span>
+                    <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg">📦</span>
                     <div>
                         <h3 class="text-sm font-bold text-slate-900">Add New Category</h3>
                         <p class="text-[11px] text-slate-400">Register a new catalog department</p>
@@ -673,29 +679,29 @@
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">Icon / Emoji</label>
                         <div class="flex items-center gap-2 mb-2">
-                            <span id="categoryEmojiPreview" class="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-xl shrink-0">ðŸ“¦</span>
-                            <input type="text" name="icon" id="categoryIconInput" value="ðŸ“¦" placeholder="ðŸ“± or ðŸ”Œ"
+                            <span id="categoryEmojiPreview" class="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-xl shrink-0">📦</span>
+                            <input type="text" name="icon" id="categoryIconInput" value="📦" placeholder="📱 or 🔌"
                                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500 transition">
                         </div>
                         <div class="p-2 bg-slate-50 rounded-xl border border-slate-200">
                             <p class="text-[10px] text-slate-400 font-semibold mb-1.5">Quick pick:</p>
                             <div class="grid grid-cols-8 gap-1 text-base text-center">
-                                <button type="button" onclick="selectCategoryEmoji('ðŸ“±')" class="p-1 hover:bg-white rounded hover:shadow-sm transition cursor-pointer">ðŸ“±</button>
-                                <button type="button" onclick="selectCategoryEmoji('ðŸ’»')" class="p-1 hover:bg-white rounded hover:shadow-sm transition cursor-pointer">ðŸ’»</button>
-                                <button type="button" onclick="selectCategoryEmoji('ðŸŽ§')" class="p-1 hover:bg-white rounded hover:shadow-sm transition cursor-pointer">ðŸŽ§</button>
-                                <button type="button" onclick="selectCategoryEmoji('ðŸ”Œ')" class="p-1 hover:bg-white rounded hover:shadow-sm transition cursor-pointer">ðŸ”Œ</button>
-                                <button type="button" onclick="selectCategoryEmoji('ðŸ‘•')" class="p-1 hover:bg-white rounded hover:shadow-sm transition cursor-pointer">ðŸ‘•</button>
-                                <button type="button" onclick="selectCategoryEmoji('ðŸ‘Ÿ')" class="p-1 hover:bg-white rounded hover:shadow-sm transition cursor-pointer">ðŸ‘Ÿ</button>
-                                <button type="button" onclick="selectCategoryEmoji('ðŸ¤–')" class="p-1 hover:bg-white rounded hover:shadow-sm transition cursor-pointer">ðŸ¤–</button>
-                                <button type="button" onclick="selectCategoryEmoji('ðŸŽ®')" class="p-1 hover:bg-white rounded hover:shadow-sm transition cursor-pointer">ðŸŽ®</button>
-                                <button type="button" onclick="selectCategoryEmoji('âŒš')" class="p-1 hover:bg-white rounded hover:shadow-sm transition cursor-pointer">âŒš</button>
-                                <button type="button" onclick="selectCategoryEmoji('ðŸ“¸')" class="p-1 hover:bg-white rounded hover:shadow-sm transition cursor-pointer">ðŸ“¸</button>
-                                <button type="button" onclick="selectCategoryEmoji('ðŸ ')" class="p-1 hover:bg-white rounded hover:shadow-sm transition cursor-pointer">ðŸ </button>
-                                <button type="button" onclick="selectCategoryEmoji('âš¡')" class="p-1 hover:bg-white rounded hover:shadow-sm transition cursor-pointer">âš¡</button>
-                                <button type="button" onclick="selectCategoryEmoji('ðŸŽ’')" class="p-1 hover:bg-white rounded hover:shadow-sm transition cursor-pointer">ðŸŽ’</button>
-                                <button type="button" onclick="selectCategoryEmoji('ðŸš—')" class="p-1 hover:bg-white rounded hover:shadow-sm transition cursor-pointer">ðŸš—</button>
-                                <button type="button" onclick="selectCategoryEmoji('ðŸ› ï¸')" class="p-1 hover:bg-white rounded hover:shadow-sm transition cursor-pointer">ðŸ› ï¸</button>
-                                <button type="button" onclick="selectCategoryEmoji('ðŸ“¦')" class="p-1 hover:bg-white rounded hover:shadow-sm transition cursor-pointer">ðŸ“¦</button>
+                                <button type="button" onclick="selectCategoryEmoji('📱')" class="p-1 hover:bg-white rounded hover:shadow-sm transition cursor-pointer">📱</button>
+                                <button type="button" onclick="selectCategoryEmoji('💻')" class="p-1 hover:bg-white rounded hover:shadow-sm transition cursor-pointer">💻</button>
+                                <button type="button" onclick="selectCategoryEmoji('🎧')" class="p-1 hover:bg-white rounded hover:shadow-sm transition cursor-pointer">🎧</button>
+                                <button type="button" onclick="selectCategoryEmoji('🔌')" class="p-1 hover:bg-white rounded hover:shadow-sm transition cursor-pointer">🔌</button>
+                                <button type="button" onclick="selectCategoryEmoji('👕')" class="p-1 hover:bg-white rounded hover:shadow-sm transition cursor-pointer">👕</button>
+                                <button type="button" onclick="selectCategoryEmoji('👟')" class="p-1 hover:bg-white rounded hover:shadow-sm transition cursor-pointer">👟</button>
+                                <button type="button" onclick="selectCategoryEmoji('🤖')" class="p-1 hover:bg-white rounded hover:shadow-sm transition cursor-pointer">🤖</button>
+                                <button type="button" onclick="selectCategoryEmoji('🎮')" class="p-1 hover:bg-white rounded hover:shadow-sm transition cursor-pointer">🎮</button>
+                                <button type="button" onclick="selectCategoryEmoji('⌚')" class="p-1 hover:bg-white rounded hover:shadow-sm transition cursor-pointer">⌚</button>
+                                <button type="button" onclick="selectCategoryEmoji('📸')" class="p-1 hover:bg-white rounded hover:shadow-sm transition cursor-pointer">📸</button>
+                                <button type="button" onclick="selectCategoryEmoji('🏠')" class="p-1 hover:bg-white rounded hover:shadow-sm transition cursor-pointer">🏠</button>
+                                <button type="button" onclick="selectCategoryEmoji('⚡')" class="p-1 hover:bg-white rounded hover:shadow-sm transition cursor-pointer">⚡</button>
+                                <button type="button" onclick="selectCategoryEmoji('🎒')" class="p-1 hover:bg-white rounded hover:shadow-sm transition cursor-pointer">🎒</button>
+                                <button type="button" onclick="selectCategoryEmoji('🚗')" class="p-1 hover:bg-white rounded hover:shadow-sm transition cursor-pointer">🚗</button>
+                                <button type="button" onclick="selectCategoryEmoji('🛠️')" class="p-1 hover:bg-white rounded hover:shadow-sm transition cursor-pointer">🛠️</button>
+                                <button type="button" onclick="selectCategoryEmoji('📦')" class="p-1 hover:bg-white rounded hover:shadow-sm transition cursor-pointer">📦</button>
                             </div>
                         </div>
                     </div>
@@ -780,10 +786,10 @@
             const chevron = document.getElementById('urlChevron');
             if (body.classList.contains('hidden')) {
                 body.classList.remove('hidden');
-                chevron.textContent = 'â–²';
+                chevron.textContent = '▲';
             } else {
                 body.classList.add('hidden');
-                chevron.textContent = 'â–¼';
+                chevron.textContent = '▼';
             }
         };
 
@@ -1102,12 +1108,12 @@
             previewSku.textContent = skuInput.value.trim() ? 'SKU: ' + skuInput.value.trim().toUpperCase() : 'SKU: AUTO';
             
             const price = parseFloat(priceInput.value) || 0;
-            previewPrice.textContent = '&#2547; ' + price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            previewPrice.textContent = '৳ ' + price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
             const origPrice = parseFloat(origPriceInput.value) || 0;
             if (origPrice > price && price > 0) {
                 previewOriginalPrice.classList.remove('hidden');
-                previewOriginalPrice.textContent = '&#2547; ' + origPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                previewOriginalPrice.textContent = '৳ ' + origPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                 const discount = Math.round(((origPrice - price) / origPrice) * 100);
                 previewDiscount.classList.remove('hidden');
                 previewDiscount.textContent = '-' + discount + '%';
@@ -1127,11 +1133,11 @@
                 const margin = Math.round((profit / price) * 100);
                 marginBadge.classList.remove('hidden');
                 if (profit >= 0) {
-                    marginBadge.className = 'text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200';
-                    marginBadge.textContent = 'Margin: ' + margin + '% (&#2547;' + profit.toFixed(0) + ')';
+                    marginBadge.className = 'text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 whitespace-nowrap shrink-0';
+                    marginBadge.textContent = 'Margin: ' + margin + '% (৳' + profit.toFixed(0) + ')';
                 } else {
-                    marginBadge.className = 'text-[10px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200';
-                    marginBadge.textContent = 'Loss: &#2547;' + Math.abs(profit).toFixed(0);
+                    marginBadge.className = 'text-[10px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200 whitespace-nowrap shrink-0';
+                    marginBadge.textContent = 'Loss: ৳' + Math.abs(profit).toFixed(0);
                 }
             } else {
                 marginBadge.classList.add('hidden');
@@ -1139,10 +1145,10 @@
 
             const stock = parseInt(stockInput.value) || 0;
             if (stock > 0) {
-                previewStockBadge.className = 'px-2 py-0.5 rounded-lg bg-emerald-600 text-white text-[10px] font-bold shadow-xs';
-                previewStockBadge.textContent = 'â— In Stock (' + stock + ')';
+                previewStockBadge.className = 'px-2 py-0.5 rounded-lg bg-emerald-600 text-white text-[10px] font-bold shadow-xs whitespace-nowrap shrink-0';
+                previewStockBadge.textContent = '● In Stock (' + stock + ')';
             } else {
-                previewStockBadge.className = 'px-2 py-0.5 rounded-lg bg-slate-900 text-rose-300 text-[10px] font-bold shadow-xs';
+                previewStockBadge.className = 'px-2 py-0.5 rounded-lg bg-slate-900 text-rose-300 text-[10px] font-bold shadow-xs whitespace-nowrap shrink-0';
                 previewStockBadge.textContent = 'Out of Stock';
             }
 
@@ -1161,7 +1167,7 @@
         function updateChecklist() {
             // Check 1: Title & Cat
             if (nameInput.value.trim() && catInput.value.trim()) {
-                chkTitle.innerHTML = `<span class="w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px] font-black">âœ“</span> <span class="text-slate-900 font-bold">Title &amp; Category provided</span>`;
+                chkTitle.innerHTML = `<span class="w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px] font-black">✓</span> <span class="text-slate-900 font-bold">Title &amp; Category provided</span>`;
             } else {
                 chkTitle.innerHTML = `<span class="w-4 h-4 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-[10px] font-bold">1</span> <span>Title &amp; Category provided</span>`;
             }
@@ -1169,7 +1175,7 @@
             // Check 2: Price
             const price = parseFloat(priceInput.value) || 0;
             if (price > 0) {
-                chkPrice.innerHTML = `<span class="w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px] font-black">âœ“</span> <span class="text-slate-900 font-bold">Selling price set</span>`;
+                chkPrice.innerHTML = `<span class="w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px] font-black">✓</span> <span class="text-slate-900 font-bold">Selling price set</span>`;
             } else {
                 chkPrice.innerHTML = `<span class="w-4 h-4 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-[10px] font-bold">2</span> <span>Selling price set</span>`;
             }
@@ -1178,7 +1184,7 @@
             const hasFiles = (typeof selectedFiles !== 'undefined' && selectedFiles.length > 0) || (fileInput && fileInput.files && fileInput.files.length > 0);
             const hasUrls = (imgInput && imgInput.value.trim()) || (galleryUrlsInput && galleryUrlsInput.value.trim());
             if (hasFiles || hasUrls) {
-                chkMedia.innerHTML = `<span class="w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px] font-black">âœ“</span> <span class="text-slate-900 font-bold">Product photo uploaded</span>`;
+                chkMedia.innerHTML = `<span class="w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px] font-black">✓</span> <span class="text-slate-900 font-bold">Product photo uploaded</span>`;
             } else {
                 chkMedia.innerHTML = `<span class="w-4 h-4 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-[10px] font-bold">3</span> <span>Product photo uploaded</span>`;
             }

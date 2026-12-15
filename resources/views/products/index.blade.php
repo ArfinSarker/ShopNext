@@ -10,33 +10,141 @@
         @include('partials.seller-nav')
     @endif
 
-    <!-- Header Section -->
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8 rounded-3xl p-6 sm:p-8 text-white shadow-xl bg-slate-900 border border-slate-800">
-        <div>
-            <div class="flex items-center gap-2 mb-2">
-                <span class="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-indigo-950 text-indigo-400 border border-indigo-800">
-                    {{ $siteSettings['products_badge'] ?? 'Multi-Vendor Catalog' }}
-                </span>
-                <span class="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-emerald-950 text-emerald-400 border border-emerald-800">
-                    {{ $totalCount }} Listed Products
-                </span>
-            </div>
-            <h1 class="text-2xl sm:text-4xl font-black font-display tracking-tight text-white">
-                {{ $siteSettings['products_header_title'] ?? 'Explore Marketplace Products' }}
-            </h1>
-            <p class="text-xs sm:text-sm font-semibold text-slate-300 mt-2 max-w-2xl leading-relaxed">
-                {{ $siteSettings['products_header_desc'] ?? 'Discover genuine products from verified sellers with fast delivery, advance delivery charge Cash on Delivery, and SSLCommerz online payments.' }}
-            </p>
-        </div>
+    <!-- Modern Sleek Marketplace Catalog Hero Header -->
+    @php
+        $isAdminUser = auth()->check() && auth()->user()->isAdmin();
+        $isSellerUser = auth()->check() && auth()->user()->isSeller();
+        $catalogCategoriesCount = is_countable($categories ?? []) ? count($categories) : 0;
 
-        <div class="flex items-center gap-3 shrink-0">
-            @auth
-                @if(auth()->user()->isSeller() || auth()->user()->isAdmin())
-                    <a href="{{ route('seller.products.create') }}" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-md transition flex items-center gap-2">
-                        <span>+ Add New Product</span>
-                    </a>
+        if ($isSellerUser) {
+            $sellerMyProductsCount = \App\Models\Product::where('seller_id', auth()->id())->count();
+            $sellerInStockCount = \App\Models\Product::where('seller_id', auth()->id())->where('stock', '>', 0)->count();
+            $sellerLowStockCount = \App\Models\Product::where('seller_id', auth()->id())->where('stock', '<=', 5)->count();
+        } else {
+            $catalogInStockCount = \App\Models\Product::where('status', 'active')->where('stock', '>', 0)->count();
+            $catalogFeaturedCount = \App\Models\Product::where('status', 'active')->where('is_featured', true)->count();
+            $catalogSellersCount = $isAdminUser ? \App\Models\User::where('role', 'seller')->where('is_approved', true)->count() : 0;
+        }
+    @endphp
+    <div class="rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 border border-slate-800/90 p-5 sm:p-7 text-white shadow-xl mb-8 relative overflow-hidden">
+        <div class="absolute -right-20 -top-20 w-72 h-72 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -left-20 -bottom-20 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <!-- Left Catalog Title & Role-Aware Highlights -->
+            <div class="min-w-0 space-y-2.5">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider {{ $isSellerUser ? 'bg-purple-500/20 text-purple-300 border border-purple-500/30' : 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30' }}">
+                        {{ $isSellerUser ? ($siteSettings['seller_catalog_badge'] ?? 'Store Inventory & Catalog') : ($siteSettings['products_badge'] ?? 'Multi-Vendor Catalog') }}
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span>{{ $totalCount }} Listed Products</span>
+                    </span>
+                    @if(request('category') && request('category') !== 'All')
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-purple-500/20 text-purple-200 border border-purple-500/30">
+                            {{ request('category') }}
+                        </span>
+                    @endif
+                </div>
+
+                <h1 class="text-xl sm:text-3xl font-black font-display tracking-tight text-white">
+                    @if($isSellerUser && request('scope') === 'my')
+                        {{ auth()->user()->store_name ?? 'My Store' }} &bull; Inventory
+                    @elseif($isSellerUser)
+                        Manage Store &amp; Browse Catalog
+                    @else
+                        {{ $siteSettings['products_header_title'] ?? 'Explore Marketplace Products' }}
+                    @endif
+                </h1>
+
+                <div class="flex flex-wrap items-center gap-2 pt-0.5">
+                    @if($isSellerUser)
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-200">
+                            <svg class="w-3.5 h-3.5 text-purple-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" /></svg>
+                            <span>Real-Time Stock Sync</span>
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-200">
+                            <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                            <span>Direct Listing Control</span>
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-200">
+                            <svg class="w-3.5 h-3.5 text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                            <span>Fee: {{ number_format(auth()->user()->commission_rate ?? 5, 1) }}%</span>
+                        </span>
+                    @else
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-200">
+                            <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                            <span>Verified Sellers</span>
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-200">
+                            <svg class="w-3.5 h-3.5 text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.125-.504 1.125-1.125V14.25m-18 0h18" /></svg>
+                            <span>COD &amp; Fast Delivery</span>
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-200">
+                            <svg class="w-3.5 h-3.5 text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" /></svg>
+                            <span>SSLCommerz Protected</span>
+                        </span>
+                    @endif
+                </div>
+            </div>
+
+            <!-- Right Informative Quick-Stats & Action Strip (Role-Aware) -->
+            <div class="flex flex-col sm:items-end gap-3 shrink-0 pt-3 lg:pt-0 border-t lg:border-t-0 border-white/10">
+                @if($isSellerUser)
+                    <div class="grid grid-cols-3 gap-2.5 w-full sm:w-auto">
+                        <a href="{{ route('products.index', ['scope' => 'my']) }}" class="px-3.5 py-2.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-center min-w-[92px]">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">My Items</span>
+                            <span class="text-lg sm:text-xl font-black font-display text-white">{{ number_format($sellerMyProductsCount) }}</span>
+                        </a>
+
+                        <div class="px-3.5 py-2.5 rounded-2xl bg-white/5 border border-white/10 text-center min-w-[92px]">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">In Stock</span>
+                            <span class="text-lg sm:text-xl font-black font-display text-emerald-300">{{ number_format($sellerInStockCount) }}</span>
+                        </div>
+
+                        <div class="px-3.5 py-2.5 rounded-2xl bg-white/5 border border-white/10 text-center min-w-[92px]">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Low Stock</span>
+                            <span class="text-lg sm:text-xl font-black font-display {{ $sellerLowStockCount > 0 ? 'text-amber-300' : 'text-slate-300' }}">{{ number_format($sellerLowStockCount) }}</span>
+                        </div>
+                    </div>
+                @else
+                    <div class="grid grid-cols-3 gap-2.5 w-full sm:w-auto">
+                        <div class="px-3.5 py-2.5 rounded-2xl bg-white/5 border border-white/10 text-center min-w-[90px]">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">In Stock</span>
+                            <span class="text-lg sm:text-xl font-black font-display text-emerald-300">{{ number_format($catalogInStockCount) }}</span>
+                        </div>
+
+                        <a href="{{ route('categories.index') }}" class="px-3.5 py-2.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-center min-w-[90px]">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Categories</span>
+                            <span class="text-lg sm:text-xl font-black font-display text-white">{{ number_format($catalogCategoriesCount) }}</span>
+                        </a>
+
+                        @if($isAdminUser)
+                            <a href="{{ route('admin.sellers') }}" class="px-3.5 py-2.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-center min-w-[90px]">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Sellers</span>
+                                <span class="text-lg sm:text-xl font-black font-display text-indigo-300">{{ number_format($catalogSellersCount) }}</span>
+                            </a>
+                        @else
+                            <div class="px-3.5 py-2.5 rounded-2xl bg-white/5 border border-white/10 text-center min-w-[90px]">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Featured</span>
+                                <span class="text-lg sm:text-xl font-black font-display text-amber-300">{{ number_format($catalogFeaturedCount) }}</span>
+                            </div>
+                        @endif
+                    </div>
                 @endif
-            @endauth
+
+                @auth
+                    @if(auth()->user()->isSeller() || auth()->user()->isAdmin())
+                        <a href="{{ route('seller.products.create') }}" class="h-9 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-sm transition inline-flex items-center justify-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                            </svg>
+                            <span>Add New Product</span>
+                        </a>
+                    @endif
+                @endauth
+            </div>
         </div>
     </div>
 
@@ -265,6 +373,23 @@
                                 </button>
                             </form>
                         </div>
+
+                        @if(auth()->check() && (auth()->user()->isAdmin() || (auth()->user()->isSeller() && $product->seller_id === auth()->id())))
+                            <div class="grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-slate-100">
+                                <a href="{{ route('seller.products.edit', $product) }}" class="h-9 px-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/></svg>
+                                    <span>Edit</span>
+                                </a>
+                                <form action="{{ route('seller.products.destroy', $product) }}" method="POST" class="m-0" onsubmit="return confirm('Are you sure you want to delete this product?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="w-full h-9 px-2.5 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 hover:border-rose-600 text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer">
+                                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                                        <span>Delete</span>
+                                    </button>
+                                </form>
+                            </div>
+                        @endif
                     </div>
                 </div>
             @endforeach

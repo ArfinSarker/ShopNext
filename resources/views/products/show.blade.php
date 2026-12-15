@@ -36,46 +36,17 @@
                     <!-- Smooth Sliding Track -->
                     <div id="productSliderTrack" class="flex h-full w-full transition-transform duration-500 ease-out will-change-transform select-none">
                         @foreach($allProductImages as $idx => $imgSrc)
-                            <div class="w-full h-full shrink-0 relative flex items-center justify-center p-3 bg-gradient-to-b from-slate-50 via-white to-slate-50/60">
+                            <div class="w-full h-full shrink-0 relative bg-slate-100">
                                 <img 
                                     src="{{ $imgSrc }}" 
                                     alt="{{ $product->name }} - View {{ $idx + 1 }}" 
-                                    class="max-w-full max-h-full object-contain cursor-zoom-in drop-shadow-xs transition-transform duration-300 hover:scale-[1.02]"
+                                    class="w-full h-full object-cover cursor-zoom-in transition-transform duration-300 hover:scale-[1.02]"
                                     onclick="openImageZoom({{ $idx }})"
                                     loading="{{ $idx === 0 ? 'eager' : 'lazy' }}"
                                     draggable="false"
                                 >
                             </div>
                         @endforeach
-                    </div>
-                    
-                    <!-- Floating Badges -->
-                    <div class="absolute top-4 left-4 flex flex-col gap-2 z-10 pointer-events-none">
-                        @if($product->is_featured)
-                            <span class="px-3 py-1 rounded-xl bg-amber-500 text-white text-xs font-black uppercase tracking-wider shadow-md flex items-center gap-1">
-                                <span>★</span> Featured
-                            </span>
-                        @endif
-
-                        @if($product->hasDiscount())
-                            <span class="px-3 py-1 rounded-xl bg-rose-600 text-white text-xs font-black shadow-md">
-                                Save {{ $product->discount_percent }}%
-                            </span>
-                        @endif
-                    </div>
-
-                    <!-- Availability Status (Section 4.5 Item 9) -->
-                    <div class="absolute top-4 right-4 z-10 pointer-events-none">
-                        @if($product->isAvailable())
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600/95 backdrop-blur-md text-white text-xs font-bold shadow-md">
-                                <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
-                                <span>In Stock ({{ $product->stock }} {{ Str::plural($product->unit, $product->stock) }})</span>
-                            </span>
-                        @else
-                            <span class="px-3 py-1.5 rounded-xl bg-slate-900/90 backdrop-blur-md text-rose-300 text-xs font-bold shadow-md">
-                                Out of Stock
-                            </span>
-                        @endif
                     </div>
 
                     <!-- Zoom Overlay Button (Bottom Right) -->
@@ -135,50 +106,48 @@
                             style="scrollbar-width: none; -ms-overflow-style: none;"
                         >
                             @foreach($allProductImages as $idx => $imgSrc)
-                                <button 
-                                    type="button" 
-                                    onclick="goToSlide({{ $idx }})" 
-                                    class="thumb-btn relative w-16 h-16 sm:w-18 sm:h-18 rounded-2xl overflow-hidden border-2 transition-all duration-200 shrink-0 cursor-pointer bg-slate-50 flex items-center justify-center p-1.5 {{ $idx === 0 ? 'border-indigo-600 shadow-md ring-4 ring-indigo-500/20 scale-105 opacity-100' : 'border-slate-200/90 opacity-60 hover:opacity-100 hover:border-slate-300' }}"
-                                    data-index="{{ $idx }}"
-                                    title="View Image {{ $idx + 1 }}"
-                                >
-                                    <img src="{{ $imgSrc }}" alt="{{ $product->name }} Thumbnail {{ $idx + 1 }}" class="w-full h-full object-contain pointer-events-none select-none">
-                                </button>
+                                    <button 
+                                        type="button" 
+                                        onclick="goToSlide({{ $idx }})" 
+                                        class="thumb-btn relative w-16 h-16 sm:w-18 sm:h-18 rounded-2xl overflow-hidden border-2 transition-all duration-200 shrink-0 cursor-pointer bg-slate-100 {{ $idx === 0 ? 'border-indigo-600 shadow-md ring-4 ring-indigo-500/20 scale-105 opacity-100' : 'border-slate-200/90 opacity-60 hover:opacity-100 hover:border-slate-300' }}"
+                                        data-index="{{ $idx }}"
+                                        title="View Image {{ $idx + 1 }}"
+                                    >
+                                        <img src="{{ $imgSrc }}" alt="{{ $product->name }} Thumbnail {{ $idx + 1 }}" class="w-full h-full object-cover pointer-events-none select-none">
+                                    </button>
                             @endforeach
                         </div>
                     </div>
                 @endif
 
-                <!-- Seller Store Information (Section 4.2) -->
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm">
-                            🏪
-                        </div>
-                        <div>
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-600">Verified Seller</span>
-                            <h4 class="text-xs sm:text-sm font-extrabold text-slate-800">
-                                {{ $product->seller->store_name ?? $product->seller->name ?? 'ShopNext Official' }}
-                            </h4>
-                        </div>
-                    </div>
-                    <a href="{{ route('products.index', ['seller' => $product->seller_id]) }}" class="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 hover:text-indigo-800 group">
-                        <span>View Store</span>
-                        <svg class="w-3.5 h-3.5 text-indigo-500 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-                        </svg>
-                    </a>
-                </div>
             </div>
 
             <!-- Right Column: Product Details & Purchase Form -->
             <div class="lg:col-span-7 flex flex-col justify-between">
                 <div>
                     <!-- Category & Status Badges -->
-                    <div class="flex flex-wrap items-center gap-2 mb-3">
+                    <div class="flex flex-wrap items-center gap-2 mb-3.5">
                         <span class="px-3 py-1 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-bold border border-indigo-100">
                             {{ $product->category }}
                         </span>
+
+                        @if($product->is_featured)
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-500 text-white text-[11px] font-black uppercase tracking-wider shadow-2xs">
+                                <span>★</span> Featured
+                            </span>
+                        @endif
+
+                        @if($product->isAvailable())
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                <span>In Stock ({{ $product->stock }} {{ Str::plural($product->unit, $product->stock) }})</span>
+                            </span>
+                        @else
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">
+                                Out of Stock
+                            </span>
+                        @endif
+
                         @if($product->sku)
                             <span class="px-3 py-1 rounded-xl bg-slate-100 text-slate-600 text-xs font-mono font-semibold">
                                 SKU: {{ $product->sku }}
@@ -207,25 +176,25 @@
 
                     <!-- Price Box (Section 4.5 Item 3 & 4) -->
                     <div class="p-5 rounded-2xl bg-indigo-50/60 border border-indigo-100 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div>
-                            <span class="text-xs font-bold text-indigo-900/60 uppercase tracking-wider">Product Price</span>
-                            <div class="flex items-baseline gap-3 mt-1">
-                                <span class="text-3xl sm:text-4xl font-black text-indigo-950 font-display">
+                        <div class="min-w-0">
+                            <span class="text-[11px] font-extrabold text-indigo-900/60 uppercase tracking-wider block">Product Price</span>
+                            <div class="flex flex-wrap items-center gap-2.5 mt-1">
+                                <span class="text-3xl sm:text-4xl font-black text-indigo-950 font-display tracking-tight whitespace-nowrap">
                                     ৳{{ number_format($product->price, 2) }}
                                 </span>
                                 @if($product->hasDiscount())
-                                    <span class="text-base text-slate-400 line-through font-bold">
+                                    <span class="text-base text-slate-400 line-through font-bold whitespace-nowrap">
                                         ৳{{ number_format($product->original_price, 2) }}
                                     </span>
-                                    <span class="px-2 py-0.5 rounded-lg bg-rose-600 text-white text-xs font-black">
-                                        {{ $product->discount_percent }}% OFF
+                                    <span class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-black uppercase tracking-wide whitespace-nowrap shrink-0 shadow-2xs">
+                                        Save {{ $product->discount_percent }}%
                                     </span>
                                 @endif
                             </div>
                         </div>
-                        <div class="text-right sm:border-l sm:border-indigo-100 sm:pl-6 text-xs text-indigo-900/80">
-                            <span class="font-bold">Available Stock:</span> {{ $product->stock }} {{ Str::plural($product->unit, $product->stock) }}<br>
-                            <span class="font-bold">Delivery:</span> COD Advance Fee ৳60
+                        <div class="sm:text-right sm:border-l sm:border-indigo-200/70 sm:pl-5 text-xs text-indigo-900/80 space-y-1 shrink-0 whitespace-nowrap">
+                            <div><span class="font-bold text-slate-700">Stock:</span> <span class="font-semibold text-emerald-700">{{ $product->stock }} {{ Str::plural($product->unit, $product->stock) }}</span></div>
+                            <div><span class="font-bold text-slate-700">Delivery:</span> COD Advance Fee ৳60</div>
                         </div>
                     </div>
 
@@ -291,9 +260,19 @@
                             <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
                                 <span class="text-slate-500 font-bold">Seller Cost Price: ৳{{ number_format($product->cost_price, 2) }}</span>
                                 <div class="flex items-center gap-2">
-                                    <a href="{{ route('seller.products.edit', $product) }}" class="px-3 py-1.5 rounded-xl bg-amber-500 text-slate-900 font-bold">
-                                        Edit Product
+                                    <a href="{{ route('seller.products.edit', $product) }}" class="h-9 px-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold transition inline-flex items-center gap-1.5 shadow-2xs">
+                                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/></svg>
+                                        <span>Edit Product</span>
                                     </a>
+
+                                    <form action="{{ route('seller.products.destroy', $product) }}" method="POST" class="inline m-0" onsubmit="return confirm('Are you sure you want to delete this product? This action cannot be undone.');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="h-9 px-3.5 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 hover:border-rose-600 font-bold transition inline-flex items-center gap-1.5 cursor-pointer shadow-2xs">
+                                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                                            <span>Delete</span>
+                                        </button>
+                                    </form>
                                 </div>
                             </div>
                         @endif
@@ -303,84 +282,185 @@
 
         </div>
 
-        <!-- Specifications & Full Description (Section 4.5 Item 5 & 6) -->
-        <div class="border-t border-slate-100 p-6 sm:p-10 bg-slate-50/50">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                <!-- Description -->
-                <div>
-                    <h3 class="text-base font-extrabold text-slate-900 mb-3 flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
-                        Product Description
-                    </h3>
-                    <div class="prose max-w-none text-slate-600 text-xs sm:text-sm leading-relaxed whitespace-pre-line font-medium">
-                        {{ $product->description ?? 'No detailed description provided.' }}
+        <!-- Full-Width Verified Seller Store Banner (Section 4.2) -->
+        @php
+            $sellerName = $product->seller->store_name ?? $product->seller->name ?? 'ShopNext Official';
+        @endphp
+        <div class="border-t border-slate-100 px-6 sm:px-10 py-5 bg-gradient-to-r from-slate-50 via-indigo-50/40 to-purple-50/30">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-2xs">
+                <div class="flex items-center gap-4 min-w-0">
+                    <div class="relative shrink-0">
+                        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-tr from-indigo-600 to-purple-600 text-white font-black text-base sm:text-lg flex items-center justify-center shadow-md shadow-indigo-600/20">
+                            {{ strtoupper(substr($sellerName, 0, 2)) }}
+                        </div>
+                        <span class="absolute -bottom-1 -right-1 flex h-3.5 w-3.5">
+                            <span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500 border-2 border-white"></span>
+                        </span>
+                    </div>
+
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-2 mb-0.5">
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                <svg class="w-3 h-3 text-indigo-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                                Verified Seller
+                            </span>
+                            @if($product->seller?->city)
+                                <span class="text-[11px] font-semibold text-slate-500">&bull; {{ $product->seller->city }}</span>
+                            @endif
+                        </div>
+                        <h4 class="text-sm sm:text-base font-black text-slate-900 font-display truncate">
+                            {{ $sellerName }}
+                        </h4>
+                        <p class="text-xs text-slate-500 truncate mt-0.5">
+                            {{ $product->seller?->store_description ?? 'Trusted ShopNext merchant delivering quality products across Bangladesh.' }}
+                        </p>
                     </div>
                 </div>
 
-                <!-- Specifications Table (Section 4.5 Item 6) -->
-                <div>
-                    <h3 class="text-base font-extrabold text-slate-900 mb-3 flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
-                        Technical Specifications
-                    </h3>
+                <a href="{{ route('products.index', ['seller' => $product->seller_id]) }}" class="h-10 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm shadow-indigo-600/20 transition-all inline-flex items-center justify-center gap-2 shrink-0 group">
+                    <span>Visit Store</span>
+                    <svg class="w-3.5 h-3.5 text-indigo-200 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                    </svg>
+                </a>
+            </div>
+        </div>
+
+        <!-- Specifications & Full Description (Section 4.5 Item 5 & 6) -->
+        <div class="border-t border-slate-100 p-6 sm:p-10 bg-slate-50/60">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Description Card -->
+                <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 shadow-2xs flex flex-col">
+                    <div class="flex items-center gap-3 pb-3.5 mb-4 border-b border-slate-100">
+                        <div class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100 flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25H12" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-sm sm:text-base font-black text-slate-900 font-display">Product Description</h3>
+                            <p class="text-[11px] text-slate-400 font-medium">Overview &amp; key product highlights</p>
+                        </div>
+                    </div>
+
+                    @if(!empty($product->description))
+                        <div class="prose max-w-none text-slate-600 text-xs sm:text-sm leading-relaxed whitespace-pre-line font-medium">
+                            {{ $product->description }}
+                        </div>
+                    @else
+                        <div class="flex-1 flex flex-col items-center justify-center p-6 rounded-xl bg-slate-50/80 border border-dashed border-slate-200 text-center">
+                            <span class="text-xs font-semibold text-slate-400">No detailed description provided by the seller.</span>
+                        </div>
+                    @endif
+                </div>
+
+                <!-- Specifications Card (Section 4.5 Item 6) -->
+                <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 shadow-2xs flex flex-col">
+                    <div class="flex items-center gap-3 pb-3.5 mb-4 border-b border-slate-100">
+                        <div class="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 border border-purple-100 flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-sm sm:text-base font-black text-slate-900 font-display">Technical Specifications</h3>
+                            <p class="text-[11px] text-slate-400 font-medium">Dimensions, materials &amp; item attributes</p>
+                        </div>
+                    </div>
 
                     @php $specs = $product->specifications_list; @endphp
                     @if(!empty($specs))
-                        <div class="rounded-2xl border border-slate-200 overflow-hidden bg-white">
+                        <div class="rounded-xl border border-slate-200/80 overflow-hidden bg-white">
                             <table class="w-full text-xs text-left">
                                 <tbody class="divide-y divide-slate-100">
                                     @foreach($specs as $key => $val)
-                                        <tr class="hover:bg-slate-50">
-                                            <td class="px-4 py-2.5 font-bold text-slate-700 bg-slate-50/70 w-1/3">{{ $key }}</td>
-                                            <td class="px-4 py-2.5 text-slate-600">{{ $val }}</td>
+                                        <tr class="hover:bg-slate-50/80 transition-colors">
+                                            <td class="px-4 py-2.5 font-bold text-slate-700 bg-slate-50/70 w-2/5">{{ $key }}</td>
+                                            <td class="px-4 py-2.5 text-slate-600 font-medium">{{ $val }}</td>
                                         </tr>
                                     @endforeach
                                 </tbody>
                             </table>
                         </div>
                     @else
-                        <p class="text-xs text-slate-500 italic">No specific attributes listed.</p>
+                        <div class="flex-1 flex flex-col items-center justify-center p-6 rounded-xl bg-slate-50/80 border border-dashed border-slate-200 text-center">
+                            <span class="text-xs font-semibold text-slate-400">No specific attributes listed for this product.</span>
+                        </div>
                     @endif
                 </div>
             </div>
         </div>
 
         <!-- Customer Reviews & Rating Section (Section 4.5 Item 10 & 11, Section 4.16) -->
-        <div class="border-t border-slate-100 p-6 sm:p-10">
-            <div class="flex items-center justify-between mb-6">
-                <div>
-                    <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
-                        <span>Customer Reviews &amp; Ratings</span>
-                        <span class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold">{{ $product->reviews->count() }}</span>
-                    </h3>
-                    <p class="text-xs text-slate-500 mt-0.5">Verified purchaser reviews for this product</p>
+        <div class="border-t border-slate-100 p-6 sm:p-10 bg-white">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-500 border border-amber-100 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-base sm:text-lg font-black text-slate-900 font-display">Customer Reviews &amp; Ratings</h3>
+                            <span class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100 text-xs font-extrabold">{{ $product->reviews->count() }}</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-0.5 font-medium">Verified purchaser feedback &amp; product ratings</p>
+                    </div>
+                </div>
+
+                <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-2xl bg-slate-50 border border-slate-200/80 self-start sm:self-auto">
+                    <span class="text-lg font-black font-display text-slate-900">{{ number_format($product->rating_avg, 1) }}</span>
+                    <div class="flex items-center gap-0.5 text-amber-400">
+                        @for($s = 1; $s <= 5; $s++)
+                            <svg class="w-3.5 h-3.5 {{ $s <= round($product->rating_avg) ? 'text-amber-400 fill-current' : 'text-slate-200 fill-current' }}" viewBox="0 0 20 20">
+                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                            </svg>
+                        @endfor
+                    </div>
+                    <span class="text-[11px] font-bold text-slate-500">out of 5.0</span>
                 </div>
             </div>
 
             @if($product->reviews->isEmpty())
-                <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 text-center text-xs text-slate-500">
-                    No customer reviews yet. Be the first verified buyer to leave a review!
+                <div class="p-8 sm:p-10 rounded-2xl bg-slate-50/70 border border-dashed border-slate-200 text-center">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-100 text-amber-500 flex items-center justify-center mx-auto mb-3">
+                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
+                        </svg>
+                    </div>
+                    <h4 class="text-sm font-extrabold text-slate-800 mb-1">No Customer Reviews Yet</h4>
+                    <p class="text-xs text-slate-500 max-w-md mx-auto">Be the first verified buyer to share your experience after your order is delivered.</p>
                 </div>
             @else
-                <div class="space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     @foreach($product->reviews as $rev)
-                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 text-xs">
-                            <div class="flex items-center justify-between mb-2">
-                                <div class="flex items-center gap-2">
-                                    <div class="w-7 h-7 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center text-[10px]">
-                                        {{ strtoupper(substr($rev->user->name ?? 'U', 0, 1)) }}
+                        <div class="p-5 rounded-2xl bg-slate-50/70 border border-slate-200/80 hover:border-indigo-200 transition-colors text-xs flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-3">
+                                    <div class="flex items-center gap-2.5 min-w-0">
+                                        <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-black flex items-center justify-center text-[11px] shrink-0">
+                                            {{ strtoupper(substr($rev->user->name ?? 'U', 0, 1)) }}
+                                        </div>
+                                        <div class="min-w-0">
+                                            <span class="font-bold text-slate-900 block truncate">{{ $rev->user->name ?? 'Verified Buyer' }}</span>
+                                            <span class="text-[10px] text-emerald-600 font-bold inline-flex items-center gap-0.5">
+                                                ✓ Verified Purchase
+                                            </span>
+                                        </div>
                                     </div>
-                                    <span class="font-bold text-slate-800">{{ $rev->user->name ?? 'Verified Buyer' }}</span>
-                                    <span class="text-[10px] text-emerald-600 font-bold flex items-center gap-0.5">
-                                        ✓ Verified Purchase
-                                    </span>
+                                    <div class="flex items-center gap-0.5 text-amber-400 shrink-0">
+                                        @for($i = 1; $i <= 5; $i++)
+                                            <svg class="w-3.5 h-3.5 {{ $i <= $rev->rating ? 'text-amber-400 fill-current' : 'text-slate-200 fill-current' }}" viewBox="0 0 20 20">
+                                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                                            </svg>
+                                        @endfor
+                                    </div>
                                 </div>
-                                <div class="text-amber-500 font-bold">
-                                    {{ str_repeat('★', $rev->rating) }}{{ str_repeat('☆', 5 - $rev->rating) }}
-                                </div>
+                                <p class="text-slate-600 leading-relaxed">{{ $rev->comment }}</p>
                             </div>
-                            <p class="text-slate-600 leading-relaxed">{{ $rev->comment }}</p>
-                            <span class="text-[10px] text-slate-400 mt-2 block">{{ $rev->created_at->diffForHumans() }}</span>
+                            <span class="text-[10px] text-slate-400 font-medium mt-3 pt-2.5 border-t border-slate-200/70 block">{{ $rev->created_at->diffForHumans() }}</span>
                         </div>
                     @endforeach
                 </div>
@@ -514,10 +594,10 @@
         // 3. Thumbnails active state & auto-center in strip
         document.querySelectorAll('.thumb-btn').forEach((btn, idx) => {
             if (idx === index) {
-                btn.className = 'thumb-btn relative w-16 h-16 sm:w-18 sm:h-18 rounded-2xl overflow-hidden border-2 transition-all duration-200 shrink-0 cursor-pointer bg-slate-50 flex items-center justify-center p-1.5 border-indigo-600 shadow-md ring-4 ring-indigo-500/20 scale-105 opacity-100';
+                btn.className = 'thumb-btn relative w-16 h-16 sm:w-18 sm:h-18 rounded-2xl overflow-hidden border-2 transition-all duration-200 shrink-0 cursor-pointer bg-slate-100 border-indigo-600 shadow-md ring-4 ring-indigo-500/20 scale-105 opacity-100';
                 btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
             } else {
-                btn.className = 'thumb-btn relative w-16 h-16 sm:w-18 sm:h-18 rounded-2xl overflow-hidden border-2 transition-all duration-200 shrink-0 cursor-pointer bg-slate-50 flex items-center justify-center p-1.5 border-slate-200/90 opacity-60 hover:opacity-100 hover:border-slate-300';
+                btn.className = 'thumb-btn relative w-16 h-16 sm:w-18 sm:h-18 rounded-2xl overflow-hidden border-2 transition-all duration-200 shrink-0 cursor-pointer bg-slate-100 border-slate-200/90 opacity-60 hover:opacity-100 hover:border-slate-300';
             }
         });
     }

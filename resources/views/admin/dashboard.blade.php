@@ -9,61 +9,97 @@
     @include('partials.admin-nav')
 
     <!-- Top Admin Modern Hero Header -->
-    <div class="relative overflow-hidden rounded-3xl bg-slate-900 border border-slate-800 p-6 sm:p-8 text-white shadow-xl mb-8">
+    <div class="rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 border border-slate-800/90 p-5 sm:p-7 text-white shadow-xl mb-8 relative overflow-hidden">
         <!-- Subtle Ambient Glow -->
-        <div class="absolute -right-20 -top-20 w-80 h-80 bg-rose-500/10 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute -left-20 -bottom-20 w-80 h-80 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -right-20 -top-20 w-80 h-80 bg-rose-500/15 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -left-20 -bottom-20 w-80 h-80 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none"></div>
 
         <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <!-- Left Info -->
-            <div class="space-y-2">
-                <div class="flex flex-wrap items-center gap-2">
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-white/10 text-slate-300 border border-white/10 backdrop-blur-sm">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                        Admin Control Center
+            <!-- Left Identity & Platform Summary -->
+            <div class="flex items-start sm:items-center gap-4 min-w-0">
+                <div class="relative shrink-0">
+                    <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-tr from-rose-600 via-rose-500 to-indigo-600 text-white font-black text-lg sm:text-xl flex items-center justify-center shadow-lg shadow-rose-600/30 border border-white/20">
+                        {{ strtoupper(substr(auth()->user()->name ?? 'AD', 0, 2)) }}
+                    </div>
+                    <span class="absolute -bottom-1 -right-1 flex h-3.5 w-3.5">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500 border-2 border-slate-900"></span>
                     </span>
-                    @if($pendingSellersCount > 0)
-                        <a href="{{ route('admin.sellers', ['status' => 'pending']) }}" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 transition backdrop-blur-sm">
-                            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
-                            <span>{{ $pendingSellersCount }} Pending Seller {{ $pendingSellersCount === 1 ? 'Approval' : 'Approvals' }}</span>
-                        </a>
-                    @endif
-                    @if($pendingOrders > 0)
-                        <a href="{{ route('admin.orders') }}" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 transition backdrop-blur-sm">
-                            <span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-pulse"></span>
-                            <span>{{ $pendingOrders }} Pending {{ $pendingOrders === 1 ? 'Order' : 'Orders' }}</span>
-                        </a>
-                    @endif
                 </div>
 
-                <h1 class="text-2xl sm:text-3xl font-black font-display tracking-tight text-white">
-                    ShopNext Platform Overview
-                </h1>
-                <p class="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
-                    Live marketplace sales volume, merchant performance, order fulfillment, and commission revenue.
-                </p>
+                <div class="min-w-0 space-y-1.5">
+                    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                            <span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>
+                            Admin Control Center
+                        </span>
+                        @if($pendingSellersCount > 0)
+                            <a href="{{ route('admin.sellers', ['status' => 'pending']) }}" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 transition">
+                                <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+                                <span>{{ $pendingSellersCount }} Pending {{ $pendingSellersCount === 1 ? 'Seller' : 'Sellers' }}</span>
+                            </a>
+                        @endif
+                        @if($pendingOrders > 0)
+                            <a href="{{ route('admin.orders') }}" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-500/40 transition">
+                                <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse"></span>
+                                <span>{{ $pendingOrders }} Pending {{ $pendingOrders === 1 ? 'Order' : 'Orders' }}</span>
+                            </a>
+                        @endif
+                    </div>
+
+                    <h1 class="text-xl sm:text-2xl font-black font-display tracking-tight text-white truncate">
+                        ShopNext Platform Overview
+                    </h1>
+
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-300 font-medium">
+                        <span class="inline-flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5 text-rose-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                            </svg>
+                            <span>{{ auth()->user()->name ?? 'Administrator' }}</span>
+                        </span>
+                        <span class="text-slate-600">&bull;</span>
+                        <span><strong class="text-white">{{ number_format($totalCustomers) }}</strong> Buyers</span>
+                        <span class="text-slate-600">&bull;</span>
+                        <span><strong class="text-white">{{ number_format($totalProducts) }}</strong> Products</span>
+                    </div>
+                </div>
             </div>
 
-            <!-- Right Quick Shortcuts -->
-            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-                <a href="{{ route('admin.sellers') }}" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs border border-white/15 transition shadow-sm backdrop-blur-sm">
-                    <svg class="w-4 h-4 text-indigo-300" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 21v-7.5a.75.75 0 01.75-.75h3a.75.75 0 01.75.75V21m-4.5 0H2.36m11.14 0H18m0 0h3.64m-1.39 0V9.349m-16.5 11.651V9.35m0 0a3.001 3.001 0 003.75-.614A2.993 2.993 0 009 9.35c.75 0 1.453-.277 2-.741a2.993 2.993 0 002 .741 2.993 2.993 0 002-.741 3.001 3.001 0 003.75.614z" />
-                    </svg>
-                    <span>Sellers ({{ $totalSellers }})</span>
-                </a>
-                <a href="{{ route('admin.orders') }}" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs border border-white/15 transition shadow-sm backdrop-blur-sm">
-                    <svg class="w-4 h-4 text-emerald-300" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
-                    </svg>
-                    <span>Orders ({{ $totalOrders }})</span>
-                </a>
-                <a href="{{ route('admin.commissions') }}" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 text-white font-bold text-xs border border-emerald-500/50 transition shadow-sm">
-                    <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    <span>Platform Fees</span>
-                </a>
+            <!-- Right Informative Quick-Stats & Action Strip -->
+            <div class="flex flex-col sm:items-end gap-3 shrink-0 pt-3 lg:pt-0 border-t lg:border-t-0 border-white/10">
+                <div class="grid grid-cols-3 gap-2.5 w-full sm:w-auto">
+                    <a href="{{ route('admin.sellers') }}" class="px-3.5 py-2.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-center min-w-[92px]">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Sellers</span>
+                        <span class="text-lg sm:text-xl font-black font-display text-white">{{ number_format($totalSellers) }}</span>
+                    </a>
+
+                    <div class="px-3.5 py-2.5 rounded-2xl bg-white/5 border border-white/10 text-center min-w-[100px]">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Today Sales</span>
+                        <span class="text-lg sm:text-xl font-black font-display text-emerald-300">৳{{ number_format($dailySales, 0) }}</span>
+                    </div>
+
+                    <a href="{{ route('admin.commissions') }}" class="px-3.5 py-2.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-center min-w-[100px]">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Fees Earned</span>
+                        <span class="text-lg sm:text-xl font-black font-display text-purple-300">৳{{ number_format($totalPlatformFees, 0) }}</span>
+                    </a>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
+                    <a href="{{ route('admin.orders') }}" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs transition group">
+                        <span class="w-1.5 h-1.5 rounded-full {{ $pendingPayments > 0 ? 'bg-amber-400 animate-pulse' : 'bg-emerald-400' }}"></span>
+                        <span class="text-slate-300">Pending Payments: <strong class="text-white">{{ $pendingPayments }}</strong></span>
+                        <svg class="w-3.5 h-3.5 text-rose-300 group-hover:text-white group-hover:translate-x-0.5 transition-all" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                        </svg>
+                    </a>
+                    <a href="{{ route('admin.commissions') }}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs shadow-sm transition group">
+                        <span>Settlements</span>
+                        <svg class="w-3.5 h-3.5 text-rose-200 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                        </svg>
+                    </a>
+                </div>
             </div>
         </div>
     </div>
@@ -71,8 +107,11 @@
     <!-- Tier 1: Primary Financial & Order Metrics (4 Columns) -->
     <div class="mb-6">
         <div class="flex items-center justify-between mb-3">
-            <h2 class="text-xs font-black uppercase tracking-wider text-slate-500">
-                Financial &amp; Revenue Overview
+            <h2 class="text-xs font-black uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                <svg class="w-4 h-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m0 0v-.375c0-.621-.504-1.125-1.125-1.125H3.75M20.25 6v9m0 0H2.25m18 0v3.75c0 .621-.504 1.125-1.125 1.125H3.75A1.125 1.125 0 012.625 18.75V15" />
+                </svg>
+                <span>Financial &amp; Revenue Overview</span>
             </h2>
             <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-600">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
@@ -207,7 +246,12 @@
         <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden flex flex-col">
             <div class="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between gap-3">
                 <div>
-                    <h3 class="text-base font-black text-slate-900 font-display">Top-Performing Merchants</h3>
+                    <h3 class="text-base font-black text-slate-900 font-display flex items-center gap-2">
+                        <svg class="w-4 h-4 text-purple-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 21v-7.5a.75.75 0 01.75-.75h3a.75.75 0 01.75.75V21m-4.5 0H2.36m11.14 0H18m0 0h3.64m-1.39 0V9.349m-16.5 11.651V9.35m0 0a3.001 3.001 0 003.75-.614A2.993 2.993 0 009 9.35c.75 0 1.453-.277 2-.741a2.993 2.993 0 002 .741 2.993 2.993 0 002-.741 3.001 3.001 0 003.75.614z" />
+                        </svg>
+                        <span>Top-Performing Merchants</span>
+                    </h3>
                     <p class="text-xs text-slate-500 mt-0.5">Ranked by gross sales volume and platform commissions</p>
                 </div>
                 <a href="{{ route('admin.sellers') }}" class="h-8 sm:h-9 px-3 rounded-xl bg-slate-50 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200/80 hover:border-rose-200 text-xs font-bold transition flex items-center gap-1.5 shrink-0 shadow-2xs">
@@ -260,7 +304,12 @@
         <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden flex flex-col">
             <div class="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between gap-3">
                 <div>
-                    <h3 class="text-base font-black text-slate-900 font-display">Top-Selling Products</h3>
+                    <h3 class="text-base font-black text-slate-900 font-display flex items-center gap-2">
+                        <svg class="w-4 h-4 text-amber-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 013 3h-15a3 3 0 013-3m9 0v-3.375c0-.621-.503-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.007 0H9.497m5.007 0a7.454 7.454 0 01-.982-3.172M9.497 14.25a7.454 7.454 0 00.981-3.172M5.25 4.236c-.982.143-1.954.317-2.916.52A6.003 6.003 0 007.73 9.728M5.25 4.236V4.5c0 2.108.966 3.99 2.48 5.228M5.25 4.236V2.721C7.456 2.41 9.71 2.25 12 2.25c2.291 0 4.545.16 6.75.47v1.516M7.73 9.728a6.726 6.726 0 002.748 1.35m8.272-6.842V4.5c0 2.108-.966 3.99-2.48 5.228m2.48-5.492a46.32 46.32 0 012.916.52 6.003 6.003 0 01-5.395 4.972m0 0a6.726 6.726 0 01-2.749 1.35m0 0a6.772 6.772 0 01-3.044 0" />
+                        </svg>
+                        <span>Top-Selling Products</span>
+                    </h3>
                     <p class="text-xs text-slate-500 mt-0.5">Leading items by gross unit volume ordered</p>
                 </div>
             </div>
@@ -309,7 +358,12 @@
     <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden mb-8">
         <div class="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between gap-3">
             <div>
-                <h3 class="text-base font-black text-slate-900 font-display">Recent Platform Orders</h3>
+                <h3 class="text-base font-black text-slate-900 font-display flex items-center gap-2">
+                    <svg class="w-4 h-4 text-rose-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
+                    </svg>
+                    <span>Recent Platform Orders</span>
+                </h3>
                 <p class="text-xs text-slate-500 mt-0.5">Latest transactions processed across customer accounts</p>
             </div>
             <a href="{{ route('admin.orders') }}" class="h-8 sm:h-9 px-3.5 rounded-xl bg-slate-50 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200/80 hover:border-rose-200 text-xs font-bold transition flex items-center gap-1.5 shrink-0 shadow-2xs">

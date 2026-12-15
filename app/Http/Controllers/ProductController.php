@@ -339,12 +339,14 @@ class ProductController extends Controller
 
         if (!empty($newImages)) {
             $finalImages = array_values(array_unique(array_filter($newImages)));
+        } elseif ($request->boolean('gallery_managed')) {
+            $finalImages = [];
         } else {
             $finalImages = $existingImages;
         }
 
         $validated['images'] = $finalImages;
-        $validated['image_url'] = $finalImages[0] ?? $product->image_url;
+        $validated['image_url'] = $finalImages[0] ?? null;
         $validated['gallery_images'] = json_encode($finalImages);
 
         // Auto link or create Category if not exists
