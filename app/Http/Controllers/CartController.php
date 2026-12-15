@@ -50,7 +50,12 @@ class CartController extends Controller
             'product_id' => 'required|exists:products,id',
             'quantity' => 'nullable|integer|min:1',
             'size' => 'nullable|string|max:50',
+            'delivery_zone' => 'nullable|in:Dhaka,Outside Dhaka',
         ]);
+
+        if ($request->filled('delivery_zone')) {
+            session(['delivery_zone' => $request->delivery_zone]);
+        }
 
         $product = Product::findOrFail($request->product_id);
 
@@ -95,7 +100,12 @@ class CartController extends Controller
             'product_id' => 'required|exists:products,id',
             'quantity' => 'nullable|integer|min:1',
             'size' => 'nullable|string|max:50',
+            'delivery_zone' => 'nullable|in:Dhaka,Outside Dhaka',
         ]);
+
+        if ($request->filled('delivery_zone')) {
+            session(['delivery_zone' => $request->delivery_zone]);
+        }
 
         $product = Product::findOrFail($request->product_id);
 

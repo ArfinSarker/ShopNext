@@ -46,12 +46,33 @@
                             <textarea name="shipping_address" rows="2" required placeholder="House, Road, Area, Ward..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">{{ old('shipping_address', $user->address ?? '') }}</textarea>
                         </div>
 
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Delivery City / Region *</label>
-                            <select name="shipping_city" id="shipping_city" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500 outline-none bg-white">
-                                <option value="Dhaka" {{ old('shipping_city', $selectedCity) === 'Dhaka' ? 'selected' : '' }}>Inside Dhaka (Delivery ৳{{ number_format($deliveryFeeInside, 0) }})</option>
-                                <option value="Outside Dhaka" {{ old('shipping_city', $selectedCity) === 'Outside Dhaka' ? 'selected' : '' }}>Outside Dhaka (Delivery ৳{{ number_format($deliveryFeeOutside, 0) }})</option>
-                            </select>
+                        @php
+                            $currentCity = old('shipping_city', $selectedCity);
+                        @endphp
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold text-slate-700 mb-2">Delivery Location (Inside / Outside Dhaka) *</label>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="shipping_city_cards">
+                                <label class="js-checkout-zone-card flex items-center justify-between p-3.5 rounded-2xl border-2 cursor-pointer transition {{ $currentCity === 'Dhaka' ? 'border-indigo-600 bg-indigo-50/70' : 'border-slate-200 bg-white hover:border-indigo-300' }}">
+                                    <span class="flex items-center gap-2.5">
+                                        <input type="radio" name="shipping_city" value="Dhaka" class="text-indigo-600 focus:ring-indigo-500 h-4 w-4" {{ $currentCity === 'Dhaka' ? 'checked' : '' }} required>
+                                        <span>
+                                            <span class="block text-xs font-extrabold text-slate-900">Inside Dhaka</span>
+                                            <span class="block text-[11px] text-slate-500">Standard city delivery</span>
+                                        </span>
+                                    </span>
+                                    <span class="text-sm font-black text-indigo-600">৳{{ number_format($deliveryFeeInside, 0) }}</span>
+                                </label>
+                                <label class="js-checkout-zone-card flex items-center justify-between p-3.5 rounded-2xl border-2 cursor-pointer transition {{ $currentCity === 'Outside Dhaka' ? 'border-indigo-600 bg-indigo-50/70' : 'border-slate-200 bg-white hover:border-indigo-300' }}">
+                                    <span class="flex items-center gap-2.5">
+                                        <input type="radio" name="shipping_city" value="Outside Dhaka" class="text-indigo-600 focus:ring-indigo-500 h-4 w-4" {{ $currentCity === 'Outside Dhaka' ? 'checked' : '' }} required>
+                                        <span>
+                                            <span class="block text-xs font-extrabold text-slate-900">Outside Dhaka</span>
+                                            <span class="block text-[11px] text-slate-500">Nationwide courier delivery</span>
+                                        </span>
+                                    </span>
+                                    <span class="text-sm font-black text-indigo-600">৳{{ number_format($deliveryFeeOutside, 0) }}</span>
+                                </label>
+                            </div>
                         </div>
 
                         <div>
@@ -59,7 +80,7 @@
                             <input type="text" name="shipping_postal_code" value="{{ old('shipping_postal_code') }}" placeholder="e.g. 1205" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
                         </div>
 
-                        <div class="sm:col-span-2">
+                        <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1">Order Notes (Optional)</label>
                             <input type="text" name="order_notes" value="{{ old('order_notes') }}" placeholder="Specific instructions for delivery courier..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
                         </div>
@@ -83,7 +104,7 @@
                                     <span class="px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-amber-100 text-amber-800">Advance Delivery Fee</span>
                                 </div>
                                 <p class="text-xs text-slate-600 mt-1 leading-relaxed">
-                                    Pay the delivery charge (৳{{ number_format($deliveryFeeInside, 0) }} Inside Dhaka / ৳{{ number_format($deliveryFeeOutside, 0) }} Outside Dhaka) in advance via SSLCommerz to confirm your order. The remaining product amount of <strong>৳{{ number_format($subtotal, 2) }}</strong> will be paid in cash upon delivery.
+                                    Pay the delivery charge (<strong id="cod_advance_fee_display">৳{{ number_format($deliveryCharge, 2) }}</strong>) in advance via SSLCommerz to confirm your order. The remaining product amount of <strong>৳{{ number_format($subtotal, 2) }}</strong> will be paid in cash upon delivery.
                                 </p>
                             </div>
                         </label>
@@ -172,17 +193,31 @@
 </div>
 
 <script>
-    const citySelect = document.getElementById('shipping_city');
+    const cityRadios = document.querySelectorAll('input[name="shipping_city"]');
+    const zoneCards = document.querySelectorAll('.js-checkout-zone-card');
     const deliveryDisplay = document.getElementById('delivery_charge_display');
     const totalDisplay = document.getElementById('total_amount_display');
+    const codFeeDisplay = document.getElementById('cod_advance_fee_display');
     const subtotal = {{ $subtotal }};
     const feeInside = {{ $deliveryFeeInside }};
     const feeOutside = {{ $deliveryFeeOutside }};
 
-    citySelect.addEventListener('change', function() {
-        const fee = this.value === 'Dhaka' ? feeInside : feeOutside;
-        deliveryDisplay.textContent = '৳' + fee.toFixed(2);
-        totalDisplay.textContent = '৳' + (subtotal + fee).toFixed(2);
+    cityRadios.forEach(function (radio) {
+        radio.addEventListener('change', function () {
+            const fee = this.value === 'Dhaka' ? feeInside : feeOutside;
+            if (deliveryDisplay) deliveryDisplay.textContent = '৳' + fee.toFixed(2);
+            if (totalDisplay) totalDisplay.textContent = '৳' + (subtotal + fee).toFixed(2);
+            if (codFeeDisplay) codFeeDisplay.textContent = '৳' + fee.toFixed(2);
+
+            zoneCards.forEach(function (card) {
+                const input = card.querySelector('input[name="shipping_city"]');
+                const active = input && input.checked;
+                card.classList.toggle('border-indigo-600', active);
+                card.classList.toggle('bg-indigo-50/70', active);
+                card.classList.toggle('border-slate-200', !active);
+                card.classList.toggle('bg-white', !active);
+            });
+        });
     });
 </script>
 @endsection

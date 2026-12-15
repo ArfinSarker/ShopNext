@@ -192,9 +192,17 @@
                                 @endif
                             </div>
                         </div>
+                        @php
+                            $feeInside = \App\Models\PlatformSetting::getDeliveryFeeInside();
+                            $feeOutside = \App\Models\PlatformSetting::getDeliveryFeeOutside();
+                            $activeDeliveryZone = session('delivery_zone', (auth()->check() && auth()->user()->city && strcasecmp(trim(auth()->user()->city), 'Dhaka') !== 0 ? 'Outside Dhaka' : 'Dhaka'));
+                            if (!in_array($activeDeliveryZone, ['Dhaka', 'Outside Dhaka'], true)) {
+                                $activeDeliveryZone = 'Dhaka';
+                            }
+                        @endphp
                         <div class="sm:text-right sm:border-l sm:border-indigo-200/70 sm:pl-5 text-xs text-indigo-900/80 space-y-1 shrink-0 whitespace-nowrap">
                             <div><span class="font-bold text-slate-700">Stock:</span> <span class="font-semibold text-emerald-700">{{ $product->stock }} {{ Str::plural($product->unit, $product->stock) }}</span></div>
-                            <div><span class="font-bold text-slate-700">Delivery:</span> COD Advance Fee ৳60</div>
+                            <div><span class="font-bold text-slate-700">Delivery:</span> Inside Dhaka ৳{{ number_format($feeInside, 0) }} / Outside ৳{{ number_format($feeOutside, 0) }}</div>
                         </div>
                     </div>
 
@@ -215,6 +223,25 @@
                         </div>
                     @endif
 
+                    <!-- Delivery Location Selection -->
+                    <div class="mb-5">
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                            Select Delivery Location:
+                        </label>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button type="button" onclick="selectDeliveryZone('Dhaka')" data-zone-btn="Dhaka"
+                                    class="delivery-zone-btn px-4 py-2.5 rounded-xl text-left border transition cursor-pointer {{ $activeDeliveryZone === 'Dhaka' ? 'border-indigo-600 bg-indigo-50 text-indigo-700 shadow-xs' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300' }}">
+                                <span class="block text-xs font-extrabold">Inside Dhaka</span>
+                                <span class="block text-[11px] font-bold opacity-85">Delivery Fee: ৳{{ number_format($feeInside, 0) }}</span>
+                            </button>
+                            <button type="button" onclick="selectDeliveryZone('Outside Dhaka')" data-zone-btn="Outside Dhaka"
+                                    class="delivery-zone-btn px-4 py-2.5 rounded-xl text-left border transition cursor-pointer {{ $activeDeliveryZone === 'Outside Dhaka' ? 'border-indigo-600 bg-indigo-50 text-indigo-700 shadow-xs' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300' }}">
+                                <span class="block text-xs font-extrabold">Outside Dhaka</span>
+                                <span class="block text-[11px] font-bold opacity-85">Delivery Fee: ৳{{ number_format($feeOutside, 0) }}</span>
+                            </button>
+                        </div>
+                    </div>
+
                     <!-- Add to Cart & Buy Now Action Forms (Section 4.5 Item 12 & 13, Section 4.8, Section 4.9) -->
                     <div class="space-y-3 pt-2">
                         <div class="flex flex-col sm:flex-row items-center gap-3">
@@ -231,6 +258,7 @@
                                 <input type="hidden" name="product_id" value="{{ $product->id }}">
                                 <input type="hidden" name="quantity" id="cart-form-qty" value="1">
                                 <input type="hidden" name="size" id="cart-form-size" value="{{ $sizes[0] ?? '' }}">
+                                <input type="hidden" name="delivery_zone" id="cart-form-zone" value="{{ $activeDeliveryZone }}">
 
                                 <button type="submit" @if(!$product->isAvailable()) disabled @endif class="w-full py-3.5 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
                                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
@@ -246,6 +274,7 @@
                                 <input type="hidden" name="product_id" value="{{ $product->id }}">
                                 <input type="hidden" name="quantity" id="buy-now-qty" value="1">
                                 <input type="hidden" name="size" id="buy-now-size" value="{{ $sizes[0] ?? '' }}">
+                                <input type="hidden" name="delivery_zone" id="buy-now-zone" value="{{ $activeDeliveryZone }}">
 
                                 <button type="submit" @if(!$product->isAvailable()) disabled @endif class="w-full py-3.5 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 text-white font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
                                     <span>⚡ Buy Now</span>
@@ -771,6 +800,20 @@
                 btn.className = 'size-btn px-4 py-2 rounded-xl text-xs font-bold border transition border-indigo-600 bg-indigo-50 text-indigo-700';
             } else {
                 btn.className = 'size-btn px-4 py-2 rounded-xl text-xs font-bold border transition border-slate-200 bg-white text-slate-700 hover:border-slate-300';
+            }
+        });
+    }
+
+    function selectDeliveryZone(zone) {
+        const cartZone = document.getElementById('cart-form-zone');
+        const buyZone = document.getElementById('buy-now-zone');
+        if (cartZone) cartZone.value = zone;
+        if (buyZone) buyZone.value = zone;
+        document.querySelectorAll('.delivery-zone-btn').forEach(btn => {
+            if (btn.getAttribute('data-zone-btn') === zone) {
+                btn.className = 'delivery-zone-btn px-4 py-2.5 rounded-xl text-left border transition cursor-pointer border-indigo-600 bg-indigo-50 text-indigo-700 shadow-xs';
+            } else {
+                btn.className = 'delivery-zone-btn px-4 py-2.5 rounded-xl text-left border transition cursor-pointer border-slate-200 bg-white text-slate-700 hover:border-slate-300';
             }
         });
     }
