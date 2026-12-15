@@ -479,7 +479,8 @@
                             $totalReactions = $rev->reactions->count();
                             $repliesCount = $rev->replies->count();
                         @endphp
-                        <div class="p-5 sm:p-6 rounded-2xl bg-slate-50/70 border border-slate-200/80 hover:border-indigo-200 transition-all text-xs flex flex-col justify-between"
+                        <div id="review-{{ $rev->id }}"
+                             class="p-5 sm:p-6 rounded-2xl bg-slate-50/70 border border-slate-200/80 hover:border-indigo-200 transition-all text-xs flex flex-col justify-between scroll-mt-24"
                              data-review-card="{{ $rev->id }}">
                             <div>
                                 <div class="flex items-center justify-between gap-2 mb-3">
@@ -1145,5 +1146,15 @@
             showShopNextToast('Failed to post reply.', 'error');
         }
     }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        if (window.location.hash && window.location.hash.startsWith('#review-')) {
+            const revId = window.location.hash.replace('#review-', '');
+            const drawer = document.getElementById('review-replies-drawer-' + revId);
+            if (drawer && drawer.classList.contains('hidden')) {
+                toggleRepliesDrawer(revId, false);
+            }
+        }
+    });
 </script>
 @endsection

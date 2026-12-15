@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Review;
 use App\Models\ReviewReaction;
 use App\Models\ReviewReply;
+use App\Notifications\ReviewRepliedNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -26,12 +27,16 @@ class ReviewInteractionController extends Controller
             'comment' => trim($validated['comment']),
         ]);
 
-        $review->loadMissing('product');
+        $review->loadMissing(['product', 'user']);
         $roleLabel = 'Customer';
         if ($user->isAdmin()) {
             $roleLabel = 'Admin';
         } elseif ($review->product && (int) $user->id === (int) $review->product->seller_id) {
             $roleLabel = 'Seller';
+        }
+
+        if ($review->user && (int) $review->user_id !== (int) $user->id) {
+            $review->user->notify(new ReviewRepliedNotification($review, $reply, $user, $roleLabel));
         }
 
         if ($request->expectsJson()) {

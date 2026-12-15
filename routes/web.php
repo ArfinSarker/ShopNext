@@ -7,6 +7,7 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CustomerDashboardController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ReviewInteractionController;
 use App\Http\Controllers\SellerController;
@@ -94,6 +95,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/reviews/{review}/replies', [ReviewInteractionController::class, 'storeReply'])->name('reviews.replies.store');
     Route::delete('/review-replies/{reply}', [ReviewInteractionController::class, 'destroyReply'])->name('reviews.replies.destroy');
     Route::post('/reviews/{review}/react', [ReviewInteractionController::class, 'toggleReaction'])->name('reviews.react');
+
+    // In-App Notifications
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'markRead'])->name('notifications.read');
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
 
     // Seller Hub (Section 4.6, 4.7, 4.17, 4.20)
     Route::prefix('seller')->name('seller.')->group(function () {

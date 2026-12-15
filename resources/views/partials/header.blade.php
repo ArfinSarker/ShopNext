@@ -130,6 +130,40 @@
             </a>
 
             @auth
+                <!-- In-App Notification Bell -->
+                @php
+                    $unreadNotifCount = auth()->user()->unreadNotifications()->count();
+                @endphp
+                <div class="relative shrink-0" id="headerNotifWrapper">
+                    <button type="button"
+                            id="notifBellBtn"
+                            onclick="toggleNotifDropdown()"
+                            class="relative h-9 w-9 sm:h-10 sm:w-10 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 border border-slate-200/80 hover:border-indigo-200 transition-all flex items-center justify-center shrink-0 shadow-2xs cursor-pointer group"
+                            title="Notifications">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5 text-slate-700 group-hover:text-indigo-600 transition" fill="none" viewBox="0 0 24 24" stroke-width="2.1" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+                        </svg>
+                        <span id="notifUnreadBadge"
+                              class="{{ $unreadNotifCount > 0 ? '' : 'hidden' }} absolute -top-1.5 -right-1.5 bg-rose-600 text-white text-[10px] font-black min-w-[20px] h-5 px-1 rounded-full flex items-center justify-center shadow-md border-2 border-white">
+                            {{ $unreadNotifCount > 99 ? '99+' : $unreadNotifCount }}
+                        </span>
+                    </button>
+
+                    <!-- Notification Dropdown -->
+                    <div id="notifDropdown"
+                         class="hidden absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden z-50">
+                        <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+                            <span class="text-xs font-black text-slate-900 uppercase tracking-wider">Notifications</span>
+                            <button type="button" onclick="markAllNotifsRead()" class="text-[11px] font-bold text-indigo-600 hover:underline cursor-pointer">
+                                Mark all as read
+                            </button>
+                        </div>
+                        <div id="notifListContainer" class="max-h-80 overflow-y-auto divide-y divide-slate-100">
+                            <div class="p-6 text-center text-xs text-slate-400">Loading notifications...</div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Role-Based Dashboard Button -->
                 @if(auth()->user()->isAdmin())
                     <a href="{{ route('admin.dashboard') }}" class="h-9 sm:h-10 px-3 rounded-xl font-bold text-xs flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all shadow-2xs {{ request()->routeIs('admin.*') ? 'bg-rose-50 text-rose-700 border border-rose-400 ring-2 ring-rose-400/25 shadow-xs' : 'bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-600 border border-slate-200/80 hover:border-rose-200' }}" title="Admin Panel">
@@ -197,3 +231,121 @@
         </div>
     </div>
 </header>
+
+@auth
+<script>
+    let notifLoaded = false;
+
+    function toggleNotifDropdown() {
+        const dd = document.getElementById('notifDropdown');
+        if (!dd) return;
+        const willOpen = dd.classList.contains('hidden');
+        dd.classList.toggle('hidden');
+        if (willOpen) {
+            fetchNotifications();
+        }
+    }
+
+    async function fetchNotifications() {
+        const container = document.getElementById('notifListContainer');
+        if (!container) return;
+        try {
+            const res = await fetch("{{ route('notifications.index') }}", {
+                headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+            });
+            const data = await res.json();
+            updateNotifBadge(data.unread_count || 0);
+
+            if (!data.notifications || data.notifications.length === 0) {
+                container.innerHTML = '<div class="p-6 text-center text-xs text-slate-400 font-medium">No notifications yet.</div>';
+                return;
+            }
+
+            container.innerHTML = '';
+            data.notifications.forEach(function (n) {
+                const isUnread = !n.read_at;
+                const item = document.createElement('button');
+                item.type = 'button';
+                item.className = 'w-full text-left px-4 py-3 hover:bg-slate-50 transition flex items-start gap-3 cursor-pointer ' + (isUnread ? 'bg-indigo-50/40' : '');
+                item.onclick = function () { openNotification(n.id, n.data && n.data.url ? n.data.url : '/'); };
+
+                const dot = document.createElement('span');
+                dot.className = 'w-2 h-2 rounded-full mt-1.5 shrink-0 ' + (isUnread ? 'bg-indigo-600' : 'bg-transparent');
+
+                const body = document.createElement('div');
+                body.className = 'min-w-0 flex-1';
+
+                const msg = document.createElement('div');
+                msg.className = 'text-xs font-bold text-slate-800 leading-snug';
+                msg.textContent = (n.data && n.data.message) ? n.data.message : 'New notification';
+
+                const excerpt = document.createElement('div');
+                excerpt.className = 'text-[11px] text-slate-500 mt-0.5 truncate';
+                excerpt.textContent = (n.data && n.data.reply_excerpt) ? ('"' + n.data.reply_excerpt + '"') : '';
+
+                const time = document.createElement('div');
+                time.className = 'text-[10px] text-slate-400 font-medium mt-1';
+                time.textContent = n.created_at_human || '';
+
+                body.append(msg, excerpt, time);
+                item.append(dot, body);
+                container.appendChild(item);
+            });
+            notifLoaded = true;
+        } catch (err) {
+            container.innerHTML = '<div class="p-6 text-center text-xs text-rose-500">Failed to load notifications.</div>';
+        }
+    }
+
+    async function openNotification(id, fallbackUrl) {
+        try {
+            const res = await fetch('/notifications/' + encodeURIComponent(id) + '/read', {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+            const data = await res.json();
+            window.location.href = (data && data.url) ? data.url : fallbackUrl;
+        } catch (err) {
+            window.location.href = fallbackUrl;
+        }
+    }
+
+    async function markAllNotifsRead() {
+        try {
+            await fetch("{{ route('notifications.read-all') }}", {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+            updateNotifBadge(0);
+            fetchNotifications();
+        } catch (err) {}
+    }
+
+    function updateNotifBadge(count) {
+        const badge = document.getElementById('notifUnreadBadge');
+        if (!badge) return;
+        if (count > 0) {
+            badge.textContent = count > 99 ? '99+' : count;
+            badge.classList.remove('hidden');
+        } else {
+            badge.classList.add('hidden');
+        }
+    }
+
+    document.addEventListener('click', function (e) {
+        const wrapper = document.getElementById('headerNotifWrapper');
+        const dd = document.getElementById('notifDropdown');
+        if (wrapper && dd && !wrapper.contains(e.target)) {
+            dd.classList.add('hidden');
+        }
+    });
+</script>
+@endauth
