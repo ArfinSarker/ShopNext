@@ -557,7 +557,7 @@
                                             {{ $totalReactions }} {{ Str::plural('React', $totalReactions) }}
                                         </span>
                                         <button type="button"
-                                                onclick="toggleReplyBox({{ $rev->id }})"
+                                                onclick="toggleRepliesDrawer({{ $rev->id }}, true)"
                                                 class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200 hover:border-indigo-300 text-slate-700 font-bold text-[11px] transition cursor-pointer">
                                             <svg class="w-3.5 h-3.5 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z" />
@@ -567,69 +567,92 @@
                                     </div>
                                 </div>
 
-                                <!-- Replies Thread -->
-                                <div class="mt-3 space-y-2.5 pl-3 sm:pl-5 border-l-2 border-indigo-200/70 {{ $repliesCount === 0 ? 'hidden' : '' }}" id="review-replies-list-{{ $rev->id }}">
-                                    @foreach($rev->replies as $reply)
-                                        @php
-                                            $replyRole = 'Customer';
-                                            $replyBadgeClass = 'bg-slate-100 text-slate-600 border-slate-200';
-                                            if ($reply->user && $reply->user->isAdmin()) {
-                                                $replyRole = 'Admin';
-                                                $replyBadgeClass = 'bg-rose-50 text-rose-700 border-rose-200';
-                                            } elseif ($reply->user && (int) $reply->user_id === (int) $product->seller_id) {
-                                                $replyRole = 'Seller';
-                                                $replyBadgeClass = 'bg-indigo-50 text-indigo-700 border-indigo-200';
-                                            }
-                                        @endphp
-                                        <div class="p-3 rounded-xl bg-white border border-slate-200/80 flex items-start justify-between gap-3" data-reply-id="{{ $reply->id }}">
-                                            <div class="flex items-start gap-2.5 min-w-0">
-                                                <div class="w-7 h-7 rounded-lg bg-slate-800 text-white font-black flex items-center justify-center text-[10px] shrink-0">
-                                                    {{ strtoupper(substr($reply->user->name ?? 'U', 0, 1)) }}
-                                                </div>
-                                                <div class="min-w-0">
-                                                    <div class="flex flex-wrap items-center gap-1.5">
-                                                        <span class="font-bold text-slate-900">{{ $reply->user->name ?? 'User' }}</span>
-                                                        <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase border {{ $replyBadgeClass }}">{{ $replyRole }}</span>
-                                                        <span class="text-[10px] text-slate-400">{{ $reply->created_at->diffForHumans() }}</span>
-                                                    </div>
-                                                    <p class="text-slate-600 mt-1 leading-relaxed break-words">{{ $reply->comment }}</p>
-                                                </div>
-                                            </div>
-                                            @auth
-                                                @if((int) $reply->user_id === (int) auth()->id() || auth()->user()->isAdmin())
-                                                    <form action="{{ route('reviews.replies.destroy', $reply) }}" method="POST"
-                                                          data-confirm-title="Delete Reply"
-                                                          data-confirm="Are you sure you want to delete this reply?"
-                                                          data-confirm-btn="Delete"
-                                                          class="shrink-0">
-                                                        @csrf
-                                                        @method('DELETE')
-                                                        <button type="submit" class="text-[10px] font-bold text-rose-500 hover:text-rose-700 cursor-pointer">Delete</button>
-                                                    </form>
-                                                @endif
-                                            @endauth
-                                        </div>
-                                    @endforeach
+                                <!-- Facebook-Style Collapsible Replies Dropdown Toggle -->
+                                <div class="mt-2.5 {{ $repliesCount === 0 ? 'hidden' : '' }}" id="review-replies-toggle-wrap-{{ $rev->id }}">
+                                    <button type="button"
+                                            onclick="toggleRepliesDrawer({{ $rev->id }}, false)"
+                                            id="review-replies-toggle-{{ $rev->id }}"
+                                            class="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-indigo-600 hover:text-indigo-500 transition cursor-pointer">
+                                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l6-6m0 0l-6-6m6 6H9a6 6 0 000 12h3" />
+                                        </svg>
+                                        <span id="review-replies-toggle-text-{{ $rev->id }}">View {{ $repliesCount }} {{ Str::plural('reply', $repliesCount) }}</span>
+                                        <svg id="review-replies-chevron-{{ $rev->id }}" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                                        </svg>
+                                    </button>
                                 </div>
 
-                                <!-- Inline Reply Form -->
-                                @auth
-                                    <form onsubmit="submitReviewReply(event, {{ $rev->id }}, '{{ route('reviews.replies.store', $rev) }}')"
-                                          id="review-reply-form-{{ $rev->id }}"
-                                          class="hidden mt-3 flex items-center gap-2">
-                                        @csrf
-                                        <input type="text"
-                                               id="review-reply-input-{{ $rev->id }}"
-                                               placeholder="Write a reply to {{ $rev->user->name ?? 'this review' }}..."
-                                               required
-                                               maxlength="1000"
-                                               class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 focus:ring-2 focus:ring-indigo-500 outline-none">
-                                        <button type="submit"
-                                                class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs transition cursor-pointer shrink-0">
-                                            Post Reply
-                                        </button>
-                                    </form>
-                                @endauth
+                                <!-- Collapsible Replies Drawer (Closed by default like Facebook) -->
+                                <div class="hidden mt-3 space-y-2.5" id="review-replies-drawer-{{ $rev->id }}">
+                                    <!-- Replies Thread -->
+                                    <div class="space-y-2.5 pl-3 sm:pl-5 border-l-2 border-indigo-200/70 {{ $repliesCount === 0 ? 'hidden' : '' }}" id="review-replies-list-{{ $rev->id }}">
+                                        @foreach($rev->replies as $reply)
+                                            @php
+                                                $replyRole = 'Customer';
+                                                $replyBadgeClass = 'bg-slate-100 text-slate-600 border-slate-200';
+                                                if ($reply->user && $reply->user->isAdmin()) {
+                                                    $replyRole = 'Admin';
+                                                    $replyBadgeClass = 'bg-rose-50 text-rose-700 border-rose-200';
+                                                } elseif ($reply->user && (int) $reply->user_id === (int) $product->seller_id) {
+                                                    $replyRole = 'Seller';
+                                                    $replyBadgeClass = 'bg-indigo-50 text-indigo-700 border-indigo-200';
+                                                }
+                                            @endphp
+                                            <div class="p-3 rounded-xl bg-white border border-slate-200/80 flex items-start justify-between gap-3" data-reply-id="{{ $reply->id }}">
+                                                <div class="flex items-start gap-2.5 min-w-0">
+                                                    <div class="w-7 h-7 rounded-lg bg-slate-800 text-white font-black flex items-center justify-center text-[10px] shrink-0">
+                                                        {{ strtoupper(substr($reply->user->name ?? 'U', 0, 1)) }}
+                                                    </div>
+                                                    <div class="min-w-0">
+                                                        <div class="flex flex-wrap items-center gap-1.5">
+                                                            <span class="font-bold text-slate-900">{{ $reply->user->name ?? 'User' }}</span>
+                                                            <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase border {{ $replyBadgeClass }}">{{ $replyRole }}</span>
+                                                            <span class="text-[10px] text-slate-400">{{ $reply->created_at->diffForHumans() }}</span>
+                                                        </div>
+                                                        <p class="text-slate-600 mt-1 leading-relaxed break-words">{{ $reply->comment }}</p>
+                                                    </div>
+                                                </div>
+                                                @auth
+                                                    @if((int) $reply->user_id === (int) auth()->id() || auth()->user()->isAdmin())
+                                                        <form action="{{ route('reviews.replies.destroy', $reply) }}" method="POST"
+                                                              data-confirm-title="Delete Reply"
+                                                              data-confirm="Are you sure you want to delete this reply?"
+                                                              data-confirm-btn="Delete"
+                                                              class="shrink-0">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <button type="submit" class="text-[10px] font-bold text-rose-500 hover:text-rose-700 cursor-pointer">Delete</button>
+                                                        </form>
+                                                    @endif
+                                                @endauth
+                                            </div>
+                                        @endforeach
+                                    </div>
+
+                                    <!-- Inline Reply Form -->
+                                    @auth
+                                        <form onsubmit="submitReviewReply(event, {{ $rev->id }}, '{{ route('reviews.replies.store', $rev) }}')"
+                                              id="review-reply-form-{{ $rev->id }}"
+                                              class="flex items-center gap-2 pl-3 sm:pl-5">
+                                            @csrf
+                                            <input type="text"
+                                                   id="review-reply-input-{{ $rev->id }}"
+                                                   placeholder="Write a reply to {{ $rev->user->name ?? 'this review' }}..."
+                                                   required
+                                                   maxlength="1000"
+                                                   class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 focus:ring-2 focus:ring-indigo-500 outline-none">
+                                            <button type="submit"
+                                                    class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs transition cursor-pointer shrink-0">
+                                                Post Reply
+                                            </button>
+                                        </form>
+                                    @else
+                                        <div class="pl-3 sm:pl-5 text-[11px] text-slate-500">
+                                            <a href="{{ route('login') }}" class="text-indigo-600 font-bold hover:underline">Sign in</a> to write a reply.
+                                        </div>
+                                    @endauth
+                                </div>
                             </div>
                         </div>
                     @endforeach
@@ -968,14 +991,32 @@
         });
     }
 
-    function toggleReplyBox(reviewId) {
-        const form = document.getElementById('review-reply-form-' + reviewId);
-        if (!form) {
-            window.location.href = "{{ route('login') }}";
+    function toggleRepliesDrawer(reviewId, focusInput) {
+        const drawer = document.getElementById('review-replies-drawer-' + reviewId);
+        const toggleText = document.getElementById('review-replies-toggle-text-' + reviewId);
+        const chevron = document.getElementById('review-replies-chevron-' + reviewId);
+        const countEl = document.getElementById('review-reply-count-' + reviewId);
+        if (!drawer) return;
+
+        const isOpening = drawer.classList.contains('hidden');
+        if (focusInput && !isOpening) {
+            const input = document.getElementById('review-reply-input-' + reviewId);
+            if (input) input.focus();
             return;
         }
-        form.classList.toggle('hidden');
-        if (!form.classList.contains('hidden')) {
+
+        drawer.classList.toggle('hidden');
+        const count = countEl ? parseInt(countEl.textContent, 10) || 0 : 0;
+        if (toggleText) {
+            toggleText.textContent = isOpening
+                ? 'Hide replies'
+                : ('View ' + count + ' ' + (count === 1 ? 'reply' : 'replies'));
+        }
+        if (chevron) {
+            chevron.classList.toggle('rotate-180', isOpening);
+        }
+
+        if (isOpening && focusInput) {
             const input = document.getElementById('review-reply-input-' + reviewId);
             if (input) input.focus();
         }
@@ -1095,6 +1136,12 @@
             if (input) input.value = '';
             const countEl = document.getElementById('review-reply-count-' + reviewId);
             if (countEl) countEl.textContent = data.replies_count;
+            const toggleWrap = document.getElementById('review-replies-toggle-wrap-' + reviewId);
+            const toggleText = document.getElementById('review-replies-toggle-text-' + reviewId);
+            const chevron = document.getElementById('review-replies-chevron-' + reviewId);
+            if (toggleWrap) toggleWrap.classList.remove('hidden');
+            if (toggleText) toggleText.textContent = 'Hide replies';
+            if (chevron) chevron.classList.add('rotate-180');
             showShopNextToast('Reply posted!', 'success');
         } catch (err) {
             showShopNextToast('Failed to post reply.', 'error');
