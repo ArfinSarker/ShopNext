@@ -452,7 +452,7 @@
                 </div>
             </div>
 
-            @if($product->reviews->isEmpty())
+            @if($sortedReviews->isEmpty())
                 <div class="p-8 sm:p-10 rounded-2xl bg-slate-50/70 border border-dashed border-slate-200 text-center">
                     <div class="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-100 text-amber-500 flex items-center justify-center mx-auto mb-3">
                         <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
@@ -463,33 +463,174 @@
                     <p class="text-xs text-slate-500 max-w-md mx-auto">Be the first verified buyer to share your experience after your order is delivered.</p>
                 </div>
             @else
+                @php
+                    $reactionMeta = [
+                        'like' => ['emoji' => '👍', 'label' => 'Like'],
+                        'love' => ['emoji' => '❤️', 'label' => 'Love'],
+                        'helpful' => ['emoji' => '💡', 'label' => 'Helpful'],
+                        'wow' => ['emoji' => '😮', 'label' => 'Wow'],
+                    ];
+                @endphp
                 <div class="grid grid-cols-1 gap-4">
-                    @foreach($product->reviews as $rev)
-                        <div class="p-5 rounded-2xl bg-slate-50/70 border border-slate-200/80 hover:border-indigo-200 transition-colors text-xs flex flex-col justify-between">
+                    @foreach($sortedReviews as $rev)
+                        @php
+                            $isTopHighlighted = ($topHighlightedReviewId === $rev->id);
+                            $userReaction = auth()->check() ? optional($rev->reactions->firstWhere('user_id', auth()->id()))->type : null;
+                            $reactionCounts = $rev->reactions->groupBy('type')->map->count()->toArray();
+                            $totalReactions = $rev->reactions->count();
+                            $repliesCount = $rev->replies->count();
+                        @endphp
+                        <div class="p-5 sm:p-6 rounded-2xl border transition-all text-xs flex flex-col justify-between {{ $isTopHighlighted ? 'bg-indigo-50/40 border-indigo-400 ring-2 ring-indigo-500/20 shadow-sm' : 'bg-slate-50/70 border-slate-200/80 hover:border-indigo-200' }}"
+                             data-review-card="{{ $rev->id }}">
                             <div>
+                                @if($isTopHighlighted)
+                                    <div class="mb-3 flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-indigo-200/60">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-600 text-white text-[10px] font-black uppercase tracking-wider shadow-xs">
+                                            <span>🔥</span>
+                                            <span>Top Highlighted Review &bull; Most Relevant</span>
+                                        </span>
+                                        <span class="text-[11px] font-bold text-indigo-600">
+                                            {{ $totalReactions + $repliesCount }} {{ Str::plural('interaction', $totalReactions + $repliesCount) }}
+                                        </span>
+                                    </div>
+                                @endif
+
                                 <div class="flex items-center justify-between gap-2 mb-3">
                                     <div class="flex items-center gap-2.5 min-w-0">
-                                        <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-black flex items-center justify-center text-[11px] shrink-0">
+                                        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-black flex items-center justify-center text-xs shrink-0">
                                             {{ strtoupper(substr($rev->user->name ?? 'U', 0, 1)) }}
                                         </div>
                                         <div class="min-w-0">
-                                            <span class="font-bold text-slate-900 block truncate">{{ $rev->user->name ?? 'Verified Buyer' }}</span>
-                                            <span class="text-[10px] text-emerald-600 font-bold inline-flex items-center gap-0.5">
-                                                ✓ Verified Purchase
+                                            <span class="font-bold text-slate-900 text-sm block truncate">{{ $rev->user->name ?? 'Verified Buyer' }}</span>
+                                            <span class="text-[10px] text-emerald-600 font-bold inline-flex items-center gap-1">
+                                                ✓ Verified Purchase &bull; <span class="text-slate-400 font-medium">{{ $rev->created_at->diffForHumans() }}</span>
                                             </span>
                                         </div>
                                     </div>
                                     <div class="flex items-center gap-0.5 text-amber-400 shrink-0">
                                         @for($i = 1; $i <= 5; $i++)
-                                            <svg class="w-3.5 h-3.5 {{ $i <= $rev->rating ? 'text-amber-400 fill-current' : 'text-slate-200 fill-current' }}" viewBox="0 0 20 20">
+                                            <svg class="w-4 h-4 {{ $i <= $rev->rating ? 'text-amber-400 fill-current' : 'text-slate-200 fill-current' }}" viewBox="0 0 20 20">
                                                 <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
                                             </svg>
                                         @endfor
                                     </div>
                                 </div>
-                                <p class="text-slate-600 leading-relaxed">{{ $rev->comment }}</p>
+
+                                <p class="text-slate-700 text-xs sm:text-sm leading-relaxed">{{ $rev->comment }}</p>
                             </div>
-                            <span class="text-[10px] text-slate-400 font-medium mt-3 pt-2.5 border-t border-slate-200/70 block">{{ $rev->created_at->diffForHumans() }}</span>
+
+                            <!-- FB-Style Engagement Summary & Action Bar -->
+                            <div class="mt-4 pt-3 border-t border-slate-200/70">
+                                <div class="flex flex-wrap items-center justify-between gap-3">
+                                    <!-- Reactions Picker + Summary -->
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        @auth
+                                            @foreach($reactionMeta as $rKey => $rInfo)
+                                                @php $rCount = $reactionCounts[$rKey] ?? 0; $isActiveR = ($userReaction === $rKey); @endphp
+                                                <button type="button"
+                                                        onclick="toggleReviewReaction({{ $rev->id }}, '{{ $rKey }}', '{{ route('reviews.react', $rev) }}')"
+                                                        data-react-btn="{{ $rev->id }}-{{ $rKey }}"
+                                                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border transition cursor-pointer {{ $isActiveR ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs' : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300' }}">
+                                                    <span>{{ $rInfo['emoji'] }}</span>
+                                                    <span>{{ $rInfo['label'] }}</span>
+                                                    <span class="tabular-nums opacity-85" data-react-count="{{ $rev->id }}-{{ $rKey }}">{{ $rCount > 0 ? $rCount : '' }}</span>
+                                                </button>
+                                            @endforeach
+                                        @else
+                                            <div class="inline-flex items-center gap-2 text-[11px] font-bold text-slate-500">
+                                                @foreach($reactionMeta as $rKey => $rInfo)
+                                                    @if(($reactionCounts[$rKey] ?? 0) > 0)
+                                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white border border-slate-200">
+                                                            <span>{{ $rInfo['emoji'] }}</span>
+                                                            <span>{{ $reactionCounts[$rKey] }}</span>
+                                                        </span>
+                                                    @endif
+                                                @endforeach
+                                                <a href="{{ route('login') }}" class="text-indigo-600 hover:underline font-bold">Sign in to react</a>
+                                            </div>
+                                        @endauth
+                                    </div>
+
+                                    <!-- Reply Toggle & Total Counts -->
+                                    <div class="flex items-center gap-3">
+                                        <span class="text-[11px] font-bold text-slate-500" id="review-total-reacts-{{ $rev->id }}">
+                                            {{ $totalReactions }} {{ Str::plural('React', $totalReactions) }}
+                                        </span>
+                                        <button type="button"
+                                                onclick="toggleReplyBox({{ $rev->id }})"
+                                                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200 hover:border-indigo-300 text-slate-700 font-bold text-[11px] transition cursor-pointer">
+                                            <svg class="w-3.5 h-3.5 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z" />
+                                            </svg>
+                                            <span>Reply (<span id="review-reply-count-{{ $rev->id }}">{{ $repliesCount }}</span>)</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Replies Thread -->
+                                <div class="mt-3 space-y-2.5 pl-3 sm:pl-5 border-l-2 border-indigo-200/70 {{ $repliesCount === 0 ? 'hidden' : '' }}" id="review-replies-list-{{ $rev->id }}">
+                                    @foreach($rev->replies as $reply)
+                                        @php
+                                            $replyRole = 'Customer';
+                                            $replyBadgeClass = 'bg-slate-100 text-slate-600 border-slate-200';
+                                            if ($reply->user && $reply->user->isAdmin()) {
+                                                $replyRole = 'Admin';
+                                                $replyBadgeClass = 'bg-rose-50 text-rose-700 border-rose-200';
+                                            } elseif ($reply->user && (int) $reply->user_id === (int) $product->seller_id) {
+                                                $replyRole = 'Seller';
+                                                $replyBadgeClass = 'bg-indigo-50 text-indigo-700 border-indigo-200';
+                                            }
+                                        @endphp
+                                        <div class="p-3 rounded-xl bg-white border border-slate-200/80 flex items-start justify-between gap-3" data-reply-id="{{ $reply->id }}">
+                                            <div class="flex items-start gap-2.5 min-w-0">
+                                                <div class="w-7 h-7 rounded-lg bg-slate-800 text-white font-black flex items-center justify-center text-[10px] shrink-0">
+                                                    {{ strtoupper(substr($reply->user->name ?? 'U', 0, 1)) }}
+                                                </div>
+                                                <div class="min-w-0">
+                                                    <div class="flex flex-wrap items-center gap-1.5">
+                                                        <span class="font-bold text-slate-900">{{ $reply->user->name ?? 'User' }}</span>
+                                                        <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase border {{ $replyBadgeClass }}">{{ $replyRole }}</span>
+                                                        <span class="text-[10px] text-slate-400">{{ $reply->created_at->diffForHumans() }}</span>
+                                                    </div>
+                                                    <p class="text-slate-600 mt-1 leading-relaxed break-words">{{ $reply->comment }}</p>
+                                                </div>
+                                            </div>
+                                            @auth
+                                                @if((int) $reply->user_id === (int) auth()->id() || auth()->user()->isAdmin())
+                                                    <form action="{{ route('reviews.replies.destroy', $reply) }}" method="POST"
+                                                          data-confirm-title="Delete Reply"
+                                                          data-confirm="Are you sure you want to delete this reply?"
+                                                          data-confirm-btn="Delete"
+                                                          class="shrink-0">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit" class="text-[10px] font-bold text-rose-500 hover:text-rose-700 cursor-pointer">Delete</button>
+                                                    </form>
+                                                @endif
+                                            @endauth
+                                        </div>
+                                    @endforeach
+                                </div>
+
+                                <!-- Inline Reply Form -->
+                                @auth
+                                    <form onsubmit="submitReviewReply(event, {{ $rev->id }}, '{{ route('reviews.replies.store', $rev) }}')"
+                                          id="review-reply-form-{{ $rev->id }}"
+                                          class="hidden mt-3 flex items-center gap-2">
+                                        @csrf
+                                        <input type="text"
+                                               id="review-reply-input-{{ $rev->id }}"
+                                               placeholder="Write a reply to {{ $rev->user->name ?? 'this review' }}..."
+                                               required
+                                               maxlength="1000"
+                                               class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 focus:ring-2 focus:ring-indigo-500 outline-none">
+                                        <button type="submit"
+                                                class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs transition cursor-pointer shrink-0">
+                                            Post Reply
+                                        </button>
+                                    </form>
+                                @endauth
+                            </div>
                         </div>
                     @endforeach
                 </div>
@@ -825,6 +966,139 @@
             document.getElementById('cart-form-qty').value = v;
             document.getElementById('buy-now-qty').value = v;
         });
+    }
+
+    function toggleReplyBox(reviewId) {
+        const form = document.getElementById('review-reply-form-' + reviewId);
+        if (!form) {
+            window.location.href = "{{ route('login') }}";
+            return;
+        }
+        form.classList.toggle('hidden');
+        if (!form.classList.contains('hidden')) {
+            const input = document.getElementById('review-reply-input-' + reviewId);
+            if (input) input.focus();
+        }
+    }
+
+    async function toggleReviewReaction(reviewId, type, url) {
+        try {
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({ type: type })
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                if (data.message) showShopNextToast(data.message, 'error');
+                return;
+            }
+
+            ['like', 'love', 'helpful', 'wow'].forEach(function (k) {
+                const btn = document.querySelector('[data-react-btn="' + reviewId + '-' + k + '"]');
+                const cnt = document.querySelector('[data-react-count="' + reviewId + '-' + k + '"]');
+                if (btn) {
+                    const active = data.user_reaction === k;
+                    btn.className = active
+                        ? 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border transition cursor-pointer bg-indigo-600 text-white border-indigo-600 shadow-2xs'
+                        : 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border transition cursor-pointer bg-white text-slate-600 border-slate-200 hover:border-indigo-300';
+                }
+                if (cnt) {
+                    const c = (data.counts && data.counts[k]) ? data.counts[k] : 0;
+                    cnt.textContent = c > 0 ? c : '';
+                }
+            });
+
+            const totalEl = document.getElementById('review-total-reacts-' + reviewId);
+            if (totalEl) {
+                totalEl.textContent = data.total_reactions + ' ' + (data.total_reactions === 1 ? 'React' : 'Reacts');
+            }
+        } catch (err) {
+            showShopNextToast('Failed to update reaction.', 'error');
+        }
+    }
+
+    async function submitReviewReply(event, reviewId, url) {
+        event.preventDefault();
+        const input = document.getElementById('review-reply-input-' + reviewId);
+        const comment = input ? input.value.trim() : '';
+        if (!comment) return;
+
+        try {
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({ comment: comment })
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                if (data.message) showShopNextToast(data.message, 'error');
+                return;
+            }
+
+            const list = document.getElementById('review-replies-list-' + reviewId);
+            if (list && data.reply) {
+                list.classList.remove('hidden');
+                const badgeClass = data.reply.role_label === 'Admin'
+                    ? 'bg-rose-50 text-rose-700 border-rose-200'
+                    : (data.reply.role_label === 'Seller'
+                        ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                        : 'bg-slate-100 text-slate-600 border-slate-200');
+
+                const item = document.createElement('div');
+                item.className = 'p-3 rounded-xl bg-white border border-slate-200/80 flex items-start justify-between gap-3';
+                item.setAttribute('data-reply-id', data.reply.id);
+
+                const left = document.createElement('div');
+                left.className = 'flex items-start gap-2.5 min-w-0';
+
+                const avatar = document.createElement('div');
+                avatar.className = 'w-7 h-7 rounded-lg bg-slate-800 text-white font-black flex items-center justify-center text-[10px] shrink-0';
+                avatar.textContent = data.reply.user_initial;
+
+                const body = document.createElement('div');
+                body.className = 'min-w-0';
+
+                const meta = document.createElement('div');
+                meta.className = 'flex flex-wrap items-center gap-1.5';
+                const nameEl = document.createElement('span');
+                nameEl.className = 'font-bold text-slate-900';
+                nameEl.textContent = data.reply.user_name;
+                const roleEl = document.createElement('span');
+                roleEl.className = 'px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase border ' + badgeClass;
+                roleEl.textContent = data.reply.role_label;
+                const timeEl = document.createElement('span');
+                timeEl.className = 'text-[10px] text-slate-400';
+                timeEl.textContent = data.reply.created_at_human;
+                meta.append(nameEl, roleEl, timeEl);
+
+                const p = document.createElement('p');
+                p.className = 'text-slate-600 mt-1 leading-relaxed break-words';
+                p.textContent = data.reply.comment;
+
+                body.append(meta, p);
+                left.append(avatar, body);
+                item.appendChild(left);
+                list.appendChild(item);
+            }
+
+            if (input) input.value = '';
+            const countEl = document.getElementById('review-reply-count-' + reviewId);
+            if (countEl) countEl.textContent = data.replies_count;
+            showShopNextToast('Reply posted!', 'success');
+        } catch (err) {
+            showShopNextToast('Failed to post reply.', 'error');
+        }
     }
 </script>
 @endsection

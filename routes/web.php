@@ -8,6 +8,7 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CustomerDashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ReviewInteractionController;
 use App\Http\Controllers\SellerController;
 use Illuminate\Support\Facades\Route;
 
@@ -88,6 +89,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/customer/reviews', [CustomerDashboardController::class, 'reviews'])->name('customer.reviews');
     Route::post('/customer/reviews', [CustomerDashboardController::class, 'submitReview'])->name('customer.reviews.submit');
     Route::delete('/customer/reviews/{review}', [CustomerDashboardController::class, 'deleteReview'])->name('customer.reviews.delete');
+
+    // Review Replies & Reactions (Facebook-style engagement for all authenticated users)
+    Route::post('/reviews/{review}/replies', [ReviewInteractionController::class, 'storeReply'])->name('reviews.replies.store');
+    Route::delete('/review-replies/{reply}', [ReviewInteractionController::class, 'destroyReply'])->name('reviews.replies.destroy');
+    Route::post('/reviews/{review}/react', [ReviewInteractionController::class, 'toggleReaction'])->name('reviews.react');
 
     // Seller Hub (Section 4.6, 4.7, 4.17, 4.20)
     Route::prefix('seller')->name('seller.')->group(function () {

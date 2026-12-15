@@ -221,7 +221,21 @@ class ProductController extends Controller
      */
     public function show(Product $product)
     {
-        $product->load(['seller', 'categoryModel', 'reviews.user']);
+        $product->load(['seller', 'categoryModel']);
+
+        $sortedReviews = $product->reviews()
+            ->with(['user', 'replies.user', 'reactions'])
+            ->withCount(['replies', 'reactions'])
+            ->get()
+            ->sortByDesc(function ($rev) {
+                return (($rev->replies_count + $rev->reactions_count) * 10000000000) + $rev->created_at->timestamp;
+            })
+            ->values();
+
+        $topReview = $sortedReviews->first();
+        $topHighlightedReviewId = ($topReview && ($topReview->replies_count + $topReview->reactions_count) > 0)
+            ? $topReview->id
+            : null;
 
         $relatedProducts = Product::where('category', $product->category)
             ->where('id', '!=', $product->id)
@@ -229,7 +243,7 @@ class ProductController extends Controller
             ->take(4)
             ->get();
 
-        return view('products.show', compact('product', 'relatedProducts'));
+        return view('products.show', compact('product', 'sortedReviews', 'topHighlightedReviewId', 'relatedProducts'));
     }
 
     /**
