@@ -9,6 +9,7 @@ use App\Models\Review;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 
 class CustomerDashboardController extends Controller
 {
@@ -229,6 +230,14 @@ class CustomerDashboardController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
+        if (!empty($review->images) && is_array($review->images)) {
+            foreach ($review->images as $imgPath) {
+                if ($imgPath && !str_starts_with($imgPath, 'http')) {
+                    Storage::disk('public')->delete($imgPath);
+                }
+            }
+        }
+
         $review->delete();
 
         return back()->with('success', 'Your review has been deleted successfully.');
@@ -245,6 +254,10 @@ class CustomerDashboardController extends Controller
             'order_id' => 'required|exists:orders,id',
             'rating' => 'required|integer|min:1|max:5',
             'comment' => 'required|string|min:5|max:1000',
+            'images' => 'nullable|array|max:4',
+            'images.*' => 'image|mimes:jpeg,png,jpg,webp|max:3072',
+            'remove_images' => 'nullable|array',
+            'remove_images.*' => 'string',
         ]);
 
         $order = Order::where('id', $request->order_id)
@@ -257,6 +270,13 @@ class CustomerDashboardController extends Controller
             return back()->with('error', 'You can only review products that were delivered in this order.');
         }
 
+        $uploadedPaths = [];
+        if ($request->hasFile('images')) {
+            foreach ($request->file('images') as $file) {
+                $uploadedPaths[] = $file->store('reviews', 'public');
+            }
+        }
+
         if ($request->filled('review_id')) {
             $review = Review::where('id', $request->review_id)
                 ->where('user_id', Auth::id())
@@ -264,9 +284,23 @@ class CustomerDashboardController extends Controller
                 ->where('product_id', $request->product_id)
                 ->firstOrFail();
 
+            $existingImages = is_array($review->images) ? $review->images : [];
+            $toRemove = $request->input('remove_images', []);
+            if (!empty($toRemove)) {
+                foreach ($toRemove as $rmPath) {
+                    if (in_array($rmPath, $existingImages, true) && !str_starts_with($rmPath, 'http')) {
+                        Storage::disk('public')->delete($rmPath);
+                    }
+                }
+                $existingImages = array_values(array_diff($existingImages, $toRemove));
+            }
+
+            $mergedImages = array_slice(array_merge($existingImages, $uploadedPaths), 0, 4);
+
             $review->update([
                 'rating' => $request->rating,
                 'comment' => $request->comment,
+                'images' => !empty($mergedImages) ? $mergedImages : null,
                 'is_approved' => true,
             ]);
 
@@ -279,6 +313,7 @@ class CustomerDashboardController extends Controller
             'order_id' => $order->id,
             'rating' => $request->rating,
             'comment' => $request->comment,
+            'images' => !empty($uploadedPaths) ? array_slice($uploadedPaths, 0, 4) : null,
             'is_approved' => true,
         ]);
 

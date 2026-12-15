@@ -17,6 +17,7 @@ class Review extends Model
         'order_id',
         'rating',
         'comment',
+        'images',
         'is_approved',
     ];
 
@@ -24,6 +25,7 @@ class Review extends Model
     {
         return [
             'rating' => 'integer',
+            'images' => 'array',
             'is_approved' => 'boolean',
         ];
     }
@@ -72,5 +74,22 @@ class Review extends Model
     public function reactions(): HasMany
     {
         return $this->hasMany(ReviewReaction::class);
+    }
+
+    public function getImageUrlsAttribute(): array
+    {
+        if (empty($this->images) || !is_array($this->images)) {
+            return [];
+        }
+
+        return array_values(array_filter(array_map(function ($path) {
+            if (!$path) {
+                return null;
+            }
+            if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+                return $path;
+            }
+            return asset('storage/' . ltrim($path, '/'));
+        }, $this->images)));
     }
 }

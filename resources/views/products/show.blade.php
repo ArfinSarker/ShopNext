@@ -474,27 +474,14 @@
                 <div class="grid grid-cols-1 gap-4">
                     @foreach($sortedReviews as $rev)
                         @php
-                            $isTopHighlighted = ($topHighlightedReviewId === $rev->id);
                             $userReaction = auth()->check() ? optional($rev->reactions->firstWhere('user_id', auth()->id()))->type : null;
                             $reactionCounts = $rev->reactions->groupBy('type')->map->count()->toArray();
                             $totalReactions = $rev->reactions->count();
                             $repliesCount = $rev->replies->count();
                         @endphp
-                        <div class="p-5 sm:p-6 rounded-2xl border transition-all text-xs flex flex-col justify-between {{ $isTopHighlighted ? 'bg-indigo-50/40 border-indigo-400 ring-2 ring-indigo-500/20 shadow-sm' : 'bg-slate-50/70 border-slate-200/80 hover:border-indigo-200' }}"
+                        <div class="p-5 sm:p-6 rounded-2xl bg-slate-50/70 border border-slate-200/80 hover:border-indigo-200 transition-all text-xs flex flex-col justify-between"
                              data-review-card="{{ $rev->id }}">
                             <div>
-                                @if($isTopHighlighted)
-                                    <div class="mb-3 flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-indigo-200/60">
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-600 text-white text-[10px] font-black uppercase tracking-wider shadow-xs">
-                                            <span>🔥</span>
-                                            <span>Top Highlighted Review &bull; Most Relevant</span>
-                                        </span>
-                                        <span class="text-[11px] font-bold text-indigo-600">
-                                            {{ $totalReactions + $repliesCount }} {{ Str::plural('interaction', $totalReactions + $repliesCount) }}
-                                        </span>
-                                    </div>
-                                @endif
-
                                 <div class="flex items-center justify-between gap-2 mb-3">
                                     <div class="flex items-center gap-2.5 min-w-0">
                                         <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-black flex items-center justify-center text-xs shrink-0">
@@ -517,6 +504,17 @@
                                 </div>
 
                                 <p class="text-slate-700 text-xs sm:text-sm leading-relaxed">{{ $rev->comment }}</p>
+
+                                @if(!empty($rev->image_urls))
+                                    <div class="flex flex-wrap gap-2.5 mt-3">
+                                        @foreach($rev->image_urls as $imgUrl)
+                                            <a href="{{ $imgUrl }}" target="_blank"
+                                               class="group relative w-20 h-20 rounded-xl overflow-hidden border border-slate-200 bg-white shadow-2xs hover:border-indigo-400 transition">
+                                                <img src="{{ $imgUrl }}" alt="Customer review photo" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
+                                            </a>
+                                        @endforeach
+                                    </div>
+                                @endif
                             </div>
 
                             <!-- FB-Style Engagement Summary & Action Bar -->

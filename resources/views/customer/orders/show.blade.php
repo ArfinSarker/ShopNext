@@ -318,9 +318,18 @@
                                                         </div>
                                                     </div>
                                                     <p class="text-xs text-slate-600 italic">"{{ $rev->comment }}"</p>
+                                                    @if(!empty($rev->image_urls))
+                                                        <div class="flex flex-wrap gap-2 mt-2">
+                                                            @foreach($rev->image_urls as $imgUrl)
+                                                                <a href="{{ $imgUrl }}" target="_blank" class="block w-14 h-14 rounded-lg overflow-hidden border border-slate-200 bg-white">
+                                                                    <img src="{{ $imgUrl }}" alt="Review photo" class="w-full h-full object-cover">
+                                                                </a>
+                                                            @endforeach
+                                                        </div>
+                                                    @endif
 
                                                     <!-- Inline Edit Form -->
-                                                    <form id="edit-review-form-{{ $rev->id }}" action="{{ route('customer.reviews.submit') }}" method="POST" class="hidden mt-3 pt-3 border-t border-slate-200/80">
+                                                    <form id="edit-review-form-{{ $rev->id }}" action="{{ route('customer.reviews.submit') }}" method="POST" enctype="multipart/form-data" class="hidden mt-3 pt-3 border-t border-slate-200/80">
                                                         @csrf
                                                         <input type="hidden" name="review_id" value="{{ $rev->id }}">
                                                         <input type="hidden" name="product_id" value="{{ $item->product_id }}">
@@ -334,6 +343,29 @@
                                                             </select>
                                                         </div>
                                                         <textarea name="comment" rows="2" required class="w-full text-xs p-2.5 rounded-xl border border-slate-200 outline-none focus:border-indigo-500 bg-white">{{ $rev->comment }}</textarea>
+                                                        @if(!empty($rev->images))
+                                                            <div class="mt-2">
+                                                                <span class="block text-[11px] font-bold text-slate-500 mb-1">Check photos to remove:</span>
+                                                                <div class="flex flex-wrap gap-2">
+                                                                    @foreach($rev->images as $idx => $rawPath)
+                                                                        @php $thumbUrl = $rev->image_urls[$idx] ?? ''; @endphp
+                                                                        @if($thumbUrl)
+                                                                            <label class="relative inline-flex flex-col items-center gap-1 p-1 rounded-lg border border-slate-200 bg-white cursor-pointer">
+                                                                                <img src="{{ $thumbUrl }}" class="w-12 h-12 rounded object-cover">
+                                                                                <span class="inline-flex items-center gap-1 text-[10px] text-rose-600 font-bold">
+                                                                                    <input type="checkbox" name="remove_images[]" value="{{ $rawPath }}" class="rounded text-rose-600">
+                                                                                    Remove
+                                                                                </span>
+                                                                            </label>
+                                                                        @endif
+                                                                    @endforeach
+                                                                </div>
+                                                            </div>
+                                                        @endif
+                                                        <div class="mt-2">
+                                                            <label class="block text-[11px] font-bold text-slate-500 mb-1">Add Photos (Optional, max 4 total)</label>
+                                                            <input type="file" name="images[]" multiple accept="image/*" class="block w-full text-[11px] text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
+                                                        </div>
                                                         <div class="flex items-center gap-2 mt-2">
                                                             <button type="submit" class="px-4 h-8 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs cursor-pointer">Save Changes</button>
                                                             <button type="button" onclick="document.getElementById('edit-review-form-{{ $rev->id }}').classList.add('hidden')" class="px-3 h-8 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs cursor-pointer">Cancel</button>
@@ -345,7 +377,7 @@
                                     @endif
 
                                     <!-- Add New / Additional Review Form -->
-                                    <form id="add-review-form-{{ $item->id }}" action="{{ route('customer.reviews.submit') }}" method="POST" class="{{ $itemReviews->isNotEmpty() ? 'hidden pt-2 border-t border-slate-100' : '' }}">
+                                    <form id="add-review-form-{{ $item->id }}" action="{{ route('customer.reviews.submit') }}" method="POST" enctype="multipart/form-data" class="{{ $itemReviews->isNotEmpty() ? 'hidden pt-2 border-t border-slate-100' : '' }}">
                                         @csrf
                                         <input type="hidden" name="product_id" value="{{ $item->product_id }}">
                                         <input type="hidden" name="order_id" value="{{ $order->id }}">
@@ -363,6 +395,10 @@
                                             </select>
                                         </div>
                                         <textarea name="comment" rows="2" required placeholder="Share your experience with this product..." class="w-full text-xs p-3 rounded-xl border border-slate-200 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition"></textarea>
+                                        <div class="mt-2">
+                                            <label class="block text-[11px] font-bold text-slate-500 mb-1">Upload Product Photos (Optional, up to 4 images)</label>
+                                            <input type="file" name="images[]" multiple accept="image/*" class="block w-full text-[11px] text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
+                                        </div>
                                         <button type="submit" class="mt-2.5 px-5 h-9 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-bold text-xs shadow-sm hover:shadow transition-all flex items-center gap-1.5 cursor-pointer">
                                             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4.5 12.75l6 6 9-13.5"/></svg>
                                             <span>Submit Review</span>
