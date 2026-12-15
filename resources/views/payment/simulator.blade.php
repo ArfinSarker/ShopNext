@@ -114,6 +114,46 @@
         border-top-color: #1e293b !important;
         color: #94a3b8 !important;
     }
+
+    .sslcz-btn-fail {
+        background-color: #fff1f2;
+        border: 1.5px solid #fecdd3;
+        color: #e11d48;
+    }
+    .sslcz-btn-fail:hover {
+        background-color: #ffe4e6;
+        border-color: #fda4af;
+    }
+    .sslcz-btn-cancel {
+        background-color: #f8fafc;
+        border: 1.5px solid #e2e8f0;
+        color: #475569;
+    }
+    .sslcz-btn-cancel:hover {
+        background-color: #f1f5f9;
+        color: #0f172a;
+    }
+
+    html.dark .sslcz-btn-fail {
+        background-color: rgba(244, 63, 94, 0.12) !important;
+        border-color: rgba(244, 63, 94, 0.35) !important;
+        color: #fda4af !important;
+    }
+    html.dark .sslcz-btn-fail:hover {
+        background-color: rgba(244, 63, 94, 0.22) !important;
+        border-color: rgba(244, 63, 94, 0.55) !important;
+        color: #ffffff !important;
+    }
+    html.dark .sslcz-btn-cancel {
+        background-color: #111a2e !important;
+        border-color: #253352 !important;
+        color: #cbd5e1 !important;
+    }
+    html.dark .sslcz-btn-cancel:hover {
+        background-color: #17233d !important;
+        border-color: #3b4f7a !important;
+        color: #ffffff !important;
+    }
 </style>
 
 <div class="max-w-xl mx-auto px-4 py-8 sm:py-12">
@@ -424,13 +464,20 @@
             </div>
 
             <!-- Secondary Sandbox Controls (Fail / Cancel) -->
-            <div class="mt-6 pt-4 border-t border-slate-200 flex items-center justify-between text-xs">
-                <button type="button" onclick="simulateFailure()" class="text-rose-500 hover:text-rose-400 font-bold hover:underline cursor-pointer">
-                    Simulate Failed Payment
+            <div class="mt-6 pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <button type="button" onclick="simulateFailure()"
+                        class="sslcz-btn-fail inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-extrabold transition cursor-pointer">
+                    <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+                    </svg>
+                    <span>Simulate Failed Payment</span>
                 </button>
                 <a href="{{ route('payment.sslcommerz.cancel', ['tran_id' => $payment->transaction_id]) }}"
-                   class="text-slate-500 hover:text-slate-300 font-bold">
-                    Cancel &amp; Return
+                   class="sslcz-btn-cancel inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-extrabold transition">
+                    <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
+                    </svg>
+                    <span>Cancel &amp; Return</span>
                 </a>
             </div>
         </div>
