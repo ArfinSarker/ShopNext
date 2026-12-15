@@ -152,13 +152,17 @@
                     <!-- Notification Dropdown -->
                     <div id="notifDropdown"
                          class="hidden absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden z-50">
-                        <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+                        <div class="px-4 py-3 border-b border-slate-200/80 flex items-center justify-between gap-2">
                             <span class="text-xs font-black text-slate-900 uppercase tracking-wider">Notifications</span>
-                            <button type="button" onclick="markAllNotifsRead()" class="text-[11px] font-bold text-indigo-600 hover:underline cursor-pointer">
-                                Mark all as read
+                            <button type="button" onclick="markAllNotifsRead()"
+                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-600 border border-indigo-200 text-[11px] font-extrabold transition cursor-pointer">
+                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                                </svg>
+                                <span>Mark all as read</span>
                             </button>
                         </div>
-                        <div id="notifListContainer" class="max-h-80 overflow-y-auto divide-y divide-slate-100">
+                        <div id="notifListContainer" class="max-h-80 overflow-y-auto">
                             <div class="p-6 text-center text-xs text-slate-400">Loading notifications...</div>
                         </div>
                     </div>
@@ -262,15 +266,22 @@
             }
 
             container.innerHTML = '';
-            data.notifications.forEach(function (n) {
+            data.notifications.forEach(function (n, idx) {
                 const isUnread = !n.read_at;
-                const item = document.createElement('button');
-                item.type = 'button';
-                item.className = 'w-full text-left px-4 py-3 hover:bg-slate-50 transition flex items-start gap-3 cursor-pointer ' + (isUnread ? 'bg-indigo-50/40' : '');
-                item.onclick = function () { openNotification(n.id, n.data && n.data.url ? n.data.url : '/'); };
+                const row = document.createElement('div');
+                row.className = 'w-full px-4 py-3.5 hover:bg-slate-50 transition flex items-start justify-between gap-2.5 ' + (isUnread ? 'bg-indigo-50/40' : '');
+                if (idx < data.notifications.length - 1) {
+                    row.style.borderBottom = '1px solid rgba(148, 163, 184, 0.22)';
+                }
+                row.setAttribute('data-notif-id', n.id);
+
+                const mainBtn = document.createElement('button');
+                mainBtn.type = 'button';
+                mainBtn.className = 'flex-1 text-left flex items-start gap-2.5 min-w-0 cursor-pointer';
+                mainBtn.onclick = function () { openNotification(n.id, n.data && n.data.url ? n.data.url : '/'); };
 
                 const dot = document.createElement('span');
-                dot.className = 'w-2 h-2 rounded-full mt-1.5 shrink-0 ' + (isUnread ? 'bg-indigo-600' : 'bg-transparent');
+                dot.className = 'w-2 h-2 rounded-full mt-1.5 shrink-0 ' + (isUnread ? 'bg-indigo-600' : 'bg-slate-300/60');
 
                 const body = document.createElement('div');
                 body.className = 'min-w-0 flex-1';
@@ -279,17 +290,25 @@
                 msg.className = 'text-xs font-bold text-slate-800 leading-snug';
                 msg.textContent = (n.data && n.data.message) ? n.data.message : 'New notification';
 
-                const excerpt = document.createElement('div');
-                excerpt.className = 'text-[11px] text-slate-500 mt-0.5 truncate';
-                excerpt.textContent = (n.data && n.data.reply_excerpt) ? ('"' + n.data.reply_excerpt + '"') : '';
-
                 const time = document.createElement('div');
                 time.className = 'text-[10px] text-slate-400 font-medium mt-1';
                 time.textContent = n.created_at_human || '';
 
-                body.append(msg, excerpt, time);
-                item.append(dot, body);
-                container.appendChild(item);
+                body.append(msg, time);
+                mainBtn.append(dot, body);
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.title = 'Delete notification';
+                delBtn.className = 'w-7 h-7 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 flex items-center justify-center shrink-0 transition cursor-pointer';
+                delBtn.innerHTML = '<svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>';
+                delBtn.onclick = function (e) {
+                    e.stopPropagation();
+                    deleteNotification(n.id, row);
+                };
+
+                row.append(mainBtn, delBtn);
+                container.appendChild(row);
             });
             notifLoaded = true;
         } catch (err) {
@@ -326,6 +345,28 @@
             });
             updateNotifBadge(0);
             fetchNotifications();
+        } catch (err) {}
+    }
+
+    async function deleteNotification(id, rowEl) {
+        try {
+            const res = await fetch('/notifications/' + encodeURIComponent(id), {
+                method: 'DELETE',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+            const data = await res.json();
+            if (res.ok && data.success) {
+                if (rowEl) rowEl.remove();
+                updateNotifBadge(data.unread_count || 0);
+                const container = document.getElementById('notifListContainer');
+                if (container && container.children.length === 0) {
+                    container.innerHTML = '<div class="p-6 text-center text-xs text-slate-400 font-medium">No notifications yet.</div>';
+                }
+            }
         } catch (err) {}
     }
 

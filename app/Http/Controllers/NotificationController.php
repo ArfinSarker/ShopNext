@@ -70,4 +70,22 @@ class NotificationController extends Controller
 
         return back()->with('success', 'All notifications marked as read.');
     }
+
+    /**
+     * Delete a single notification owned by the authenticated user.
+     */
+    public function destroy(Request $request, string $id)
+    {
+        $notification = Auth::user()->notifications()->where('id', $id)->firstOrFail();
+        $notification->delete();
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'unread_count' => Auth::user()->unreadNotifications()->count(),
+            ]);
+        }
+
+        return back()->with('success', 'Notification deleted.');
+    }
 }
