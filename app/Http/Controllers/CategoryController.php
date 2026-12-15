@@ -11,7 +11,10 @@ class CategoryController extends Controller
 {
     public function index()
     {
-        $categories = Category::withCount('products')->latest()->paginate(15);
+        $categories = Category::withCount('products')
+            ->orderByDesc('products_count')
+            ->orderBy('id')
+            ->paginate(12);
         return view('categories.index', compact('categories'));
     }
 
@@ -21,6 +24,7 @@ class CategoryController extends Controller
             'name' => 'required|string|max:100|unique:categories,name',
             'description' => 'nullable|string|max:500',
             'icon' => 'nullable|string|max:50',
+            'color' => 'nullable|string|max:20',
             'image_url' => 'nullable|url|max:255',
         ]);
 
@@ -28,7 +32,8 @@ class CategoryController extends Controller
             'name' => $request->name,
             'slug' => Str::slug($request->name),
             'description' => $request->description,
-            'icon' => $request->icon ?? '📦',
+            'icon' => $request->icon ?: 'fa-tag',
+            'color' => $request->color ?: '#4F46E5',
             'image_url' => $request->image_url,
             'created_by' => Auth::id(),
             'is_active' => true,
@@ -43,6 +48,7 @@ class CategoryController extends Controller
             'name' => 'required|string|max:100|unique:categories,name,' . $category->id,
             'description' => 'nullable|string|max:500',
             'icon' => 'nullable|string|max:50',
+            'color' => 'nullable|string|max:20',
             'image_url' => 'nullable|url|max:255',
         ]);
 
@@ -50,7 +56,8 @@ class CategoryController extends Controller
             'name' => $request->name,
             'slug' => Str::slug($request->name),
             'description' => $request->description,
-            'icon' => $request->icon,
+            'icon' => $request->icon ?: $category->icon,
+            'color' => $request->color ?: $category->color,
             'image_url' => $request->image_url,
         ]);
 

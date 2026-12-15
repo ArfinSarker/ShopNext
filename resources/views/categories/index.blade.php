@@ -10,140 +10,113 @@
         @include('partials.seller-nav')
     @endif
 
-    <!-- Flash Notifications -->
-    @if(session('success'))
-        <div class="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-bold flex items-center justify-between shadow-2xs animate-in fade-in duration-200">
-            <div class="flex items-center gap-2.5">
-                <span class="w-7 h-7 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-xs shrink-0">✓</span>
-                <span>{{ session('success') }}</span>
-            </div>
-            <button type="button" onclick="this.parentElement.remove()" class="text-emerald-500 hover:text-emerald-800 text-lg font-bold cursor-pointer">&times;</button>
-        </div>
-    @endif
-
-    @if(session('error'))
-        <div class="mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm font-bold flex items-center justify-between shadow-2xs animate-in fade-in duration-200">
-            <div class="flex items-center gap-2.5">
-                <span class="w-7 h-7 rounded-xl bg-rose-600 text-white flex items-center justify-center text-xs shrink-0">&times;</span>
-                <span>{{ session('error') }}</span>
-            </div>
-            <button type="button" onclick="this.parentElement.remove()" class="text-rose-500 hover:text-rose-800 text-lg font-bold cursor-pointer">&times;</button>
-        </div>
-    @endif
-
-    <!-- Modern Hero Header (Dark Slate / Indigo Gradient) -->
-    <div class="rounded-3xl p-6 sm:p-8 text-white shadow-xl bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 border border-slate-800 mb-8 relative overflow-hidden">
-        <div class="absolute -right-16 -top-16 w-80 h-80 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+    <!-- Modern Sleek Categories Hero Header -->
+    @php
+        $totalCatsCount = method_exists($categories, 'total') ? $categories->total() : count($categories);
+        $totalCatItems = \App\Models\Product::count();
+        $activePopulatedCats = \App\Models\Category::has('products')->count();
+    @endphp
+    <div class="rounded-3xl p-5 sm:p-7 text-white shadow-xl bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 border border-slate-800/90 mb-8 relative overflow-hidden">
+        <div class="absolute -right-20 -top-20 w-72 h-72 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -left-20 -bottom-20 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
         <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <div>
-                <div class="flex flex-wrap items-center gap-2 mb-2.5">
-                    <span class="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-indigo-950/80 text-indigo-300 border border-indigo-700/50">
+            <div class="min-w-0 space-y-2.5">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
                         Product Taxonomy &amp; Departments
                     </span>
-                    <span class="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-emerald-950/80 text-emerald-300 border border-emerald-700/50">
-                        {{ $categories->total() ?? count($categories) }} Active Categories
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span>{{ $totalCatsCount }} Active Categories</span>
                     </span>
                 </div>
-                <h1 class="text-2xl sm:text-4xl font-black font-display tracking-tight text-white">
+
+                <h1 class="text-xl sm:text-3xl font-black font-display tracking-tight text-white">
                     Explore Product Categories
                 </h1>
-                <p class="text-xs sm:text-sm font-medium text-slate-300 mt-2 max-w-2xl leading-relaxed">
-                    Organize and discover authentic retail merchandise by department. Filter through flagship smartphones, studio audio, precision laptops, apparel, and home essentials.
-                </p>
+
+                <div class="flex flex-wrap items-center gap-2 pt-0.5">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-200">
+                        <svg class="w-3.5 h-3.5 text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z"/></svg>
+                        <span>Curated Departments</span>
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-200">
+                        <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/></svg>
+                        <span>Instant Catalog Filter</span>
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-200">
+                        <svg class="w-3.5 h-3.5 text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"/></svg>
+                        <span>Live Item Counts</span>
+                    </span>
+                </div>
             </div>
 
-            <div class="flex flex-wrap items-center gap-3 shrink-0">
-                @auth
-                    @if(auth()->user()->isSeller() || auth()->user()->isAdmin())
-                        <button type="button" onclick="openAddCategoryModal()" class="h-11 px-5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-emerald-600/20 transition-all flex items-center gap-2 active:scale-[0.98] cursor-pointer">
-                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                            </svg>
-                            <span>Add New Category</span>
-                        </button>
-                    @endif
-                @endauth
+            <!-- Right Quick-Stats & Actions -->
+            <div class="flex flex-col sm:items-end gap-3 shrink-0 pt-3 lg:pt-0 border-t lg:border-t-0 border-white/10">
+                <div class="grid grid-cols-3 gap-2.5 w-full sm:w-auto">
+                    <div class="px-3.5 py-2.5 rounded-2xl bg-white/5 border border-white/10 text-center min-w-[90px]">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Depts</span>
+                        <span class="text-lg sm:text-xl font-black font-display text-white">{{ $totalCatsCount }}</span>
+                    </div>
+                    <div class="px-3.5 py-2.5 rounded-2xl bg-white/5 border border-white/10 text-center min-w-[90px]">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Products</span>
+                        <span class="text-lg sm:text-xl font-black font-display text-indigo-300">{{ $totalCatItems }}</span>
+                    </div>
+                    <div class="px-3.5 py-2.5 rounded-2xl bg-white/5 border border-white/10 text-center min-w-[90px]">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Populated</span>
+                        <span class="text-lg sm:text-xl font-black font-display text-emerald-300">{{ $activePopulatedCats }}</span>
+                    </div>
+                </div>
 
-                <a href="{{ route('products.index') }}" class="h-11 px-5 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs sm:text-sm border border-white/10 transition-all flex items-center gap-2 shadow-2xs">
-                    <span>Browse All Products</span>
-                    <svg class="w-4 h-4 text-slate-300" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-                    </svg>
-                </a>
+                <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
+                    @auth
+                        @if(auth()->user()->isSeller() || auth()->user()->isAdmin())
+                            <button type="button" onclick="openAddCategoryModal()" class="h-9 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-sm transition-all flex items-center gap-1.5 cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                                </svg>
+                                <span>Add Category</span>
+                            </button>
+                        @endif
+                    @endauth
+
+                    <a href="{{ route('products.index') }}" class="h-9 px-4 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs border border-white/10 transition-all flex items-center gap-1.5 group">
+                        <span>Browse Products</span>
+                        <svg class="w-3.5 h-3.5 text-slate-300 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                        </svg>
+                    </a>
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- Category Cards Grid -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+    <!-- Category Cards Grid (100% Database-Driven Icons, Colors & Metadata) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
         @foreach($categories as $category)
             @php
-                // Distinct thematic styling based on category slug or id
-                $slug = $category->slug ?? Str::slug($category->name);
-                $theme = match(true) {
-                    str_contains($slug, 'smart') || str_contains($slug, 'gadget') || str_contains($slug, 'phone') => [
-                        'bg' => 'from-indigo-500/10 to-purple-500/10',
-                        'border' => 'border-indigo-100',
-                        'iconBg' => 'bg-indigo-50 border-indigo-200/80 text-indigo-700',
-                        'accent' => 'text-indigo-600',
-                        'badge' => 'bg-indigo-50 text-indigo-700 border-indigo-200',
-                    ],
-                    str_contains($slug, 'laptop') || str_contains($slug, 'computer') => [
-                        'bg' => 'from-blue-500/10 to-cyan-500/10',
-                        'border' => 'border-blue-100',
-                        'iconBg' => 'bg-blue-50 border-blue-200/80 text-blue-700',
-                        'accent' => 'text-blue-600',
-                        'badge' => 'bg-blue-50 text-blue-700 border-blue-200',
-                    ],
-                    str_contains($slug, 'audio') || str_contains($slug, 'headphone') || str_contains($slug, 'sound') => [
-                        'bg' => 'from-amber-500/10 to-orange-500/10',
-                        'border' => 'border-amber-100',
-                        'iconBg' => 'bg-amber-50 border-amber-200/80 text-amber-700',
-                        'accent' => 'text-amber-600',
-                        'badge' => 'bg-amber-50 text-amber-700 border-amber-200',
-                    ],
-                    str_contains($slug, 'fashion') || str_contains($slug, 'apparel') || str_contains($slug, 'cloth') => [
-                        'bg' => 'from-rose-500/10 to-pink-500/10',
-                        'border' => 'border-rose-100',
-                        'iconBg' => 'bg-rose-50 border-rose-200/80 text-rose-700',
-                        'accent' => 'text-rose-600',
-                        'badge' => 'bg-rose-50 text-rose-700 border-rose-200',
-                    ],
-                    str_contains($slug, 'home') || str_contains($slug, 'living') => [
-                        'bg' => 'from-emerald-500/10 to-teal-500/10',
-                        'border' => 'border-emerald-100',
-                        'iconBg' => 'bg-emerald-50 border-emerald-200/80 text-emerald-700',
-                        'accent' => 'text-emerald-600',
-                        'badge' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                    ],
-                    str_contains($slug, 'game') || str_contains($slug, 'console') => [
-                        'bg' => 'from-purple-500/10 to-fuchsia-500/10',
-                        'border' => 'border-purple-100',
-                        'iconBg' => 'bg-purple-50 border-purple-200/80 text-purple-700',
-                        'accent' => 'text-purple-600',
-                        'badge' => 'bg-purple-50 text-purple-700 border-purple-200',
-                    ],
-                    default => [
-                        'bg' => 'from-slate-500/10 to-indigo-500/10',
-                        'border' => 'border-slate-200',
-                        'iconBg' => 'bg-slate-50 border-slate-200 text-slate-700',
-                        'accent' => 'text-indigo-600',
-                        'badge' => 'bg-slate-100 text-slate-700 border-slate-200',
-                    ],
-                };
+                $catColor = $category->color ?: '#4F46E5';
+                $catIcon = $category->icon ?: 'fa-tag';
+                $isFaIcon = str_starts_with($catIcon, 'fa-');
             @endphp
 
-            <div class="relative bg-white rounded-3xl border border-slate-200/90 hover:border-indigo-400 overflow-hidden shadow-2xs hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 p-6 flex flex-col justify-between group">
-                <!-- Top Header: Icon & Product Count Badge -->
+            <div class="relative bg-white rounded-3xl border border-slate-200/90 hover:border-slate-300 overflow-hidden shadow-2xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 p-5 sm:p-6 flex flex-col justify-between group" style="border-top: 3px solid {{ $catColor }};">
+                <!-- Top Header: DB Icon & Product Count Badge -->
                 <div>
-                    <div class="flex items-center justify-between mb-5">
-                        <div class="w-14 h-14 rounded-2xl {{ $theme['iconBg'] }} border flex items-center justify-center text-3xl shadow-xs group-hover:scale-110 transition-transform duration-300 select-none">
-                            {{ $category->icon ?: '📦' }}
+                    <div class="flex items-center justify-between gap-2 mb-4">
+                        <div class="w-12 h-12 rounded-2xl border flex items-center justify-center text-xl shadow-xs group-hover:scale-110 transition-transform duration-300 shrink-0"
+                             style="background-color: {{ $catColor }}15; border-color: {{ $catColor }}35; color: {{ $catColor }};">
+                            @if($isFaIcon)
+                                <i class="fa-solid {{ $catIcon }}"></i>
+                            @else
+                                <span>{{ $catIcon }}</span>
+                            @endif
                         </div>
 
-                        <span class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold border {{ $theme['badge'] }} flex items-center gap-1.5 shadow-2xs">
-                            <span class="w-1.5 h-1.5 rounded-full bg-current opacity-80"></span>
+                        <span class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold border flex items-center gap-1.5 shadow-2xs whitespace-nowrap"
+                              style="background-color: {{ $catColor }}12; border-color: {{ $catColor }}30; color: {{ $catColor }};">
+                            <span class="w-1.5 h-1.5 rounded-full" style="background-color: {{ $catColor }};"></span>
                             <span>{{ $category->products_count }} {{ Str::plural('Item', $category->products_count) }}</span>
                         </span>
                     </div>
@@ -175,7 +148,7 @@
                         @if(auth()->user()->isSeller() || auth()->user()->isAdmin())
                             <div class="flex items-center gap-1">
                                 <button type="button" 
-                                        onclick="openEditCategoryModal({{ $category->id }}, '{{ addslashes($category->name) }}', '{{ addslashes($category->icon ?? '📦') }}', '{{ addslashes($category->description ?? '') }}')"
+                                        onclick="openEditCategoryModal({{ $category->id }}, '{{ addslashes($category->name) }}', '{{ addslashes($category->icon ?? 'fa-tag') }}', '{{ addslashes($category->color ?? '#4F46E5') }}', '{{ addslashes($category->description ?? '') }}')"
                                         class="h-8 px-2.5 rounded-lg bg-slate-50 hover:bg-indigo-50 text-slate-600 hover:text-indigo-600 text-xs font-bold border border-slate-200/80 transition cursor-pointer" 
                                         title="Edit Category">
                                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/></svg>
@@ -185,8 +158,8 @@
                                     <form action="{{ route('seller.categories.destroy', $category) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete category \'{{ $category->name }}\'?');" class="inline m-0">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="h-8 w-8 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold border border-rose-200 flex items-center justify-center transition cursor-pointer" title="Delete Empty Category">
-                                            &times;
+                                        <button type="submit" class="h-8 w-8 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 flex items-center justify-center transition cursor-pointer" title="Delete Empty Category">
+                                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
                                         </button>
                                     </form>
                                 @endif
@@ -225,18 +198,24 @@
                         <input type="text" name="name" id="addCategoryNameInput" required placeholder="e.g. Smart Watches & Wearables" class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-semibold outline-none focus:bg-white focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20">
                     </div>
 
-                    <div>
-                        <label class="block mb-1.5">Emoji Icon</label>
-                        <input type="text" name="icon" id="addCategoryIconInput" value="📦" placeholder="e.g. 📱, 🎧, ⌚" class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-semibold outline-none focus:bg-white focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20">
-                        <!-- Quick Emoji Presets -->
-                        <div class="flex flex-wrap items-center gap-1.5 mt-2">
-                            <span class="text-[10px] text-slate-400 font-semibold mr-1">Quick Presets:</span>
-                            @foreach(['📱', '💻', '🎧', '👕', '🏠', '🎮', '⌚', '📷', '⚡', '👟', '🎒', '📦'] as $preset)
-                                <button type="button" onclick="document.getElementById('addCategoryIconInput').value='{{ $preset }}'" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-indigo-100 border border-slate-200 text-xs flex items-center justify-center transition cursor-pointer">
-                                    {{ $preset }}
-                                </button>
-                            @endforeach
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="sm:col-span-2">
+                            <label class="block mb-1.5">FontAwesome Icon Class</label>
+                            <input type="text" name="icon" id="addCategoryIconInput" value="fa-tag" placeholder="e.g. fa-laptop, fa-shirt" class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-mono font-semibold outline-none focus:bg-white focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20">
                         </div>
+                        <div>
+                            <label class="block mb-1.5">Theme Color</label>
+                            <input type="color" name="color" id="addCategoryColorInput" value="#4F46E5" class="w-full h-[42px] p-1 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer">
+                        </div>
+                    </div>
+                    <!-- Quick Icon Presets -->
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-[10px] text-slate-400 font-semibold mr-1">Icons:</span>
+                        @foreach(['fa-laptop', 'fa-shirt', 'fa-basket-shopping', 'fa-couch', 'fa-utensils', 'fa-dumbbell', 'fa-book-open', 'fa-gem', 'fa-gamepad', 'fa-gift'] as $preset)
+                            <button type="button" onclick="document.getElementById('addCategoryIconInput').value='{{ $preset }}'" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-indigo-100 border border-slate-200 text-xs text-slate-700 flex items-center justify-center transition cursor-pointer" title="{{ $preset }}">
+                                <i class="fa-solid {{ $preset }}"></i>
+                            </button>
+                        @endforeach
                     </div>
 
                     <div>
@@ -280,18 +259,24 @@
                         <input type="text" name="name" id="editCategoryNameInput" required class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-semibold outline-none focus:bg-white focus:border-purple-600 focus:ring-2 focus:ring-purple-600/20">
                     </div>
 
-                    <div>
-                        <label class="block mb-1.5">Emoji Icon</label>
-                        <input type="text" name="icon" id="editCategoryIconInput" class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-semibold outline-none focus:bg-white focus:border-purple-600 focus:ring-2 focus:ring-purple-600/20">
-                        <!-- Quick Emoji Presets -->
-                        <div class="flex flex-wrap items-center gap-1.5 mt-2">
-                            <span class="text-[10px] text-slate-400 font-semibold mr-1">Quick Presets:</span>
-                            @foreach(['📱', '💻', '🎧', '👕', '🏠', '🎮', '⌚', '📷', '⚡', '👟', '🎒', '📦'] as $preset)
-                                <button type="button" onclick="document.getElementById('editCategoryIconInput').value='{{ $preset }}'" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-purple-100 border border-slate-200 text-xs flex items-center justify-center transition cursor-pointer">
-                                    {{ $preset }}
-                                </button>
-                            @endforeach
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="sm:col-span-2">
+                            <label class="block mb-1.5">FontAwesome Icon Class</label>
+                            <input type="text" name="icon" id="editCategoryIconInput" class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-mono font-semibold outline-none focus:bg-white focus:border-purple-600 focus:ring-2 focus:ring-purple-600/20">
                         </div>
+                        <div>
+                            <label class="block mb-1.5">Theme Color</label>
+                            <input type="color" name="color" id="editCategoryColorInput" value="#4F46E5" class="w-full h-[42px] p-1 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer">
+                        </div>
+                    </div>
+                    <!-- Quick Icon Presets -->
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-[10px] text-slate-400 font-semibold mr-1">Icons:</span>
+                        @foreach(['fa-laptop', 'fa-shirt', 'fa-basket-shopping', 'fa-couch', 'fa-utensils', 'fa-dumbbell', 'fa-book-open', 'fa-gem', 'fa-gamepad', 'fa-gift'] as $preset)
+                            <button type="button" onclick="document.getElementById('editCategoryIconInput').value='{{ $preset }}'" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-purple-100 border border-slate-200 text-xs text-slate-700 flex items-center justify-center transition cursor-pointer" title="{{ $preset }}">
+                                <i class="fa-solid {{ $preset }}"></i>
+                            </button>
+                        @endforeach
                     </div>
 
                     <div>
@@ -324,11 +309,12 @@
         document.getElementById('addCategoryModal').classList.add('hidden');
     }
 
-    function openEditCategoryModal(id, name, icon, desc) {
+    function openEditCategoryModal(id, name, icon, color, desc) {
         const form = document.getElementById('editCategoryForm');
         form.action = `/seller/categories/${id}`;
         document.getElementById('editCategoryNameInput').value = name;
-        document.getElementById('editCategoryIconInput').value = icon;
+        document.getElementById('editCategoryIconInput').value = icon || 'fa-tag';
+        document.getElementById('editCategoryColorInput').value = color || '#4F46E5';
         document.getElementById('editCategoryDescInput').value = desc;
         document.getElementById('editCategoryModal').classList.remove('hidden');
         setTimeout(() => document.getElementById('editCategoryNameInput').focus(), 50);

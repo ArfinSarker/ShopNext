@@ -17,6 +17,7 @@ class Category extends Model
         'slug',
         'description',
         'icon',
+        'color',
         'image_url',
         'is_active',
         'created_by',
