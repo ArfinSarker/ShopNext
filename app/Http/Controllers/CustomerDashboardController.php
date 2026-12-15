@@ -240,6 +240,7 @@ class CustomerDashboardController extends Controller
     public function submitReview(Request $request)
     {
         $request->validate([
+            'review_id' => 'nullable|integer|exists:reviews,id',
             'product_id' => 'required|exists:products,id',
             'order_id' => 'required|exists:orders,id',
             'rating' => 'required|integer|min:1|max:5',
@@ -256,18 +257,30 @@ class CustomerDashboardController extends Controller
             return back()->with('error', 'You can only review products that were delivered in this order.');
         }
 
-        Review::updateOrCreate(
-            [
-                'product_id' => $request->product_id,
-                'user_id' => Auth::id(),
-                'order_id' => $order->id,
-            ],
-            [
+        if ($request->filled('review_id')) {
+            $review = Review::where('id', $request->review_id)
+                ->where('user_id', Auth::id())
+                ->where('order_id', $order->id)
+                ->where('product_id', $request->product_id)
+                ->firstOrFail();
+
+            $review->update([
                 'rating' => $request->rating,
                 'comment' => $request->comment,
                 'is_approved' => true,
-            ]
-        );
+            ]);
+
+            return back()->with('success', 'Your review has been updated successfully.');
+        }
+
+        Review::create([
+            'product_id' => $request->product_id,
+            'user_id' => Auth::id(),
+            'order_id' => $order->id,
+            'rating' => $request->rating,
+            'comment' => $request->comment,
+            'is_approved' => true,
+        ]);
 
         return back()->with('success', 'Thank you! Your rating and review have been submitted successfully.');
     }

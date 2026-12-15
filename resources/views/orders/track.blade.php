@@ -3,7 +3,11 @@
 @section('title', 'Track Order Status - ShopNext')
 
 @section('content')
-<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+<div class="w-full">
+    @if(auth()->check() && auth()->user()->isCustomer())
+        <!-- Unified Buyer Navigation Hub -->
+        @include('partials.customer-nav')
+    @endif
 
     <!-- Hero Header -->
     <div class="text-center max-w-2xl mx-auto mb-8">

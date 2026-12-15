@@ -126,12 +126,20 @@ class CartController extends Controller
         $product = $cartItem->product;
         if (!$product) {
             $cartItem->delete();
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'removed' => true, 'message' => 'Product no longer exists.'], 404);
+            }
             return back()->with('error', 'Product no longer exists.');
         }
 
+        $removed = false;
         if ($request->action === 'increase') {
             if ($cartItem->quantity + 1 > $product->stock) {
-                return back()->with('error', "Cannot add more. Only {$product->stock} items available in stock.");
+                $msg = "Cannot add more. Only {$product->stock} items available in stock.";
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => $msg], 422);
+                }
+                return back()->with('error', $msg);
             }
             $cartItem->increment('quantity');
         } elseif ($request->action === 'decrease') {
@@ -139,8 +147,32 @@ class CartController extends Controller
                 $cartItem->decrement('quantity');
             } else {
                 $cartItem->delete();
-                return back()->with('success', 'Item removed from cart.');
+                $removed = true;
             }
+        }
+
+        if ($request->expectsJson()) {
+            $cartItems = $this->getCartItems($request);
+            $subtotal = $cartItems->sum(fn ($item) => $item->quantity * ($item->product ? (float) $item->product->price : 0));
+            $deliveryCharge = $cartItems->isNotEmpty() ? 60.00 : 0.00;
+            $total = $subtotal + $deliveryCharge;
+            $cartCount = (int) $cartItems->sum('quantity');
+
+            return response()->json([
+                'success' => true,
+                'removed' => $removed,
+                'quantity' => $removed ? 0 : (int) $cartItem->fresh()->quantity,
+                'stock' => (int) $product->stock,
+                'item_subtotal' => $removed ? '0.00' : number_format($cartItem->fresh()->quantity * (float) $product->price, 2),
+                'subtotal' => number_format($subtotal, 2),
+                'delivery_charge' => number_format($deliveryCharge, 2),
+                'total' => number_format($total, 2),
+                'cart_count' => $cartCount,
+            ]);
+        }
+
+        if ($removed) {
+            return back()->with('success', 'Item removed from cart.');
         }
 
         return back()->with('success', 'Cart updated successfully.');

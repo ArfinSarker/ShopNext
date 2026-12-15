@@ -3,45 +3,10 @@
 @section('title', 'Order #' . $order->order_number . ' - ShopNext')
 
 @section('content')
-<div class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+<div class="w-full">
 
-    <!-- Top Navigation Hub (Synchronized with Customer Dashboard) -->
-    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-6 sm:mb-8 bg-white/80 backdrop-blur-md p-2 rounded-2xl border border-slate-200/80 shadow-2xs">
-        <a href="{{ route('customer.dashboard') }}" class="h-10 px-4 rounded-xl text-xs font-bold text-slate-600 hover:text-indigo-600 hover:bg-slate-100/80 transition-all duration-200 flex items-center gap-2 group">
-            <svg class="w-4 h-4 text-slate-400 group-hover:text-indigo-600 transition-colors" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25a2.25 2.25 0 0113.5 18v-2.25z" />
-            </svg>
-            <span>Overview</span>
-        </a>
-
-        <a href="{{ route('customer.orders') }}" class="h-10 px-4 rounded-xl text-xs font-extrabold bg-indigo-50 text-indigo-700 border-2 border-indigo-400 shadow-xs flex items-center gap-2">
-            <svg class="w-4 h-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
-            </svg>
-            <span>My Orders {{ isset($counts['all']) ? '(' . $counts['all'] . ')' : '' }}</span>
-        </a>
-
-        <a href="{{ route('cart.index') }}" class="h-10 px-4 rounded-xl text-xs font-bold text-slate-600 hover:text-indigo-600 hover:bg-slate-100/80 transition-all duration-200 flex items-center gap-2 group">
-            <svg class="w-4 h-4 text-slate-400 group-hover:text-indigo-600 transition-colors" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.148a.75.75 0 00-.718-.977H5.25m2.25 8.125l-1.05-5.25m0 0l-.383-1.437M7.5 14.25L5.106 5.25m0 0H3.75M16.5 19.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zm-7.5 0a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" />
-            </svg>
-            <span>Shopping Cart {{ isset($counts['cart']) ? '(' . $counts['cart'] . ')' : '' }}</span>
-        </a>
-
-        <a href="{{ route('customer.reviews') }}" class="h-10 px-4 rounded-xl text-xs font-bold text-slate-600 hover:text-indigo-600 hover:bg-slate-100/80 transition-all duration-200 flex items-center gap-2 group">
-            <svg class="w-4 h-4 text-slate-400 group-hover:text-indigo-600 transition-colors" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
-            </svg>
-            <span>My Product Reviews {{ isset($counts['reviews']) ? '(' . $counts['reviews'] . ')' : '' }}</span>
-        </a>
-
-        <a href="{{ route('customer.profile') }}" class="h-10 px-4 rounded-xl text-xs font-bold text-slate-600 hover:text-indigo-600 hover:bg-slate-100/80 transition-all duration-200 flex items-center gap-2 group">
-            <svg class="w-4 h-4 text-slate-400 group-hover:text-indigo-600 transition-colors" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
-            </svg>
-            <span>Profile &amp; Settings</span>
-        </a>
-    </div>
+    <!-- Unified Buyer Navigation Hub -->
+    @include('partials.customer-nav')
 
     <!-- Back Button & Breadcrumb -->
     <div class="flex items-center justify-between mb-4">
@@ -57,7 +22,10 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
             </svg>
-            <span>Track on Live Radar &rarr;</span>
+            <span>Track on Live Radar</span>
+            <svg class="w-3.5 h-3.5 text-indigo-500 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+            </svg>
         </a>
     </div>
 
@@ -306,48 +274,100 @@
                             <!-- Review & Rating Section for Delivered Orders -->
                             @if($order->order_status === 'delivered')
                                 @php
-                                    $existingReview = $order->reviews->where('product_id', $item->product_id)->first();
+                                    $itemReviews = $order->reviews->where('product_id', $item->product_id)->where('user_id', auth()->id());
                                 @endphp
-                                <div class="bg-white rounded-2xl p-4 mt-3 border border-slate-200/80 shadow-2xs">
-                                    @if($existingReview)
-                                        <div class="flex items-center justify-between text-xs mb-1">
-                                            <div class="font-extrabold text-slate-900 flex items-center gap-1.5">
+                                <div class="bg-white rounded-2xl p-4 mt-3 border border-slate-200/80 shadow-2xs space-y-3">
+                                    @if($itemReviews->isNotEmpty())
+                                        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                                            <div class="text-xs font-extrabold text-slate-900 flex items-center gap-1.5">
                                                 <svg class="w-4 h-4 text-emerald-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-                                                <span>Your Review for this item</span>
+                                                <span>Your Reviews for this item ({{ $itemReviews->count() }})</span>
                                             </div>
-                                            <div class="text-amber-500 font-bold flex items-center gap-0.5">
-                                                @for($i = 1; $i <= 5; $i++)
-                                                    <svg class="w-3.5 h-3.5 {{ $i <= $existingReview->rating ? 'text-amber-400 fill-current' : 'text-slate-200 fill-current' }}" viewBox="0 0 20 20">
-                                                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
-                                                    </svg>
-                                                @endfor
-                                                <span class="ml-1 text-slate-700">({{ $existingReview->rating }}/5)</span>
-                                            </div>
-                                        </div>
-                                        <p class="text-xs text-slate-600 italic">"{{ $existingReview->comment }}"</p>
-                                    @else
-                                        <form action="{{ route('customer.reviews.submit') }}" method="POST">
-                                            @csrf
-                                            <input type="hidden" name="product_id" value="{{ $item->product_id }}">
-                                            <input type="hidden" name="order_id" value="{{ $order->id }}">
-                                            <div class="text-xs font-extrabold text-slate-900 mb-2">Rate &amp; Review {{ $item->product_name }}</div>
-                                            <div class="flex items-center gap-2 mb-2">
-                                                <span class="text-xs text-slate-500 font-medium">Rating:</span>
-                                                <select name="rating" class="text-xs rounded-xl border border-slate-200 px-3 py-1.5 bg-white font-bold text-amber-600 focus:border-indigo-500 outline-none">
-                                                    <option value="5">★★★★★ (5 Stars - Excellent)</option>
-                                                    <option value="4">★★★★☆ (4 Stars - Very Good)</option>
-                                                    <option value="3">★★★☆☆ (3 Stars - Average)</option>
-                                                    <option value="2">★★☆☆☆ (2 Stars - Below Expectation)</option>
-                                                    <option value="1">★☆☆☆☆ (1 Star - Poor)</option>
-                                                </select>
-                                            </div>
-                                            <textarea name="comment" rows="2" required placeholder="Share your experience with this product..." class="w-full text-xs p-3 rounded-xl border border-slate-200 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition"></textarea>
-                                            <button type="submit" class="mt-2.5 px-5 h-9 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-bold text-xs shadow-sm hover:shadow transition-all flex items-center gap-1.5 cursor-pointer">
-                                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4.5 12.75l6 6 9-13.5"/></svg>
-                                                <span>Submit Review</span>
+                                            <button type="button"
+                                                    onclick="document.getElementById('add-review-form-{{ $item->id }}').classList.toggle('hidden')"
+                                                    class="px-3 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-[11px] border border-indigo-200 transition cursor-pointer">
+                                                + Add Another Review
                                             </button>
-                                        </form>
+                                        </div>
+
+                                        <div class="space-y-2.5">
+                                            @foreach($itemReviews as $rev)
+                                                <div class="p-3 rounded-xl bg-slate-50/80 border border-slate-200/70">
+                                                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                                                        <div class="text-amber-500 font-bold flex items-center gap-0.5 text-xs">
+                                                            @for($i = 1; $i <= 5; $i++)
+                                                                <svg class="w-3.5 h-3.5 {{ $i <= $rev->rating ? 'text-amber-400 fill-current' : 'text-slate-200 fill-current' }}" viewBox="0 0 20 20">
+                                                                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                                                                </svg>
+                                                            @endfor
+                                                            <span class="ml-1 text-slate-700">({{ $rev->rating }}/5)</span>
+                                                            <span class="ml-2 text-[10px] font-medium text-slate-400">{{ $rev->created_at->format('M d, Y') }}</span>
+                                                        </div>
+
+                                                        <div class="flex items-center gap-2 text-[11px]">
+                                                            <button type="button"
+                                                                    onclick="document.getElementById('edit-review-form-{{ $rev->id }}').classList.toggle('hidden')"
+                                                                    class="font-bold text-indigo-600 hover:text-indigo-800 cursor-pointer">
+                                                                Edit
+                                                            </button>
+                                                            <form action="{{ route('customer.reviews.delete', $rev) }}" method="POST" class="inline" onsubmit="return confirm('Delete this review?')">
+                                                                @csrf
+                                                                @method('DELETE')
+                                                                <button type="submit" class="font-bold text-rose-600 hover:text-rose-800 cursor-pointer">Delete</button>
+                                                            </form>
+                                                        </div>
+                                                    </div>
+                                                    <p class="text-xs text-slate-600 italic">"{{ $rev->comment }}"</p>
+
+                                                    <!-- Inline Edit Form -->
+                                                    <form id="edit-review-form-{{ $rev->id }}" action="{{ route('customer.reviews.submit') }}" method="POST" class="hidden mt-3 pt-3 border-t border-slate-200/80">
+                                                        @csrf
+                                                        <input type="hidden" name="review_id" value="{{ $rev->id }}">
+                                                        <input type="hidden" name="product_id" value="{{ $item->product_id }}">
+                                                        <input type="hidden" name="order_id" value="{{ $order->id }}">
+                                                        <div class="flex items-center gap-2 mb-2">
+                                                            <span class="text-xs text-slate-500 font-medium">Rating:</span>
+                                                            <select name="rating" class="text-xs rounded-xl border border-slate-200 px-3 py-1 bg-white font-bold text-amber-600 focus:border-indigo-500 outline-none">
+                                                                @for($r = 5; $r >= 1; $r--)
+                                                                    <option value="{{ $r }}" {{ $rev->rating == $r ? 'selected' : '' }}>{{ $r }} {{ $r === 1 ? 'Star' : 'Stars' }}</option>
+                                                                @endfor
+                                                            </select>
+                                                        </div>
+                                                        <textarea name="comment" rows="2" required class="w-full text-xs p-2.5 rounded-xl border border-slate-200 outline-none focus:border-indigo-500 bg-white">{{ $rev->comment }}</textarea>
+                                                        <div class="flex items-center gap-2 mt-2">
+                                                            <button type="submit" class="px-4 h-8 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs cursor-pointer">Save Changes</button>
+                                                            <button type="button" onclick="document.getElementById('edit-review-form-{{ $rev->id }}').classList.add('hidden')" class="px-3 h-8 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs cursor-pointer">Cancel</button>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            @endforeach
+                                        </div>
                                     @endif
+
+                                    <!-- Add New / Additional Review Form -->
+                                    <form id="add-review-form-{{ $item->id }}" action="{{ route('customer.reviews.submit') }}" method="POST" class="{{ $itemReviews->isNotEmpty() ? 'hidden pt-2 border-t border-slate-100' : '' }}">
+                                        @csrf
+                                        <input type="hidden" name="product_id" value="{{ $item->product_id }}">
+                                        <input type="hidden" name="order_id" value="{{ $order->id }}">
+                                        <div class="text-xs font-extrabold text-slate-900 mb-2">
+                                            {{ $itemReviews->isNotEmpty() ? 'Add Another Review for ' . $item->product_name : 'Rate & Review ' . $item->product_name }}
+                                        </div>
+                                        <div class="flex items-center gap-2 mb-2">
+                                            <span class="text-xs text-slate-500 font-medium">Rating:</span>
+                                            <select name="rating" class="text-xs rounded-xl border border-slate-200 px-3 py-1.5 bg-white font-bold text-amber-600 focus:border-indigo-500 outline-none">
+                                                <option value="5">★★★★★ (5 Stars - Excellent)</option>
+                                                <option value="4">★★★★☆ (4 Stars - Very Good)</option>
+                                                <option value="3">★★★☆☆ (3 Stars - Average)</option>
+                                                <option value="2">★★☆☆☆ (2 Stars - Below Expectation)</option>
+                                                <option value="1">★☆☆☆☆ (1 Star - Poor)</option>
+                                            </select>
+                                        </div>
+                                        <textarea name="comment" rows="2" required placeholder="Share your experience with this product..." class="w-full text-xs p-3 rounded-xl border border-slate-200 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition"></textarea>
+                                        <button type="submit" class="mt-2.5 px-5 h-9 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-bold text-xs shadow-sm hover:shadow transition-all flex items-center gap-1.5 cursor-pointer">
+                                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                                            <span>Submit Review</span>
+                                        </button>
+                                    </form>
                                 </div>
                             @endif
                         </div>

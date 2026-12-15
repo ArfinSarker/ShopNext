@@ -4,13 +4,18 @@
 
 @section('content')
 <div class="w-full">
+    @if(auth()->check() && auth()->user()->isCustomer())
+        <!-- Unified Buyer Navigation Hub -->
+        @include('partials.customer-nav')
+    @endif
+
     <!-- Header Section -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div>
             <div class="flex items-center gap-3">
                 <h1 class="text-2xl sm:text-3xl font-black text-slate-900 font-display">Shopping Cart</h1>
                 @if($cartItems->isNotEmpty())
-                    <span class="px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-black">
+                    <span id="cartItemCountPill" class="px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-black">
                         {{ $cartItems->sum('quantity') }} {{ Str::plural('Item', $cartItems->sum('quantity')) }}
                     </span>
                 @endif
@@ -50,7 +55,7 @@
             <div class="lg:col-span-2 space-y-4">
                 @foreach($cartItems as $item)
                     @php $product = $item->product; @endphp
-                    <div class="bg-white rounded-3xl p-4 sm:p-6 border border-slate-200/90 hover:border-indigo-300 shadow-2xs hover:shadow-md transition-all duration-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 group">
+                    <div data-cart-card="{{ $item->id }}" class="bg-white rounded-3xl p-4 sm:p-6 border border-slate-200/90 hover:border-indigo-300 shadow-2xs hover:shadow-md transition-all duration-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 group">
                         
                         <!-- Left: Product Image & Metadata -->
                         <div class="flex items-center gap-4 flex-1 min-w-0">
@@ -95,11 +100,11 @@
                         </div>
 
                         <!-- Right: Quantity Controller, Subtotal & Remove Action -->
-                        <div class="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-4 sm:gap-6 pt-3 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+                        <div class="flex items-center justify-between sm:justify-end w-full sm:w-auto sm:shrink-0 gap-4 sm:gap-5 pt-3 sm:pt-0 border-t sm:border-t-0 border-slate-100">
                             
                             <!-- Quantity Stepper Pill -->
-                            <div class="flex items-center p-1 rounded-2xl bg-slate-100 border border-slate-200/80 shadow-2xs">
-                                <form action="{{ route('cart.update', $item) }}" method="POST" class="m-0">
+                            <div class="flex items-center p-1 rounded-2xl bg-slate-100 border border-slate-200/80 shadow-2xs shrink-0">
+                                <form action="{{ route('cart.update', $item) }}" method="POST" class="m-0 js-cart-qty-form">
                                     @csrf
                                     <input type="hidden" name="action" value="decrease">
                                     <button type="submit" 
@@ -111,17 +116,17 @@
                                     </button>
                                 </form>
 
-                                <span class="w-8 sm:w-9 text-center text-xs sm:text-sm font-black text-slate-900">
+                                <span data-item-qty class="w-8 sm:w-9 text-center text-xs sm:text-sm font-black text-slate-900 tabular-nums">
                                     {{ $item->quantity }}
                                 </span>
 
-                                <form action="{{ route('cart.update', $item) }}" method="POST" class="m-0">
+                                <form action="{{ route('cart.update', $item) }}" method="POST" class="m-0 js-cart-qty-form">
                                     @csrf
                                     <input type="hidden" name="action" value="increase">
                                     <button type="submit" 
                                             class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-600 border border-slate-200/60 transition-all flex items-center justify-center shadow-2xs cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed" 
                                             @if($item->quantity >= $product->stock) disabled @endif 
-                                            title="Increase quantity">
+                                            data-btn-increase title="Increase quantity">
                                         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                                         </svg>
@@ -130,9 +135,9 @@
                             </div>
 
                             <!-- Item Total & Stock Info -->
-                            <div class="text-right min-w-[85px] sm:min-w-[100px]">
+                            <div class="text-right w-[115px] sm:w-[130px] shrink-0">
                                 <span class="text-[9px] uppercase font-bold text-slate-400 block tracking-wider">Subtotal</span>
-                                <div class="text-base sm:text-lg font-black text-indigo-600 font-display">
+                                <div data-item-subtotal class="text-base sm:text-lg font-black text-indigo-600 font-display tabular-nums whitespace-nowrap">
                                     ৳{{ number_format($item->subtotal, 2) }}
                                 </div>
                                 <div class="text-[10px] font-bold {{ $product->stock <= 5 ? 'text-amber-600' : 'text-emerald-600' }} mt-0.5">
@@ -141,7 +146,7 @@
                             </div>
 
                             <!-- Remove Item Button -->
-                            <form action="{{ route('cart.remove', $item) }}" method="POST" class="m-0">
+                            <form action="{{ route('cart.remove', $item) }}" method="POST" class="m-0 shrink-0">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" 
@@ -178,14 +183,14 @@
                     <div class="space-y-3 py-4 text-xs font-semibold text-slate-600 border-b border-slate-100">
                         <div class="flex justify-between items-center">
                             <span>Products Subtotal</span>
-                            <span class="text-slate-900 font-black font-display text-sm">৳{{ number_format($subtotal, 2) }}</span>
+                            <span id="summarySubtotal" class="text-slate-900 font-black font-display text-sm tabular-nums">৳{{ number_format($subtotal, 2) }}</span>
                         </div>
                         <div class="flex justify-between items-center">
                             <span class="flex items-center gap-1.5">
                                 <span>Advance Delivery Fee</span>
                                 <span class="text-[10px] font-bold text-indigo-600 bg-indigo-50 px-1.5 py-0.2 rounded border border-indigo-100">Fixed</span>
                             </span>
-                            <span class="text-slate-900 font-black font-display text-sm">৳{{ number_format($deliveryCharge, 2) }}</span>
+                            <span id="summaryDelivery" class="text-slate-900 font-black font-display text-sm tabular-nums">৳{{ number_format($deliveryCharge, 2) }}</span>
                         </div>
 
                         <!-- Policy Note Box -->
@@ -206,7 +211,7 @@
                             <span class="text-[11px] text-slate-400 font-medium">Includes delivery fee</span>
                         </div>
                         <div class="text-right">
-                            <span class="text-2xl font-black text-indigo-600 font-display">৳{{ number_format($total, 2) }}</span>
+                            <span id="summaryTotal" class="text-2xl font-black text-indigo-600 font-display tabular-nums">৳{{ number_format($total, 2) }}</span>
                         </div>
                     </div>
 
@@ -240,3 +245,66 @@
     @endif
 </div>
 @endsection
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.js-cart-qty-form').forEach(function (form) {
+        form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const card = form.closest('[data-cart-card]');
+            const btn = form.querySelector('button[type="submit"]');
+            if (btn) btn.disabled = true;
+            try {
+                const res = await fetch(form.action, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: new FormData(form)
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    if (data.message) alert(data.message);
+                    return;
+                }
+                if (data.removed) {
+                    if (data.cart_count === 0) {
+                        window.location.reload();
+                        return;
+                    }
+                    if (card) card.remove();
+                } else if (card) {
+                    const qtyEl = card.querySelector('[data-item-qty]');
+                    const subEl = card.querySelector('[data-item-subtotal]');
+                    const incBtn = card.querySelector('[data-btn-increase]');
+                    if (qtyEl) qtyEl.textContent = data.quantity;
+                    if (subEl) subEl.textContent = '৳' + data.item_subtotal;
+                    if (incBtn) incBtn.disabled = data.quantity >= data.stock;
+                }
+                const pill = document.getElementById('cartItemCountPill');
+                if (pill) pill.textContent = data.cart_count + ' ' + (data.cart_count === 1 ? 'Item' : 'Items');
+                const sSub = document.getElementById('summarySubtotal');
+                const sDel = document.getElementById('summaryDelivery');
+                const sTot = document.getElementById('summaryTotal');
+                if (sSub) sSub.textContent = '৳' + data.subtotal;
+                if (sDel) sDel.textContent = '৳' + data.delivery_charge;
+                if (sTot) sTot.textContent = '৳' + data.total;
+                const headerBadge = document.querySelector('#quickCartBtn span');
+                if (headerBadge) headerBadge.textContent = data.cart_count;
+            } catch (err) {
+                form.submit();
+            } finally {
+                if (btn && !btn.hasAttribute('data-btn-increase')) btn.disabled = false;
+                if (btn && btn.hasAttribute('data-btn-increase')) {
+                    const qtyEl = card && card.querySelector('[data-item-qty]');
+                    // keep disabled state synced by response; if fetch errored, re-enable
+                    if (!qtyEl) btn.disabled = false;
+                }
+            }
+        });
+    });
+});
+</script>
+@endpush
+
