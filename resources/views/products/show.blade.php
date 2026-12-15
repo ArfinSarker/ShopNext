@@ -463,7 +463,7 @@
                     <p class="text-xs text-slate-500 max-w-md mx-auto">Be the first verified buyer to share your experience after your order is delivered.</p>
                 </div>
             @else
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 gap-4">
                     @foreach($product->reviews as $rev)
                         <div class="p-5 rounded-2xl bg-slate-50/70 border border-slate-200/80 hover:border-indigo-200 transition-colors text-xs flex flex-col justify-between">
                             <div>
