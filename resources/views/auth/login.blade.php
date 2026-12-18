@@ -9,59 +9,43 @@
     <!-- Clear Favicon -->
     <link rel="icon" href="data:,">
     
-    <!-- Google Fonts: Plus Jakarta Sans & Outfit (Matches Home) -->
+    <!-- Google Fonts: Plus Jakarta Sans & Outfit (Non-Blocking) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet"></noscript>
     
+    <!-- Anti-FOUC Night Mode Initializer -->
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('shopnext_theme') === 'dark') {
+                    document.documentElement.classList.add('dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
+
     @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     @endif
 
-    <!-- Tailwind CSS with Custom Config -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-                        display: ['"Outfit"', 'system-ui', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#eef2ff',
-                            100: '#e0e7ff',
-                            200: '#c7d2fe',
-                            300: '#a5b4fc',
-                            400: '#818cf8',
-                            500: '#6366f1',
-                            600: '#4f46e5',
-                            700: '#4338ca',
-                            800: '#3730a3',
-                            900: '#312e81',
-                            950: '#1e1b4b',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-
     <style>
+        html {
+            scrollbar-gutter: stable;
+        }
         body {
             font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-            background-color: #0b0f19;
+            background-color: #f8fafc;
             color: #0f172a;
             -webkit-font-smoothing: antialiased;
         }
 
-        /* Pure Dark Slate Background: Clean, Solid, NO White Glares, NO Whitewash */
-        .solid-dark-canvas {
-            background-color: #0b0f19;
+        svg {
+            max-width: 100%;
         }
 
-        /* Showcase Left Panel: Clean Solid Midnight Navy (NO WHITE FOG, NO WHITE LIGHT BLEED) */
+        /* Showcase Left Panel: Clean Solid Midnight Navy */
         .showcase-panel {
             background-color: #0f172a;
         }
@@ -148,62 +132,10 @@
     </style>
     @include('partials.night-mode')
 </head>
-<body class="min-h-[100dvh] solid-dark-canvas text-slate-100 flex flex-col justify-between selection:bg-indigo-600 selection:text-white antialiased relative overflow-x-hidden">
+<body class="min-h-[100dvh] bg-slate-50 text-slate-900 flex flex-col justify-between selection:bg-indigo-600 selection:text-white antialiased relative overflow-x-hidden">
 
-    <!-- Top Navigation Header -->
-    <header class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-2 flex items-center justify-between relative z-20">
-        
-        <!-- Brand Logo with Live Pulse -->
-        <a href="{{ url('/') }}" class="group flex items-center gap-3 transition duration-200">
-            <div class="relative w-11 h-11 rounded-2xl bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-600/30 border border-indigo-500 group-hover:scale-105 transition-all duration-300">
-                <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
-                </svg>
-                <span class="absolute -top-1 -right-1 flex h-3 w-3">
-                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                    <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500 border-2 border-slate-900"></span>
-                </span>
-            </div>
-            <div class="flex flex-col">
-                <div class="flex items-center gap-1.5 leading-none">
-                    <span class="text-2xl font-black font-display tracking-tight text-white">
-                        Shop<span class="text-indigo-400">Next</span>
-                    </span>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Live 24/7</span>
-                </div>
-                <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mt-1">Digitalizing Offline Retail</span>
-            </div>
-        </a>
-
-        <!-- Right Quick Action Links -->
-        <div class="flex items-center gap-2.5 sm:gap-3">
-            <button type="button"
-                    id="themeToggleBtn"
-                    onclick="toggleShopNextTheme()"
-                    class="h-9 w-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-all flex items-center justify-center shrink-0 cursor-pointer"
-                    title="Toggle Night Mode"
-                    aria-label="Toggle Night Mode">
-                <svg id="themeIconMoon" class="w-4 h-4 text-slate-300" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
-                </svg>
-                <svg id="themeIconSun" class="hidden w-4 h-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
-                </svg>
-            </button>
-            <a href="{{ url('/') }}" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white border border-slate-700 text-xs sm:text-sm font-bold flex items-center gap-2 transition duration-200">
-                <svg class="w-4 h-4 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
-                </svg>
-                <span>Storefront</span>
-            </a>
-            <a href="{{ route('register') }}" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm border border-indigo-500 shadow-md transition-all duration-200 flex items-center gap-1.5 hover:scale-105 active:scale-95 group">
-                <svg class="w-4 h-4 text-indigo-200 group-hover:text-white transition-all shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zM3 19.235v-.11a6.375 6.375 0 0112.75 0v.109A12.318 12.318 0 019.374 21c-2.331 0-4.512-.645-6.374-1.765z" />
-                </svg>
-                <span>Create Account</span>
-            </a>
-        </div>
-    </header>
+    <!-- Unified ShopNext Header -->
+    @include('partials.header')
 
     <!-- Main Content Area: Solid Creative Split-Column Layout -->
     <main class="flex-1 flex items-center justify-center px-4 sm:px-6 lg:px-8 py-6 sm:py-10 relative z-10">
@@ -496,10 +428,76 @@
         </div>
     </main>
 
-    <!-- Footer -->
-    <footer class="py-4 text-center text-xs font-semibold text-slate-400">
-        &copy; {{ date('Y') }} ShopNext &bull; Digitalizing Offline Retail Platform &bull; All Rights Reserved.
+    <!-- Unified ShopNext Footer -->
+    <footer class="mt-auto bg-white border-t border-slate-200 py-12 w-full">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <div class="flex items-center text-xl font-black font-display text-slate-900 mb-3">
+                        <span>Shop</span><span class="text-indigo-600 ml-0.5">Next</span>
+                    </div>
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        {{ $siteSettings['site_description'] ?? 'A secure and user-friendly multi-vendor marketplace connecting customers with verified sellers across Bangladesh.' }}
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-800 mb-3">Marketplace</h4>
+                    <ul class="space-y-2 text-xs text-slate-600 font-medium">
+                        <li><a href="{{ route('products.index') }}" class="hover:text-indigo-600 transition">All Products</a></li>
+                        <li><a href="{{ route('categories.index') }}" class="hover:text-indigo-600 transition">Browse Categories</a></li>
+                        <li><a href="{{ route('cart.index') }}" class="hover:text-indigo-600 transition">Shopping Cart</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-800 mb-3">Sellers</h4>
+                    <ul class="space-y-2 text-xs text-slate-600 font-medium">
+                        <li><a href="{{ route('register') }}" class="hover:text-indigo-600 transition">Become a Seller</a></li>
+                        <li><a href="{{ route('seller.dashboard') }}" class="hover:text-indigo-600 transition">Seller Dashboard</a></li>
+                        <li><a href="{{ route('login') }}" class="hover:text-indigo-600 transition">Seller Login</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-800 mb-3">Payment Methods</h4>
+                    <div class="flex flex-wrap gap-2 text-xs font-bold text-slate-700">
+                        <span class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200/80">SSLCommerz</span>
+                        <span class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200/80">COD</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-8 border-t border-slate-100 flex items-center justify-center text-center text-xs text-slate-500">
+                <p>&copy; {{ date('Y') }} ShopNext. All rights reserved.</p>
+            </div>
+        </div>
     </footer>
+
+    <!-- Global Night Mode Toggle Script -->
+    <script>
+        function syncThemeToggleIcons() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const sun = document.getElementById('themeIconSun');
+            const moon = document.getElementById('themeIconMoon');
+            if (sun && moon) {
+                sun.classList.toggle('hidden', !isDark);
+                moon.classList.toggle('hidden', isDark);
+            }
+        }
+
+        function toggleShopNextTheme() {
+            const html = document.documentElement;
+            const willBeDark = !html.classList.contains('dark');
+            html.classList.toggle('dark', willBeDark);
+            try {
+                localStorage.setItem('shopnext_theme', willBeDark ? 'dark' : 'light');
+            } catch (e) {}
+            syncThemeToggleIcons();
+        }
+
+        document.addEventListener('DOMContentLoaded', syncThemeToggleIcons);
+    </script>
 
     <!-- Interactive Scripts -->
     <script>
