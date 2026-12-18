@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Models\Review;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 
@@ -103,38 +104,38 @@ class CustomerDashboardController extends Controller
             abort(403);
         }
 
-        if (!$order->canBeCancelled()) {
-            return back()->with('error', 'This order cannot be cancelled as it is already being processed or shipped.');
-        }
+        $reason = mb_substr(strip_tags((string) $request->input('reason', 'Cancelled by customer')), 0, 500);
 
-        $reason = $request->input('reason', 'Cancelled by customer');
+        return DB::transaction(function () use ($order, $reason) {
+            $lockedOrder = Order::where('id', $order->id)->lockForUpdate()->firstOrFail();
 
-        // Refund calculation: product amount paid is refunded; delivery charge is excluded
-        $refundAmount = 0.00;
-        if ($order->payment_status === 'paid') {
-            // Full payment was made -> refund product price (subtotal minus discount)
-            $refundAmount = max(0, (float) $order->subtotal - (float) $order->discount_amount);
-        } elseif ($order->payment_status === 'advance_paid') {
-            // Only delivery charge was paid in advance for COD -> delivery charge is non-refundable per Section 4.14 Item 9
+            if (!$lockedOrder->canBeCancelled()) {
+                return back()->with('error', 'This order cannot be cancelled as it is already being processed or shipped.');
+            }
+
             $refundAmount = 0.00;
-        }
+            if ($lockedOrder->payment_status === 'paid') {
+                $refundAmount = max(0, (float) $lockedOrder->subtotal - (float) $lockedOrder->discount_amount);
+            } elseif ($lockedOrder->payment_status === 'advance_paid') {
+                $refundAmount = 0.00;
+            }
 
-        $order->order_status = 'cancelled';
-        $order->cancellation_reason = $reason;
-        $order->cancelled_at = now();
-        $order->refund_amount = $refundAmount;
-        $order->refund_status = ($refundAmount > 0) ? 'requested' : 'none';
-        $order->save();
+            $lockedOrder->order_status = 'cancelled';
+            $lockedOrder->cancellation_reason = $reason;
+            $lockedOrder->cancelled_at = now();
+            $lockedOrder->refund_amount = $refundAmount;
+            $lockedOrder->refund_status = ($refundAmount > 0) ? 'requested' : 'none';
+            $lockedOrder->save();
 
-        // Restore stock for cancelled order items (Section 4.13)
-        $order->restoreStock();
+            $lockedOrder->restoreStock();
 
-        $msg = 'Order #' . $order->order_number . ' has been cancelled successfully.';
-        if ($refundAmount > 0) {
-            $msg .= " A product refund of ৳" . number_format($refundAmount, 2) . " has been queued. Note: Delivery fee of ৳" . number_format($order->delivery_charge, 2) . " was excluded per platform policy.";
-        }
+            $msg = 'Order #' . $lockedOrder->order_number . ' has been cancelled successfully.';
+            if ($refundAmount > 0) {
+                $msg .= " A product refund of ৳" . number_format($refundAmount, 2) . " has been queued. Note: Delivery fee of ৳" . number_format($lockedOrder->delivery_charge, 2) . " was excluded per platform policy.";
+            }
 
-        return back()->with('success', $msg);
+            return back()->with('success', $msg);
+        });
     }
 
     /**

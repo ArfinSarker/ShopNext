@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AdminAuditLog;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Payment;
@@ -29,30 +30,50 @@ class AdminController extends Controller
         }
 
         $now = Carbon::now();
-        $today = $now->format('Y-m-d');
+        $todayStart = $now->copy()->startOfDay();
+        $todayEnd = $now->copy()->endOfDay();
+        $monthStart = $now->copy()->startOfMonth();
+        $monthEnd = $now->copy()->endOfMonth();
 
-        // 1 & 2: Sellers and Customers count
-        $totalSellers = User::where('role', 'seller')->count();
-        $pendingSellersCount = User::where('role', 'seller')->where('is_approved', false)->count();
-        $totalCustomers = User::where('role', 'customer')->count();
+        // 1 & 2: Consolidated Sellers and Customers counts (1 query instead of 3)
+        $userStats = User::selectRaw("
+            SUM(CASE WHEN role = 'seller' THEN 1 ELSE 0 END) as total_sellers,
+            SUM(CASE WHEN role = 'seller' AND is_approved = 0 THEN 1 ELSE 0 END) as pending_sellers,
+            SUM(CASE WHEN role = 'customer' THEN 1 ELSE 0 END) as total_customers
+        ")->first();
+        $totalSellers = (int) ($userStats->total_sellers ?? 0);
+        $pendingSellersCount = (int) ($userStats->pending_sellers ?? 0);
+        $totalCustomers = (int) ($userStats->total_customers ?? 0);
 
-        // 3 & 4: Products and Orders count
+        // 3 & 4: Products and Orders stats (consolidated)
         $totalProducts = Product::count();
-        $totalOrders = Order::count();
 
-        // 5 & 6: Sales statistics
-        $dailySales = Order::whereDate('created_at', $today)->where('order_status', '!=', 'cancelled')->sum('total_amount');
-        $monthlySales = Order::whereMonth('created_at', $now->month)->whereYear('created_at', $now->year)->where('order_status', '!=', 'cancelled')->sum('total_amount');
-        $totalPlatformSales = Order::where('order_status', '!=', 'cancelled')->sum('total_amount');
+        $orderStats = Order::selectRaw("
+            COUNT(*) as total_orders,
+            SUM(CASE WHEN order_status = 'pending' THEN 1 ELSE 0 END) as pending_orders,
+            COALESCE(SUM(CASE WHEN order_status != 'cancelled' AND created_at BETWEEN ? AND ? THEN total_amount ELSE 0 END), 0) as daily_sales,
+            COALESCE(SUM(CASE WHEN order_status != 'cancelled' AND created_at BETWEEN ? AND ? THEN total_amount ELSE 0 END), 0) as monthly_sales,
+            COALESCE(SUM(CASE WHEN order_status != 'cancelled' THEN total_amount ELSE 0 END), 0) as total_platform_sales
+        ", [$todayStart, $todayEnd, $monthStart, $monthEnd])->first();
 
-        // 7 & 8: Pending Orders & Pending Payments
-        $pendingOrders = Order::where('order_status', 'pending')->count();
+        $totalOrders = (int) ($orderStats->total_orders ?? 0);
+        $pendingOrders = (int) ($orderStats->pending_orders ?? 0);
+        $dailySales = (float) ($orderStats->daily_sales ?? 0);
+        $monthlySales = (float) ($orderStats->monthly_sales ?? 0);
+        $totalPlatformSales = (float) ($orderStats->total_platform_sales ?? 0);
+
+        // 8: Pending Payments
         $pendingPayments = Payment::whereIn('status', ['initiated', 'pending'])->count();
 
-        // 10, 11, 12: Seller Platform Fees
-        $totalPlatformFees = SellerCommission::sum('commission_amount');
-        $pendingSellerFees = SellerCommission::where('status', 'pending')->sum('commission_amount');
-        $completedSellerFees = SellerCommission::where('status', 'settled')->sum('commission_amount');
+        // 10, 11, 12: Seller Platform Fees (1 query instead of 3)
+        $feeStats = SellerCommission::selectRaw("
+            COALESCE(SUM(commission_amount), 0) as total_fees,
+            COALESCE(SUM(CASE WHEN status = 'pending' THEN commission_amount ELSE 0 END), 0) as pending_fees,
+            COALESCE(SUM(CASE WHEN status = 'settled' THEN commission_amount ELSE 0 END), 0) as settled_fees
+        ")->first();
+        $totalPlatformFees = (float) ($feeStats->total_fees ?? 0);
+        $pendingSellerFees = (float) ($feeStats->pending_fees ?? 0);
+        $completedSellerFees = (float) ($feeStats->settled_fees ?? 0);
 
         // 9 & 13: Seller-wise sales & top performing sellers
         $sellerSales = User::where('role', 'seller')
@@ -146,9 +167,12 @@ class AdminController extends Controller
      */
     public function approveSeller(User $seller)
     {
-        $seller->update([
-            'is_approved' => true,
-            'status' => 'active',
+        $seller->is_approved = true;
+        $seller->status = 'active';
+        $seller->save();
+
+        AdminAuditLog::record(Auth::id(), 'seller.approve', User::class, $seller->id, [
+            'store_name' => $seller->store_name,
         ]);
 
         return back()->with('success', "Seller '{$seller->name}' ({$seller->store_name}) has been approved and activated.");
@@ -176,6 +200,11 @@ class AdminController extends Controller
         }
 
         $seller->save();
+
+        AdminAuditLog::record(Auth::id(), 'seller.status_update', User::class, $seller->id, [
+            'status' => $seller->status,
+            'commission_rate' => $seller->commission_rate,
+        ]);
 
         return back()->with('success', "Seller status updated to {$seller->status}.");
     }
@@ -215,6 +244,10 @@ class AdminController extends Controller
 
         $user->status = ($user->status === 'active') ? 'suspended' : 'active';
         $user->save();
+
+        AdminAuditLog::record(Auth::id(), 'user.status_toggle', User::class, $user->id, [
+            'status' => $user->status,
+        ]);
 
         return back()->with('success', "User '{$user->name}' status changed to {$user->status}.");
     }
@@ -281,6 +314,12 @@ class AdminController extends Controller
 
         $order->save();
 
+        AdminAuditLog::record(Auth::id(), 'order.status_update', Order::class, $order->id, [
+            'from' => $previousStatus,
+            'to' => $order->order_status,
+            'payment_status' => $order->payment_status,
+        ]);
+
         return back()->with('success', "Order #{$order->order_number} updated successfully.");
     }
 
@@ -314,10 +353,19 @@ class AdminController extends Controller
 
     public function settleCommission(SellerCommission $commission)
     {
-        $commission->update([
-            'status' => 'settled',
-            'settled_at' => now(),
-        ]);
+        $updated = SellerCommission::where('id', $commission->id)
+            ->where('status', 'pending')
+            ->update([
+                'status' => 'settled',
+                'settled_at' => now(),
+            ]);
+
+        if ($updated) {
+            AdminAuditLog::record(Auth::id(), 'commission.settle', SellerCommission::class, $commission->id, [
+                'seller_id' => $commission->seller_id,
+                'amount' => $commission->commission_amount,
+            ]);
+        }
 
         return back()->with('success', 'Fee commission record marked as settled.');
     }
@@ -336,12 +384,20 @@ class AdminController extends Controller
         $review->is_approved = !$review->is_approved;
         $review->save();
 
+        AdminAuditLog::record(Auth::id(), 'review.toggle_approval', Review::class, $review->id, [
+            'is_approved' => $review->is_approved,
+        ]);
+
         return back()->with('success', 'Review moderation status updated.');
     }
 
     public function deleteReview(Review $review)
     {
+        $reviewId = $review->id;
         $review->delete();
+
+        AdminAuditLog::record(Auth::id(), 'review.delete', Review::class, $reviewId);
+
         return back()->with('success', 'Review removed.');
     }
 
@@ -369,9 +425,19 @@ class AdminController extends Controller
         }
 
         $inputs = $request->except(['_token']);
+        $allowedKeys = PlatformSetting::pluck('key')->all();
+        $updates = [];
         foreach ($inputs as $key => $value) {
-            PlatformSetting::where('key', $key)->update(['value' => $value]);
+            if (!in_array((string) $key, $allowedKeys, true)) {
+                continue;
+            }
+            $updates[(string) $key] = is_scalar($value) ? mb_substr(strip_tags((string) $value), 0, 1000) : '';
         }
+        PlatformSetting::updateKeyed($updates);
+
+        AdminAuditLog::record(Auth::id(), 'settings.update', PlatformSetting::class, null, [
+            'keys' => array_values(array_intersect(array_keys($inputs), $allowedKeys)),
+        ]);
 
         return back()->with('success', 'Platform settings updated successfully in database.');
     }

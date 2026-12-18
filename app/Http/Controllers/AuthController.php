@@ -25,7 +25,7 @@ class AuthController extends Controller
             'email' => 'required|string|email|max:255|unique:users',
             'phone' => 'required|string|max:20',
             'role' => 'required|in:customer,seller',
-            'password' => 'required|string|min:6|confirmed',
+            'password' => 'required|string|min:8|confirmed',
         ];
 
         if ($request->role === 'seller') {
@@ -49,21 +49,22 @@ class AuthController extends Controller
             }
         }
 
-        $user = User::create([
+        $user = new User([
             'name' => $validated['name'],
-            'email' => $validated['email'],
+            'email' => strtolower(trim($validated['email'])),
             'phone' => $validated['phone'],
-            'role' => $validated['role'],
-            'status' => $isSeller ? 'pending' : 'active',
-            'is_approved' => $isSeller ? false : true,
             'store_name' => $isSeller ? $request->store_name : null,
             'store_slug' => $storeSlug,
             'store_description' => $isSeller ? $request->store_description : null,
             'store_phone' => $isSeller ? ($request->store_phone ?? $validated['phone']) : null,
             'store_address' => $isSeller ? $request->store_address : null,
-            'commission_rate' => 5.00,
             'password' => Hash::make($validated['password']),
         ]);
+        $user->role = $validated['role'];
+        $user->status = $isSeller ? 'pending' : 'active';
+        $user->is_approved = $isSeller ? false : true;
+        $user->commission_rate = 5.00;
+        $user->save();
 
         if ($isSeller) {
             return redirect()->route('login')->with('info', 'Your seller account has been registered and is pending approval from the Main Admin. You will be able to manage your store once approved.');
@@ -92,14 +93,9 @@ class AuthController extends Controller
             'password' => 'required',
         ]);
 
-        $inputEmail = strtolower(trim($credentials['email']));
+        $credentials['email'] = strtolower(trim($credentials['email']));
 
-        // Resolve demo seller alias: map demo auto-fill seller@shopnext.com to active verified seller
-        if ($inputEmail === 'seller@shopnext.com' && !User::where('email', 'seller@shopnext.com')->exists()) {
-            $credentials['email'] = 'apex.tech@shopnext.com';
-        }
-
-        if (Auth::attempt($credentials, $request->remember)) {
+        if (Auth::attempt($credentials, (bool) $request->boolean('remember'))) {
             $user = Auth::user();
 
             if ($user->status === 'suspended') {

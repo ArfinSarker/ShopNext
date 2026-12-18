@@ -96,26 +96,32 @@ class Order extends Model
 
     public function deductStock(): void
     {
+        $this->loadMissing('items');
         foreach ($this->items as $item) {
-            if ($item->product) {
-                $item->product->decrement('stock', $item->quantity);
-                if ($item->product->stock <= 0) {
-                    $item->product->status = 'out_of_stock';
-                    $item->product->save();
-                }
+            $affected = Product::where('id', $item->product_id)
+                ->where('stock', '>=', $item->quantity)
+                ->decrement('stock', $item->quantity);
+
+            if ($affected > 0) {
+                Product::where('id', $item->product_id)
+                    ->where('stock', '<=', 0)
+                    ->update(['status' => 'out_of_stock']);
             }
         }
     }
 
     public function restoreStock(): void
     {
+        $this->loadMissing('items');
         foreach ($this->items as $item) {
-            if ($item->product) {
-                $item->product->increment('stock', $item->quantity);
-                if ($item->product->status === 'out_of_stock' && $item->product->stock > 0) {
-                    $item->product->status = 'active';
-                    $item->product->save();
-                }
+            $affected = Product::where('id', $item->product_id)
+                ->increment('stock', $item->quantity);
+
+            if ($affected > 0) {
+                Product::where('id', $item->product_id)
+                    ->where('status', 'out_of_stock')
+                    ->where('stock', '>', 0)
+                    ->update(['status' => 'active']);
             }
         }
     }

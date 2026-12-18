@@ -14,14 +14,14 @@ class HomeController extends Controller
      */
     public function index()
     {
-        $featuredProducts = Product::with('seller')
+        $featuredProducts = Product::with('seller:id,name,store_name,store_slug')
             ->active()
             ->featured()
             ->latest()
             ->take(8)
             ->get();
 
-        $latestProducts = Product::with('seller')
+        $latestProducts = Product::with('seller:id,name,store_name,store_slug')
             ->active()
             ->latest()
             ->take(8)
@@ -55,12 +55,29 @@ class HomeController extends Controller
         if ($query !== '') {
             $searched = true;
             $cleanNumber = ltrim($query, '#');
+            $user = auth()->user();
 
-            $order = Order::with(['items.product', 'customer'])
-                ->where('order_number', $cleanNumber)
-                ->orWhere('order_number', '#' . $cleanNumber)
-                ->orWhere('id', is_numeric($cleanNumber) ? (int)$cleanNumber : null)
-                ->first();
+            $orderQuery = Order::with(['items.product', 'customer'])
+                ->where(function ($q) use ($cleanNumber) {
+                    $q->where('order_number', $cleanNumber)
+                      ->orWhere('order_number', '#' . $cleanNumber);
+                    if (is_numeric($cleanNumber)) {
+                        $q->orWhere('id', (int) $cleanNumber);
+                    }
+                });
+
+            if (!$user->isAdmin()) {
+                if ($user->isSeller()) {
+                    $orderQuery->where(function ($q) use ($user) {
+                        $q->where('customer_id', $user->id)
+                          ->orWhereHas('items', fn ($iq) => $iq->where('seller_id', $user->id));
+                    });
+                } else {
+                    $orderQuery->where('customer_id', $user->id);
+                }
+            }
+
+            $order = $orderQuery->first();
         }
 
         $myRecentOrders = Order::where('customer_id', auth()->id())

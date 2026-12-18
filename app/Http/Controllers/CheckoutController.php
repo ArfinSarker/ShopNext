@@ -127,46 +127,58 @@ class CheckoutController extends Controller
             CartService::migrateGuestCart(Auth::user(), $request->session()->getId());
         }
 
-        if ($isBuyNow) {
-            $buyNowData = session('buy_now_item');
-            $product = Product::findOrFail($buyNowData['product_id']);
-            if ($product->stock < $buyNowData['quantity']) {
-                return back()->with('error', "Only {$product->stock} items available in stock.");
-            }
-            $itemsList[] = [
-                'product' => $product,
-                'quantity' => $buyNowData['quantity'],
-                'size' => $buyNowData['size'],
-                'price' => (float) $product->price,
-                'cost_price' => (float) $product->cost_price,
-                'subtotal' => $buyNowData['quantity'] * (float) $product->price,
-            ];
-        } else {
-            $cartItems = CartItem::with('product')->where('user_id', Auth::id())->get();
-            if ($cartItems->isEmpty()) {
-                return redirect()->route('cart.index')->with('error', 'Your cart is empty.');
-            }
-            foreach ($cartItems as $ci) {
-                if ($ci->product->stock < $ci->quantity) {
-                    return back()->with('error', "Product '{$ci->product->name}' only has {$ci->product->stock} items in stock.");
-                }
-                $itemsList[] = [
-                    'product' => $ci->product,
-                    'quantity' => $ci->quantity,
-                    'size' => $ci->size,
-                    'price' => (float) $ci->product->price,
-                    'cost_price' => (float) $ci->product->cost_price,
-                    'subtotal' => $ci->quantity * (float) $ci->product->price,
-                ];
-            }
-        }
-
-        $subtotal = array_sum(array_column($itemsList, 'subtotal'));
         session(['delivery_zone' => $request->shipping_city]);
         $deliveryCharge = PlatformSetting::getDeliveryChargeForZone($request->shipping_city);
-        $totalAmount = $subtotal + $deliveryCharge;
 
-        return DB::transaction(function () use ($request, $itemsList, $subtotal, $deliveryCharge, $totalAmount, $isBuyNow) {
+        return DB::transaction(function () use ($request, $deliveryCharge, $isBuyNow) {
+            $itemsList = [];
+
+            if ($isBuyNow) {
+                $buyNowData = session('buy_now_item');
+                $product = Product::where('id', $buyNowData['product_id'])->lockForUpdate()->firstOrFail();
+                if ($product->stock < $buyNowData['quantity'] || $product->status !== 'active') {
+                    return back()->with('error', "Only {$product->stock} items available in stock.");
+                }
+                $itemsList[] = [
+                    'product' => $product,
+                    'quantity' => $buyNowData['quantity'],
+                    'size' => $buyNowData['size'],
+                    'price' => (float) $product->price,
+                    'cost_price' => (float) $product->cost_price,
+                    'subtotal' => $buyNowData['quantity'] * (float) $product->price,
+                ];
+            } else {
+                $cartItems = CartItem::where('user_id', Auth::id())->get();
+                if ($cartItems->isEmpty()) {
+                    return redirect()->route('cart.index')->with('error', 'Your cart is empty.');
+                }
+
+                $lockedProducts = Product::whereKey($cartItems->pluck('product_id')->unique()->all())
+                    ->lockForUpdate()
+                    ->get()
+                    ->keyBy('id');
+
+                foreach ($cartItems as $ci) {
+                    $product = $lockedProducts->get($ci->product_id);
+                    if (!$product || $product->stock < $ci->quantity || $product->status !== 'active') {
+                        $available = $product ? $product->stock : 0;
+                        $name = $product ? $product->name : 'Selected item';
+                        return back()->with('error', "Product '{$name}' only has {$available} items in stock.");
+                    }
+                    $itemsList[] = [
+                        'product' => $product,
+                        'quantity' => $ci->quantity,
+                        'size' => $ci->size,
+                        'price' => (float) $product->price,
+                        'cost_price' => (float) $product->cost_price,
+                        'subtotal' => $ci->quantity * (float) $product->price,
+                    ];
+                }
+            }
+
+            $subtotal = array_sum(array_column($itemsList, 'subtotal'));
+            $totalAmount = $subtotal + $deliveryCharge;
+
             // Create Order
             $order = Order::create([
                 'customer_id' => Auth::id(),
@@ -245,6 +257,10 @@ class CheckoutController extends Controller
         $tranId = $request->query('tran_id');
         $payment = Payment::with('order')->where('transaction_id', $tranId)->firstOrFail();
 
+        if ((int) $payment->user_id !== (int) Auth::id() && !Auth::user()->isAdmin()) {
+            abort(403, 'Unauthorized payment access.');
+        }
+
         return view('payment.simulator', compact('payment'));
     }
 
@@ -257,6 +273,19 @@ class CheckoutController extends Controller
         $valId = $request->input('val_id');
         $cardType = $request->input('card_type', 'bKash');
         $bankTranId = $request->input('bank_tran_id');
+
+        $payment = Payment::where('transaction_id', $tranId)->first();
+        if (!$payment) {
+            return redirect()->route('home')->with('error', 'Payment verification failed.');
+        }
+
+        if (Auth::check() && (int) $payment->user_id !== (int) Auth::id() && !Auth::user()->isAdmin()) {
+            abort(403, 'Unauthorized payment callback.');
+        }
+
+        if ($payment->status === 'successful' && $payment->order) {
+            return redirect()->route('customer.orders.show', $payment->order->id)->with('info', 'This payment has already been verified.');
+        }
 
         $order = $this->sslcommerz->handleSuccess($tranId, $valId, $cardType, $bankTranId);
 

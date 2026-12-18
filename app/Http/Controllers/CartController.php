@@ -141,9 +141,15 @@ class CartController extends Controller
             'action' => 'required|in:increase,decrease',
         ]);
 
-        // Security check
-        if (Auth::check() && $cartItem->user_id !== Auth::id()) {
-            abort(403);
+        // Security check: enforce ownership for both authenticated users and guest sessions
+        if (Auth::check()) {
+            if ((int) $cartItem->user_id !== (int) Auth::id()) {
+                abort(403);
+            }
+        } else {
+            if ($cartItem->user_id !== null || $cartItem->session_id !== $request->session()->getId()) {
+                abort(403);
+            }
         }
 
         $product = $cartItem->product;
@@ -208,10 +214,16 @@ class CartController extends Controller
     /**
      * Remove product from cart
      */
-    public function remove(CartItem $cartItem)
+    public function remove(Request $request, CartItem $cartItem)
     {
-        if (Auth::check() && $cartItem->user_id !== Auth::id()) {
-            abort(403);
+        if (Auth::check()) {
+            if ((int) $cartItem->user_id !== (int) Auth::id()) {
+                abort(403);
+            }
+        } else {
+            if ($cartItem->user_id !== null || $cartItem->session_id !== $request->session()->getId()) {
+                abort(403);
+            }
         }
 
         $cartItem->delete();
