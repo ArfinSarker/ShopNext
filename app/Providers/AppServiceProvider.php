@@ -24,8 +24,12 @@ class AppServiceProvider extends ServiceProvider
     {
         Paginator::defaultView('partials.pagination');
 
-        View::composer('*', function ($view) {
-            $view->with('siteSettings', PlatformSetting::getAllKeyed());
+        $shared = false;
+        View::composer('*', function ($view) use (&$shared) {
+            if (!$shared) {
+                $shared = true;
+                View::share('siteSettings', PlatformSetting::getAllKeyed());
+            }
         });
     }
 }

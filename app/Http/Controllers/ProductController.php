@@ -23,7 +23,7 @@ class ProductController extends Controller
         $sort = $request->query('sort', 'latest');
         $inStock = $request->query('in_stock');
 
-        $query = Product::with(['seller', 'categoryModel'])->latest();
+        $query = Product::with(['seller:id,name,store_name,store_slug', 'categoryModel:id,name,slug'])->latest();
 
         if ($scope === 'my' && Auth::check()) {
             $query->where('seller_id', Auth::id());
@@ -65,10 +65,11 @@ class ProductController extends Controller
             });
         }
 
-        $totalCount = Product::count();
-        $activeCount = Product::where('status', 'active')->count();
+        $productStats = Product::selectRaw("COUNT(*) as total_count, SUM(CASE WHEN status = 'active' THEN 1 ELSE 0 END) as active_count")->first();
+        $totalCount = (int) ($productStats->total_count ?? 0);
+        $activeCount = (int) ($productStats->active_count ?? 0);
 
-        return view('products.index', compact(
+        $response = response()->view('products.index', compact(
             'products',
             'categories',
             'category',
@@ -78,6 +79,12 @@ class ProductController extends Controller
             'totalCount',
             'activeCount'
         ));
+
+        if (!Auth::check() && $scope !== 'my') {
+            $response->headers->set('Cache-Control', 'public, max-age=60, stale-while-revalidate=120');
+        }
+
+        return $response;
     }
 
     /**

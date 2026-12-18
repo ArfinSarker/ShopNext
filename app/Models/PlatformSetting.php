@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Cache;
 
 class PlatformSetting extends Model
 {
@@ -19,20 +19,44 @@ class PlatformSetting extends Model
         'group',
     ];
 
+    protected static ?array $requestCache = null;
+
+    protected static function booted(): void
+    {
+        static::saved(fn () => static::clearSettingsCache());
+        static::deleted(fn () => static::clearSettingsCache());
+        if (method_exists(static::class, 'restored')) {
+            static::restored(fn () => static::clearSettingsCache());
+        }
+    }
+
+    public static function clearSettingsCache(): void
+    {
+        static::$requestCache = null;
+        if (app()->bound('platform_settings.memo')) {
+            app()->forgetInstance('platform_settings.memo');
+        }
+        Cache::forget('platform_settings_all');
+    }
+
+    /**
+     * Bulk/query-builder safe update that always invalidates cache.
+     */
+    public static function updateKeyed(array $values): void
+    {
+        foreach ($values as $key => $value) {
+            static::where('key', $key)->update(['value' => $value]);
+        }
+        static::clearSettingsCache();
+    }
+
     /**
      * Get a setting value by key with optional fallback.
      */
     public static function get(string $key, $default = null)
     {
-        try {
-            if (!Schema::hasTable('platform_settings')) {
-                return $default;
-            }
-            $setting = static::where('key', $key)->first();
-            return $setting !== null && $setting->value !== null ? $setting->value : $default;
-        } catch (\Throwable $e) {
-            return $default;
-        }
+        $all = static::getAllKeyed();
+        return array_key_exists($key, $all) && $all[$key] !== null ? $all[$key] : $default;
     }
 
     /**
@@ -40,7 +64,7 @@ class PlatformSetting extends Model
      */
     public static function set(string $key, $value, ?string $description = null, string $group = 'general'): self
     {
-        return static::updateOrCreate(
+        $setting = static::updateOrCreate(
             ['key' => $key],
             [
                 'value' => (string) $value,
@@ -48,18 +72,26 @@ class PlatformSetting extends Model
                 'group' => $group,
             ]
         );
+        static::clearSettingsCache();
+
+        return $setting;
     }
 
     /**
-     * Get all settings as key => value dictionary.
+     * Get all settings as key => value dictionary (per-request container memoized + shared cache).
      */
     public static function getAllKeyed(): array
     {
+        if (app()->bound('platform_settings.memo')) {
+            return app()->make('platform_settings.memo');
+        }
+
         try {
-            if (!Schema::hasTable('platform_settings')) {
-                return [];
-            }
-            return static::pluck('value', 'key')->toArray();
+            $all = Cache::remember('platform_settings_all', 300, function () {
+                return static::pluck('value', 'key')->toArray();
+            });
+            app()->instance('platform_settings.memo', $all);
+            return $all;
         } catch (\Throwable $e) {
             return [];
         }
