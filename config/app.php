@@ -15,6 +15,8 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    'admin_prefix' => env('ADMIN_ROUTE_PREFIX', 'admin'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment

@@ -24,34 +24,38 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/products', [ProductController::class, 'index'])->name('products.index');
 Route::get('/products/{product}', [ProductController::class, 'show'])->name('products.show');
 Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
-Route::match(['get', 'post'], '/track-order', [HomeController::class, 'trackOrder'])->name('orders.track');
+Route::match(['get', 'post'], '/track-order', [HomeController::class, 'trackOrder'])->middleware('throttle:20,1')->name('orders.track');
 
 // Shopping Cart & Buy Now (Section 4.8 & 4.9)
 Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
-Route::post('/cart/add', [CartController::class, 'add'])->name('cart.add');
-Route::post('/cart/buy-now', [CartController::class, 'buyNow'])->name('cart.buy-now');
-Route::post('/cart/delivery-zone', [CartController::class, 'updateDeliveryZone'])->name('cart.delivery-zone');
-Route::post('/cart/{cartItem}/update', [CartController::class, 'updateQuantity'])->name('cart.update');
-Route::delete('/cart/{cartItem}', [CartController::class, 'remove'])->name('cart.remove');
+Route::middleware('throttle:60,1')->group(function () {
+    Route::post('/cart/add', [CartController::class, 'add'])->name('cart.add');
+    Route::post('/cart/buy-now', [CartController::class, 'buyNow'])->name('cart.buy-now');
+    Route::post('/cart/delivery-zone', [CartController::class, 'updateDeliveryZone'])->name('cart.delivery-zone');
+    Route::post('/cart/{cartItem}/update', [CartController::class, 'updateQuantity'])->name('cart.update');
+    Route::delete('/cart/{cartItem}', [CartController::class, 'remove'])->name('cart.remove');
+});
 
-// SSLCommerz Payments & Simulator (Section 4.10 & 4.11)
-Route::match(['get', 'post'], '/payment/sslcommerz/success', [CheckoutController::class, 'paymentSuccess'])->name('payment.sslcommerz.success');
-Route::match(['get', 'post'], '/payment/sslcommerz/fail', [CheckoutController::class, 'paymentFail'])->name('payment.sslcommerz.fail');
-Route::match(['get', 'post'], '/payment/sslcommerz/cancel', [CheckoutController::class, 'paymentCancel'])->name('payment.sslcommerz.cancel');
-Route::get('/payment/simulator', [CheckoutController::class, 'simulator'])->name('payment.simulator');
+// SSLCommerz Payment Callbacks (Section 4.10 & 4.11)
+Route::middleware('throttle:30,1')->group(function () {
+    Route::match(['get', 'post'], '/payment/sslcommerz/success', [CheckoutController::class, 'paymentSuccess'])->name('payment.sslcommerz.success');
+    Route::match(['get', 'post'], '/payment/sslcommerz/fail', [CheckoutController::class, 'paymentFail'])->name('payment.sslcommerz.fail');
+    Route::match(['get', 'post'], '/payment/sslcommerz/cancel', [CheckoutController::class, 'paymentCancel'])->name('payment.sslcommerz.cancel');
+});
 
 // Guest Authentication Routes (Section 4.1 & 4.2)
 Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
 
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
 });
 
 // Authenticated Routes
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::get('/payment/simulator', [CheckoutController::class, 'simulator'])->name('payment.simulator');
 
     // Role Dispatcher
     Route::get('/dashboard', function () {
@@ -77,40 +81,44 @@ Route::middleware('auth')->group(function () {
 
     // Checkout & Order Placement (Section 4.10)
     Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
-    Route::post('/checkout', [CheckoutController::class, 'process'])->name('checkout.process');
+    Route::post('/checkout', [CheckoutController::class, 'process'])->middleware('throttle:10,1')->name('checkout.process');
 
     // Customer Dashboard & Order Tracking (Section 4.14, 4.15, 4.16)
     Route::get('/customer/dashboard', [CustomerDashboardController::class, 'dashboard'])->name('customer.dashboard');
     Route::get('/customer/orders', [CustomerDashboardController::class, 'orders'])->name('customer.orders');
     Route::get('/customer/orders/{order}', [CustomerDashboardController::class, 'showOrder'])->name('customer.orders.show');
-    Route::post('/customer/orders/{order}/cancel', [CustomerDashboardController::class, 'cancelOrder'])->name('customer.orders.cancel');
+    Route::post('/customer/orders/{order}/cancel', [CustomerDashboardController::class, 'cancelOrder'])->middleware('throttle:15,1')->name('customer.orders.cancel');
     Route::get('/customer/profile', [CustomerDashboardController::class, 'profile'])->name('customer.profile');
     Route::post('/customer/profile', [CustomerDashboardController::class, 'updateProfile'])->name('customer.profile.update');
-    Route::post('/customer/password', [CustomerDashboardController::class, 'updatePassword'])->name('customer.password.update');
+    Route::post('/customer/password', [CustomerDashboardController::class, 'updatePassword'])->middleware('throttle:5,1')->name('customer.password.update');
     Route::get('/customer/reviews', [CustomerDashboardController::class, 'reviews'])->name('customer.reviews');
-    Route::post('/customer/reviews', [CustomerDashboardController::class, 'submitReview'])->name('customer.reviews.submit');
-    Route::delete('/customer/reviews/{review}', [CustomerDashboardController::class, 'deleteReview'])->name('customer.reviews.delete');
+    Route::post('/customer/reviews', [CustomerDashboardController::class, 'submitReview'])->middleware('throttle:20,1')->name('customer.reviews.submit');
+    Route::delete('/customer/reviews/{review}', [CustomerDashboardController::class, 'deleteReview'])->middleware('throttle:20,1')->name('customer.reviews.delete');
 
     // Review Replies & Reactions (Facebook-style engagement for all authenticated users)
-    Route::post('/reviews/{review}/replies', [ReviewInteractionController::class, 'storeReply'])->name('reviews.replies.store');
-    Route::delete('/review-replies/{reply}', [ReviewInteractionController::class, 'destroyReply'])->name('reviews.replies.destroy');
-    Route::post('/reviews/{review}/react', [ReviewInteractionController::class, 'toggleReaction'])->name('reviews.react');
+    Route::middleware('throttle:30,1')->group(function () {
+        Route::post('/reviews/{review}/replies', [ReviewInteractionController::class, 'storeReply'])->name('reviews.replies.store');
+        Route::delete('/review-replies/{reply}', [ReviewInteractionController::class, 'destroyReply'])->name('reviews.replies.destroy');
+        Route::post('/reviews/{review}/react', [ReviewInteractionController::class, 'toggleReaction'])->name('reviews.react');
+    });
 
     // In-App Notifications
-    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
-    Route::post('/notifications/{id}/read', [NotificationController::class, 'markRead'])->name('notifications.read');
-    Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
-    Route::delete('/notifications/{id}', [NotificationController::class, 'destroy'])->name('notifications.destroy');
+    Route::middleware('throttle:60,1')->group(function () {
+        Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+        Route::post('/notifications/{id}/read', [NotificationController::class, 'markRead'])->name('notifications.read');
+        Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
+        Route::delete('/notifications/{id}', [NotificationController::class, 'destroy'])->name('notifications.destroy');
+    });
 
     // Seller Hub (Section 4.6, 4.7, 4.17, 4.20)
-    Route::prefix('seller')->name('seller.')->group(function () {
+    Route::middleware('role:seller,admin')->prefix('seller')->name('seller.')->group(function () {
         Route::get('/dashboard', [SellerController::class, 'dashboard'])->name('dashboard');
         Route::get('/orders', [SellerController::class, 'orders'])->name('orders');
         Route::post('/orders/{order}/status', [SellerController::class, 'updateOrderStatus'])->name('orders.status');
         Route::get('/commissions', [SellerController::class, 'commissions'])->name('commissions');
         Route::get('/profile', [SellerController::class, 'profile'])->name('profile');
         Route::post('/profile', [SellerController::class, 'updateProfile'])->name('profile.update');
-        Route::post('/password', [SellerController::class, 'updatePassword'])->name('password.update');
+        Route::post('/password', [SellerController::class, 'updatePassword'])->middleware('throttle:5,1')->name('password.update');
         Route::get('/store', [SellerController::class, 'storeSettings'])->name('store');
         Route::post('/store', [SellerController::class, 'updateStoreSettings'])->name('store.update');
 
@@ -127,12 +135,14 @@ Route::middleware('auth')->group(function () {
         Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
     });
 
-    // Global aliases for legacy route name compatibility
-    Route::post('/products', [ProductController::class, 'store'])->name('products.store');
-    Route::post('/categories', [CategoryController::class, 'store'])->name('categories.store');
+    // Global aliases for legacy route name compatibility (Seller/Admin only)
+    Route::middleware('role:seller,admin')->group(function () {
+        Route::post('/products', [ProductController::class, 'store'])->name('products.store');
+        Route::post('/categories', [CategoryController::class, 'store'])->name('categories.store');
+    });
 
-    // Admin Hub (Section 4.18, 4.19, 4.20, 4.21)
-    Route::prefix('admin')->name('admin.')->group(function () {
+    // Admin Hub (Hidden with 404 for non-admins + configurable prefix)
+    Route::middleware('role:admin')->prefix(config('app.admin_prefix', 'admin'))->name('admin.')->group(function () {
         Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
         Route::get('/sellers', [AdminController::class, 'sellers'])->name('sellers');
         Route::post('/sellers/{seller}/approve', [AdminController::class, 'approveSeller'])->name('sellers.approve');
@@ -151,6 +161,6 @@ Route::middleware('auth')->group(function () {
         Route::post('/settings', [AdminController::class, 'updateSettings'])->name('settings.update');
         Route::get('/profile', [AdminController::class, 'profile'])->name('profile');
         Route::post('/profile', [AdminController::class, 'updateProfile'])->name('profile.update');
-        Route::post('/password', [AdminController::class, 'updatePassword'])->name('password.update');
+        Route::post('/password', [AdminController::class, 'updatePassword'])->middleware('throttle:5,1')->name('password.update');
     });
 });
