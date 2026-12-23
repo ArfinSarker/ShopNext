@@ -149,12 +149,12 @@
     </div>
 
     <!-- Filters, Search & Sort Toolbar (Section 4.4) -->
-    <div id="catalog-toolbar" class="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs mb-8 scroll-mt-24">
-        <form id="catalogFilterForm" method="GET" action="{{ route('products.index') }}" class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+    <div id="catalog-toolbar" class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-xs mb-8 scroll-mt-24">
+        <form id="catalogFilterForm" method="GET" action="{{ route('products.index') }}" class="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3.5">
             <input type="hidden" name="scope" id="catalogScopeInput" value="{{ request('scope', 'all') }}">
 
             <!-- Search Input (Section 4.4 Item 3) -->
-            <div class="relative flex-1">
+            <div class="relative flex-1 min-w-[220px]">
                 <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
@@ -348,7 +348,7 @@
                                 <input type="hidden" name="quantity" value="1">
                                 <button type="submit" 
                                         @if(!$product->isAvailable()) disabled @endif 
-                                        class="w-full h-10 px-2.5 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 active:bg-indigo-100 border border-slate-200/90 hover:border-indigo-200 text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-2xs hover:shadow-xs cursor-pointer disabled:bg-slate-100 disabled:text-slate-400 disabled:border-slate-200 disabled:cursor-not-allowed group/btn" 
+                                        class="w-full h-10 px-2 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 active:bg-indigo-100 border border-slate-200/90 hover:border-indigo-200 text-[11px] font-bold whitespace-nowrap transition-all flex items-center justify-center gap-1 shadow-2xs hover:shadow-xs cursor-pointer disabled:bg-slate-100 disabled:text-slate-400 disabled:border-slate-200 disabled:cursor-not-allowed group/btn" 
                                         title="Add to Shopping Cart">
                                     <svg class="w-3.5 h-3.5 text-slate-500 group-hover/btn:text-indigo-600 transition shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.148a.75.75 0 00-.718-.977H5.25m2.25 8.125l-1.05-5.25m0 0l-.383-1.437M7.5 14.25L5.106 5.25m0 0H3.75M16.5 19.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zm-7.5 0a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" />
@@ -364,7 +364,7 @@
                                 <input type="hidden" name="quantity" value="1">
                                 <button type="submit" 
                                         @if(!$product->isAvailable()) disabled @endif 
-                                        class="w-full h-10 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-extrabold text-xs transition-all flex items-center justify-center gap-1.5 shadow-xs hover:shadow-md shadow-emerald-600/20 cursor-pointer disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none disabled:cursor-not-allowed group/btn" 
+                                        class="w-full h-10 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-extrabold text-[11px] whitespace-nowrap transition-all flex items-center justify-center gap-1 shadow-xs hover:shadow-md shadow-emerald-600/20 cursor-pointer disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none disabled:cursor-not-allowed group/btn" 
                                         title="Instant Checkout">
                                     <svg class="w-3.5 h-3.5 text-emerald-200 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                                         <path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/>

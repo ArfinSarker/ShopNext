@@ -319,9 +319,13 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-2xs">
                 <div class="flex items-center gap-4 min-w-0">
                     <div class="relative shrink-0">
-                        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-tr from-indigo-600 to-purple-600 text-white font-black text-base sm:text-lg flex items-center justify-center shadow-md shadow-indigo-600/20">
-                            {{ strtoupper(substr($sellerName, 0, 2)) }}
-                        </div>
+                        @if($product->seller?->store_logo_url)
+                            <img src="{{ $product->seller->store_logo_url }}" alt="{{ $sellerName }}" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl object-cover shadow-md border border-slate-200 bg-white">
+                        @else
+                            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-tr from-indigo-600 to-purple-600 text-white font-black text-base sm:text-lg flex items-center justify-center shadow-md shadow-indigo-600/20">
+                                {{ strtoupper(substr($sellerName, 0, 2)) }}
+                            </div>
+                        @endif
                         <span class="absolute -bottom-1 -right-1 flex h-3.5 w-3.5">
                             <span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500 border-2 border-white"></span>
                         </span>
@@ -600,9 +604,13 @@
                                             @endphp
                                             <div class="p-3 rounded-xl bg-white border border-slate-200/80 flex items-start justify-between gap-3" data-reply-id="{{ $reply->id }}">
                                                 <div class="flex items-start gap-2.5 min-w-0">
-                                                    <div class="w-7 h-7 rounded-lg bg-slate-800 text-white font-black flex items-center justify-center text-[10px] shrink-0">
-                                                        {{ strtoupper(substr($reply->user->name ?? 'U', 0, 1)) }}
-                                                    </div>
+                                                    @if($reply->user?->store_logo_url)
+                                                        <img src="{{ $reply->user->store_logo_url }}" alt="{{ $reply->user->name }}" class="w-7 h-7 rounded-lg object-cover shrink-0 border border-slate-200 bg-white">
+                                                    @else
+                                                        <div class="w-7 h-7 rounded-lg bg-slate-800 text-white font-black flex items-center justify-center text-[10px] shrink-0">
+                                                            {{ strtoupper(substr($reply->user->name ?? 'U', 0, 1)) }}
+                                                        </div>
+                                                    @endif
                                                     <div class="min-w-0">
                                                         <div class="flex flex-wrap items-center gap-1.5">
                                                             <span class="font-bold text-slate-900">{{ $reply->user->name ?? 'User' }}</span>

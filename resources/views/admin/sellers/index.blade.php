@@ -35,6 +35,11 @@
                 <p class="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
                     Review merchant onboarding applications, configure customized platform commission rates, audit seller stores, and manage account statuses.
                 </p>
+                <div class="pt-1">
+                    <a href="{{ route('admin.sellers.governance') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-sm transition">
+                        <span>Open KYC &amp; Store Change Approvals</span>
+                    </a>
+                </div>
             </div>
 
             <!-- Right KPI Metric Chips -->
@@ -168,9 +173,13 @@
                                 <!-- 1. Merchant & Store Details -->
                                 <td class="px-5 py-4">
                                     <div class="flex items-center gap-3">
-                                        <div class="w-10 h-10 rounded-2xl bg-slate-900 text-white flex items-center justify-center font-black text-xs shrink-0 shadow-2xs">
-                                            {{ strtoupper(substr($s->store_name ?: $s->name, 0, 2)) }}
-                                        </div>
+                                        @if($s->store_logo_url)
+                                            <img src="{{ $s->store_logo_url }}" alt="{{ $s->store_name ?: $s->name }}" class="w-10 h-10 rounded-2xl object-cover shrink-0 shadow-2xs border border-slate-200 bg-white">
+                                        @else
+                                            <div class="w-10 h-10 rounded-2xl bg-slate-900 text-white flex items-center justify-center font-black text-xs shrink-0 shadow-2xs">
+                                                {{ strtoupper(substr($s->store_name ?: $s->name, 0, 2)) }}
+                                            </div>
+                                        @endif
                                         <div class="min-w-0 max-w-[220px]">
                                             <div class="font-extrabold text-sm text-slate-900 truncate">
                                                 {{ $s->store_name ?? 'Unnamed Store' }}
@@ -309,9 +318,13 @@
                         <!-- Top: Avatar + Store Name + Status -->
                         <div class="flex items-start justify-between gap-3">
                             <div class="flex items-center gap-3 min-w-0">
-                                <div class="w-10 h-10 rounded-2xl bg-slate-900 text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
-                                    {{ strtoupper(substr($s->store_name ?: $s->name, 0, 2)) }}
-                                </div>
+                                @if($s->store_logo_url)
+                                    <img src="{{ $s->store_logo_url }}" alt="{{ $s->store_name ?: $s->name }}" class="w-10 h-10 rounded-2xl object-cover shrink-0 shadow-2xs border border-slate-200 bg-white">
+                                @else
+                                    <div class="w-10 h-10 rounded-2xl bg-slate-900 text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
+                                        {{ strtoupper(substr($s->store_name ?: $s->name, 0, 2)) }}
+                                    </div>
+                                @endif
                                 <div class="min-w-0">
                                     <div class="font-extrabold text-sm text-slate-900 truncate">
                                         {{ $s->store_name ?? 'Unnamed Store' }}

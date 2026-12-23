@@ -17,9 +17,13 @@
             <!-- Left Identity & Store Summary -->
             <div class="flex items-start sm:items-center gap-4 min-w-0">
                 <div class="relative shrink-0">
-                    <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-tr from-purple-600 via-indigo-600 to-indigo-500 text-white font-black text-lg sm:text-xl flex items-center justify-center shadow-lg shadow-purple-600/30 border border-white/20">
-                        {{ strtoupper(substr($seller->store_name ?? $seller->name, 0, 2)) }}
-                    </div>
+                    @if($seller->store_logo_url)
+                        <img src="{{ $seller->store_logo_url }}" alt="{{ $seller->store_name ?? $seller->name }}" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl object-cover shadow-lg shadow-purple-600/30 border border-white/20 bg-white">
+                    @else
+                        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-tr from-purple-600 via-indigo-600 to-indigo-500 text-white font-black text-lg sm:text-xl flex items-center justify-center shadow-lg shadow-purple-600/30 border border-white/20">
+                            {{ strtoupper(substr($seller->store_name ?? $seller->name, 0, 2)) }}
+                        </div>
+                    @endif
                     <span class="absolute -bottom-1 -right-1 flex h-3.5 w-3.5">
                         <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                         <span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500 border-2 border-slate-900"></span>
@@ -294,11 +298,11 @@
             <table class="w-full text-left text-xs">
                 <thead class="bg-slate-50/80 text-slate-500 uppercase tracking-wider font-extrabold text-[11px] border-b border-slate-100">
                     <tr>
-                        <th class="px-5 py-3.5">Order &amp; Customer</th>
-                        <th class="px-5 py-3.5">Package Items</th>
-                        <th class="px-5 py-3.5">Net Payout (Breakdown)</th>
-                        <th class="px-5 py-3.5 text-center">Status</th>
-                        <th class="px-5 py-3.5 text-center">Dispatch Control</th>
+                        <th class="px-5 py-3.5 whitespace-nowrap">Order &amp; Customer</th>
+                        <th class="px-5 py-3.5 whitespace-nowrap">Package Items</th>
+                        <th class="px-5 py-3.5 whitespace-nowrap">Net Payout (Breakdown)</th>
+                        <th class="px-5 py-3.5 text-center whitespace-nowrap">Status</th>
+                        <th class="px-5 py-3.5 text-center whitespace-nowrap">Dispatch Control</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 font-medium text-slate-700">
@@ -385,10 +389,17 @@
                                             Update
                                         </button>
                                     </form>
+                                @elseif(in_array($order->order_status, ['cancelled', 'returned_refunded']))
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200/80 text-[11px] font-bold">
+                                        <svg class="w-3.5 h-3.5 text-rose-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.4" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                        </svg>
+                                        <span>{{ $order->order_status === 'returned_refunded' ? 'Returned' : 'Cancelled' }}</span>
+                                    </span>
                                 @else
-                                    <span class="inline-flex items-center gap-1 text-[11px] text-slate-400 font-bold">
-                                        <svg class="w-3.5 h-3.5 text-emerald-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-                                        <span>Completed</span>
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold">
+                                        <svg class="w-3.5 h-3.5 text-emerald-500 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                                        <span>Delivered</span>
                                     </span>
                                 @endif
                             </td>

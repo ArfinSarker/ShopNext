@@ -5,9 +5,13 @@
     @auth
         <div class="p-4 bg-slate-800/80 rounded-2xl border border-slate-700/80">
             <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-2xl flex items-center justify-center font-black text-sm text-white shadow-sm shrink-0 {{ auth()->user()->isAdmin() ? 'bg-rose-600' : (auth()->user()->isSeller() ? 'bg-purple-600' : 'bg-indigo-600') }}">
-                    {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
-                </div>
+                @if(auth()->user()->store_logo_url)
+                    <img src="{{ auth()->user()->store_logo_url }}" alt="{{ auth()->user()->name }}" class="w-11 h-11 rounded-2xl object-cover shadow-sm shrink-0 border border-slate-200 bg-white">
+                @else
+                    <div class="w-11 h-11 rounded-2xl flex items-center justify-center font-black text-sm text-white shadow-sm shrink-0 {{ auth()->user()->isAdmin() ? 'bg-rose-600' : (auth()->user()->isSeller() ? 'bg-purple-600' : 'bg-indigo-600') }}">
+                        {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
+                    </div>
+                @endif
                 <div class="flex flex-col min-w-0 flex-1">
                     <div class="flex items-center justify-between gap-1">
                         <span class="text-sm font-bold text-white truncate">{{ auth()->user()->name }}</span>

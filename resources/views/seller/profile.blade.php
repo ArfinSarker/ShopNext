@@ -1,11 +1,9 @@
 @extends('layouts.app')
 
-@section('title', 'Merchant Profile & Store Settings - ' . ($seller->store_name ?? 'ShopNext'))
+@section('title', 'Merchant Profile & Store Governance - ' . ($seller->store_name ?? 'ShopNext'))
 
 @section('content')
 <div class="w-full">
-
-    <!-- Unified Seller Navigation Hub -->
     @include('partials.seller-nav')
 
     @if(session('password_success'))
@@ -35,353 +33,540 @@
         </div>
     @endif
 
-    <!-- Seller Identity & Store Header Card (Dark Purple/Slate gradient) -->
-    <div class="rounded-3xl bg-gradient-to-r from-slate-900 via-slate-800 to-purple-950 text-white p-6 sm:p-8 shadow-sm border border-slate-800 mb-8 relative overflow-hidden">
-        <div class="absolute -right-16 -top-16 w-64 h-64 bg-purple-500/10 rounded-full blur-3xl pointer-events-none"></div>
-
-        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+    <!-- Seller Identity & Completeness Hero Card -->
+    <div class="rounded-3xl bg-gradient-to-r from-slate-900 via-slate-800 to-purple-950 text-white p-6 sm:p-8 shadow-sm border border-slate-800 mb-6 relative overflow-hidden">
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div class="flex items-start sm:items-center gap-4">
-                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-purple-600 text-white font-black text-xl sm:text-2xl flex items-center justify-center shrink-0 shadow-lg shadow-purple-600/30 border-2 border-purple-400">
-                    {{ strtoupper(substr($seller->store_name ?? $seller->name, 0, 2)) }}
-                </div>
+                @if($seller->store_logo)
+                    <img src="{{ asset('storage/' . $seller->store_logo) }}" alt="{{ $seller->store_name }}" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover shrink-0 border-2 border-purple-400 shadow-lg bg-white">
+                @else
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-purple-600 text-white font-black text-xl sm:text-2xl flex items-center justify-center shrink-0 shadow-lg border-2 border-purple-400">
+                        {{ strtoupper(substr($seller->store_name ?? $seller->name, 0, 2)) }}
+                    </div>
+                @endif
                 <div>
                     <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                        @php
+                            $badgeLabel = match($seller->verification_badge) {
+                                'flagship' => 'Flagship Mall',
+                                'verified' => 'Verified Seller',
+                                default => 'Standard Store',
+                            };
+                            $kycPill = match($seller->kyc_status) {
+                                'verified' => 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
+                                'pending' => 'bg-amber-500/20 text-amber-300 border-amber-500/30',
+                                'rejected' => 'bg-rose-500/20 text-rose-300 border-rose-500/30',
+                                default => 'bg-slate-500/20 text-slate-300 border-slate-500/30',
+                            };
+                        @endphp
                         <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider bg-purple-500/20 text-purple-300 border border-purple-500/30">
-                            Merchant Partner
+                            {{ $badgeLabel }}
                         </span>
-                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                            <span>{{ $seller->status === 'active' ? 'Verified & Active' : ucfirst($seller->status) }}</span>
+                        <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider border {{ $kycPill }}">
+                            KYC: {{ ucfirst($seller->kyc_status ?? 'unverified') }}
                         </span>
+                        @if($seller->is_vacation_mode)
+                            <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider bg-amber-500/25 text-amber-200 border border-amber-400/40">
+                                Vacation Mode ON
+                            </span>
+                        @endif
                     </div>
 
                     <h1 class="text-2xl sm:text-3xl font-black text-white font-display tracking-tight">
                         {{ $seller->store_name ?? 'My Retail Store' }}
                     </h1>
-                    <p class="text-xs sm:text-sm text-slate-300 mt-1 font-medium flex items-center gap-2">
-                        <span>Owner: <strong class="text-white">{{ $seller->name }}</strong></span>
-                        <span>&bull;</span>
-                        <span class="font-mono text-purple-300">{{ $seller->email }}</span>
+                    <p class="text-xs text-slate-300 mt-1">
+                        Slug: <span class="font-mono text-indigo-300">/stores/{{ $seller->store_slug ?? 'pending' }}</span> &bull; Commission Tier: <strong class="text-white">{{ $commissionRate }}%</strong>
                     </p>
                 </div>
             </div>
 
-            <!-- Store Quick Stats -->
-            <div class="grid grid-cols-3 gap-3 pt-4 md:pt-0 border-t md:border-t-0 border-slate-700/60 text-center">
-                <div class="px-3 py-2 rounded-2xl bg-white/5 border border-white/10">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Products</span>
-                    <span class="text-lg sm:text-xl font-black text-white font-mono">{{ $totalProducts }}</span>
+            <!-- Profile Completeness & KPI Summary -->
+            <div class="w-full lg:w-80 bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/15">
+                <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+                    <span class="text-slate-200">Store Completeness</span>
+                    <span class="{{ $completeness['score'] >= 80 ? 'text-emerald-300' : 'text-amber-300' }} font-black">{{ $completeness['score'] }}%</span>
                 </div>
-                <div class="px-3 py-2 rounded-2xl bg-white/5 border border-white/10">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Orders</span>
-                    <span class="text-lg sm:text-xl font-black text-white font-mono">{{ $totalOrders }}</span>
+                <div class="w-full h-2 rounded-full bg-slate-900/60 overflow-hidden mb-2">
+                    <div class="h-full rounded-full {{ $completeness['score'] >= 80 ? 'bg-emerald-400' : 'bg-amber-400' }}" style="width: {{ $completeness['score'] }}%"></div>
                 </div>
-                <div class="px-3 py-2 rounded-2xl bg-white/5 border border-white/10">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Fee Rate</span>
-                    <span class="text-lg sm:text-xl font-black text-purple-300 font-mono">{{ number_format($commissionRate, 1) }}%</span>
-                </div>
+                @if(!empty($completeness['missing']))
+                    <p class="text-[11px] text-slate-300 leading-snug">
+                        Missing: {{ implode(', ', array_slice($completeness['missing'], 0, 3)) }}@if(count($completeness['missing']) > 3) +{{ count($completeness['missing']) - 3 }} more @endif
+                    </p>
+                @else
+                    <p class="text-[11px] text-emerald-300 font-bold">All merchant compliance &amp; store fields complete.</p>
+                @endif
             </div>
         </div>
     </div>
 
-    <!-- Main Content Grid -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8 items-start">
-        
-        <!-- Left Column: Store Profile & Merchant Details (2 Cols) -->
-        <div class="lg:col-span-2 space-y-6">
-            
-            <form action="{{ route('seller.profile.update') }}" method="POST">
-                @csrf
+    <!-- 5-Tab Section Switcher (Full-Width Segmented Bar) -->
+    <div class="bg-white rounded-2xl sm:rounded-3xl p-1.5 border border-slate-200 shadow-2xs mb-6 w-full" id="sellerProfileTabs">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5 w-full">
+            <button type="button" onclick="switchSellerTab('branding')" data-tab="branding" class="seller-tab-btn h-10 px-3 rounded-xl sm:rounded-2xl text-xs font-extrabold border flex items-center justify-center gap-1.5 bg-indigo-600 text-white border-indigo-600 shadow-xs cursor-pointer transition focus:outline-none">
+                <span>1. Store &amp; Brand</span>
+            </button>
+            <button type="button" onclick="switchSellerTab('kyc')" data-tab="kyc" class="seller-tab-btn h-10 px-3 rounded-xl sm:rounded-2xl text-xs font-bold border flex items-center justify-center gap-1.5 bg-slate-50 text-slate-700 border-slate-200/80 hover:border-indigo-300 cursor-pointer transition focus:outline-none">
+                <span>2. Business &amp; KYC</span>
+            </button>
+            <button type="button" onclick="switchSellerTab('fulfillment')" data-tab="fulfillment" class="seller-tab-btn h-10 px-3 rounded-xl sm:rounded-2xl text-xs font-bold border flex items-center justify-center gap-1.5 bg-slate-50 text-slate-700 border-slate-200/80 hover:border-indigo-300 cursor-pointer transition focus:outline-none">
+                <span>3. Warehouse &amp; Delivery</span>
+            </button>
+            <button type="button" onclick="switchSellerTab('payout')" data-tab="payout" class="seller-tab-btn h-10 px-3 rounded-xl sm:rounded-2xl text-xs font-bold border flex items-center justify-center gap-1.5 bg-slate-50 text-slate-700 border-slate-200/80 hover:border-indigo-300 cursor-pointer transition focus:outline-none">
+                <span>4. Payout &amp; Bank</span>
+            </button>
+            <button type="button" onclick="switchSellerTab('security')" data-tab="security" class="seller-tab-btn h-10 px-3 rounded-xl sm:rounded-2xl text-xs font-bold border flex items-center justify-center gap-1.5 bg-slate-50 text-slate-700 border-slate-200/80 hover:border-indigo-300 cursor-pointer transition focus:outline-none col-span-2 sm:col-span-1">
+                <span>5. Security &amp; Audit Log</span>
+            </button>
+        </div>
+    </div>
 
-                <!-- 1. Store & Brand Profile -->
-                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-2xs mb-6">
-                    <div class="flex items-center gap-3 pb-4 border-b border-slate-100 mb-6">
-                        <div class="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
-                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 21v-7.5a.75.75 0 01.75-.75h3a.75.75 0 01.75.75V21m-4.5 0H2.36m11.14 0H18m0 0h3.64m-1.39 0V9.349m-16.5 11.651V9.35m0 0a3.001 3.001 0 003.75-.614A2.993 2.993 0 009 9.35c.75 0 1.453-.277 2-.741a2.993 2.993 0 002 .741 2.993 2.993 0 002-.741 3.001 3.001 0 003.75.614z" />
-                            </svg>
-                        </div>
-                        <div>
-                            <h2 class="text-base font-black text-slate-900 font-display">Store &amp; Brand Profile</h2>
-                            <p class="text-xs text-slate-500 font-medium">Public store identity displayed to customers on product pages and receipts</p>
-                        </div>
+    <!-- TAB 1: STORE & BRAND PROFILE (Editable + Approval-Required + Read-Only) -->
+    <div id="tab-panel-branding" class="seller-tab-panel space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Editable Branding Form -->
+            <div class="lg:col-span-2 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-2xs">
+                <div class="flex items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-900">Editable Storefront &amp; Branding</h2>
+                        <p class="text-xs text-slate-500">Changes here apply immediately to your customer-facing store.</p>
                     </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                        <div class="sm:col-span-2">
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Store / Brand Name *</label>
-                            <input 
-                                type="text" 
-                                name="store_name" 
-                                value="{{ old('store_name', $seller->store_name) }}" 
-                                required 
-                                placeholder="e.g. Apex Tech &amp; Gadgets"
-                                class="w-full h-11 px-4 rounded-xl border border-slate-200 focus:border-purple-600 focus:ring-4 focus:ring-purple-500/10 text-sm font-semibold outline-none transition"
-                            >
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Public Store Hotline / Phone</label>
-                            <input 
-                                type="text" 
-                                name="store_phone" 
-                                value="{{ old('store_phone', $seller->store_phone) }}" 
-                                placeholder="e.g. 01811223344"
-                                class="w-full h-11 px-4 rounded-xl border border-slate-200 focus:border-purple-600 focus:ring-4 focus:ring-purple-500/10 text-sm font-semibold outline-none transition"
-                            >
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Public Store Email Address</label>
-                            <input 
-                                type="email" 
-                                name="store_email" 
-                                value="{{ old('store_email', $seller->store_email) }}" 
-                                placeholder="e.g. support@apextech.com"
-                                class="w-full h-11 px-4 rounded-xl border border-slate-200 focus:border-purple-600 focus:ring-4 focus:ring-purple-500/10 text-sm font-semibold outline-none transition"
-                            >
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Physical Shop / Showroom Address</label>
-                            <input 
-                                type="text" 
-                                name="store_address" 
-                                value="{{ old('store_address', $seller->store_address) }}" 
-                                placeholder="e.g. Multiplan Center, Level 4, Elephant Road, Dhaka"
-                                class="w-full h-11 px-4 rounded-xl border border-slate-200 focus:border-purple-600 focus:ring-4 focus:ring-purple-500/10 text-sm font-semibold outline-none transition"
-                            >
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Platform Commission Rate</label>
-                            <div class="w-full h-11 px-4 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 text-xs font-bold flex items-center justify-between">
-                                <span>{{ number_format($commissionRate, 2) }}% Standard Fee</span>
-                                <span class="text-[10px] text-slate-400 uppercase">Fixed by Admin</span>
-                            </div>
-                        </div>
-
-                        <div class="sm:col-span-2">
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Store Tagline / Bio</label>
-                            <textarea 
-                                name="store_description" 
-                                rows="3" 
-                                placeholder="Describe what authentic products your physical store specializes in..."
-                                class="w-full p-4 rounded-xl border border-slate-200 focus:border-purple-600 focus:ring-4 focus:ring-purple-500/10 text-xs sm:text-sm font-medium outline-none transition"
-                            >{{ old('store_description', $seller->store_description) }}</textarea>
-                        </div>
-                    </div>
+                    <span class="px-2.5 py-1 rounded-lg text-[10px] font-black uppercase bg-emerald-50 text-emerald-700 border border-emerald-200">Editable</span>
                 </div>
 
-                <!-- 2. Merchant Owner Personal Contact -->
-                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-2xs mb-6">
-                    <div class="flex items-center gap-3 pb-4 border-b border-slate-100 mb-6">
-                        <div class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
-                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
-                            </svg>
+                <form action="{{ route('seller.profile.branding') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
+                    @csrf
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Store Logo (PNG/JPG/WEBP, max 2MB)</label>
+                            <input type="file" name="store_logo" accept="image/*" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
                         </div>
                         <div>
-                            <h2 class="text-base font-black text-slate-900 font-display">Merchant Owner Information</h2>
-                            <p class="text-xs text-slate-500 font-medium">Personal contact for store verification, payouts, and platform notices</p>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Store Banner / Cover (max 4MB)</label>
+                            <input type="file" name="store_banner" accept="image/*" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
                         </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Owner Full Name *</label>
-                            <input 
-                                type="text" 
-                                name="name" 
-                                value="{{ old('name', $seller->name) }}" 
-                                required
-                                class="w-full h-11 px-4 rounded-xl border border-slate-200 focus:border-purple-600 focus:ring-4 focus:ring-purple-500/10 text-sm font-semibold outline-none transition"
-                            >
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Owner Direct Mobile *</label>
-                            <input 
-                                type="text" 
-                                name="phone" 
-                                value="{{ old('phone', $seller->phone) }}" 
-                                required
-                                class="w-full h-11 px-4 rounded-xl border border-slate-200 focus:border-purple-600 focus:ring-4 focus:ring-purple-500/10 text-sm font-semibold outline-none transition"
-                            >
-                        </div>
-
                         <div class="sm:col-span-2">
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Registered Login Email</label>
-                            <div class="relative">
-                                <input 
-                                    type="email" 
-                                    value="{{ $seller->email }}" 
-                                    disabled 
-                                    class="w-full h-11 px-4 rounded-xl border border-slate-200 bg-slate-50 text-slate-500 text-sm font-semibold cursor-not-allowed"
-                                >
-                                <span class="absolute right-3.5 top-3 text-[10px] font-bold text-slate-400 bg-white px-2 py-0.5 rounded border border-slate-200">
-                                    Primary ID
-                                </span>
-                            </div>
-                            <p class="text-[11px] text-slate-400 mt-1">To change your registered business email, please submit a request to the main platform administrator.</p>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Short Bio / Tagline</label>
+                            <input type="text" name="store_tagline" value="{{ old('store_tagline', $seller->store_tagline) }}" placeholder="e.g. Official Authentic Tech & Warranty Hub" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">About Us / Store Description</label>
+                            <textarea name="store_description" rows="3" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-indigo-500">{{ old('store_description', $seller->store_description) }}</textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Operating Hours</label>
+                            <input type="text" name="operating_hours" value="{{ old('operating_hours', $seller->operating_hours) }}" placeholder="e.g. Sat - Thu, 10:00 AM - 9:00 PM" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <div class="flex items-center pt-5">
+                            <label class="inline-flex items-center gap-2.5 cursor-pointer">
+                                <input type="checkbox" name="is_vacation_mode" value="1" {{ old('is_vacation_mode', $seller->is_vacation_mode) ? 'checked' : '' }} class="w-4 h-4 rounded text-indigo-600">
+                                <span class="text-xs font-bold text-slate-700">Enable Vacation / Holiday Mode</span>
+                            </label>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Facebook Page URL</label>
+                            <input type="url" name="social_facebook" value="{{ old('social_facebook', $seller->social_links['facebook'] ?? '') }}" placeholder="https://facebook.com/yourstore" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Instagram URL</label>
+                            <input type="url" name="social_instagram" value="{{ old('social_instagram', $seller->social_links['instagram'] ?? '') }}" placeholder="https://instagram.com/yourstore" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">YouTube Channel URL</label>
+                            <input type="url" name="social_youtube" value="{{ old('social_youtube', $seller->social_links['youtube'] ?? '') }}" placeholder="https://youtube.com/@yourstore" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Official Website URL</label>
+                            <input type="url" name="social_website" value="{{ old('social_website', $seller->social_links['website'] ?? '') }}" placeholder="https://yourstore.com" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Store Return &amp; Packaging Policy</label>
+                            <textarea name="store_policies" rows="2" placeholder="7-day replacement warranty for sealed defects..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-indigo-500">{{ old('store_policies', $seller->store_policies) }}</textarea>
                         </div>
                     </div>
-
-                    <div class="mt-8 pt-5 border-t border-slate-100 flex items-center justify-end">
-                        <button 
-                            type="submit" 
-                            class="h-11 px-8 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-black text-xs shadow-md shadow-purple-600/25 transition-all duration-200 cursor-pointer active:scale-[0.98] flex items-center gap-2"
-                        >
-                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-                            </svg>
-                            <span>Save Merchant Profile</span>
+                    <div class="pt-3 flex justify-end">
+                        <button type="submit" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow-sm cursor-pointer transition">
+                            Save Branding &amp; Policies
                         </button>
                     </div>
-                </div>
-            </form>
-
-        </div>
-
-        <!-- Right Column: Password & Account Security (1 Col) -->
-        <div class="lg:col-span-1 space-y-6">
-            
-            <!-- Security & Password Card -->
-            <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs">
-                <div class="flex items-center gap-3 pb-4 border-b border-slate-100 mb-5">
-                    <div class="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
-                        </svg>
-                    </div>
-                    <div>
-                        <h3 class="text-base font-black text-slate-900 font-display">Merchant Security</h3>
-                        <p class="text-[11px] text-slate-500 font-medium">Update your login credentials</p>
-                    </div>
-                </div>
-
-                <form action="{{ route('seller.password.update') }}" method="POST" class="space-y-4">
-                    @csrf
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Current Password *</label>
-                        <input 
-                            type="password" 
-                            name="current_password" 
-                            required 
-                            placeholder="Enter current password"
-                            class="w-full h-10 px-3.5 rounded-xl border border-slate-200 focus:border-purple-600 focus:ring-4 focus:ring-purple-500/10 text-xs font-semibold outline-none transition"
-                        >
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">New Password *</label>
-                        <input 
-                            type="password" 
-                            name="password" 
-                            required 
-                            placeholder="Min. 6 characters"
-                            class="w-full h-10 px-3.5 rounded-xl border border-slate-200 focus:border-purple-600 focus:ring-4 focus:ring-purple-500/10 text-xs font-semibold outline-none transition"
-                        >
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Confirm New Password *</label>
-                        <input 
-                            type="password" 
-                            name="password_confirmation" 
-                            required 
-                            placeholder="Repeat new password"
-                            class="w-full h-10 px-3.5 rounded-xl border border-slate-200 focus:border-purple-600 focus:ring-4 focus:ring-purple-500/10 text-xs font-semibold outline-none transition"
-                        >
-                    </div>
-
-                    <button 
-                        type="submit" 
-                        class="w-full h-10 mt-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-sm transition active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2"
-                    >
-                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
-                        </svg>
-                        <span>Change Password</span>
-                    </button>
                 </form>
             </div>
 
-            <!-- Store Public Info Card -->
-            <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs group">
-                <div class="flex items-center justify-between pb-3.5 mb-3.5 border-b border-slate-100">
-                    <h3 class="text-xs font-black uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                        <div class="w-6 h-6 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
-                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+            <!-- Approval-Required + Read-Only Column -->
+            <div class="space-y-6">
+                <!-- Read-Only Identity Card -->
+                <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-2xs space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-extrabold text-slate-900">Read-Only Store Identity</h3>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-black uppercase bg-slate-100 text-slate-600 border border-slate-200">Read-Only</span>
+                    </div>
+                    <div class="text-xs space-y-2.5 pt-2">
+                        <div>
+                            <span class="text-slate-400 block font-semibold">Permanent Store URL / Slug</span>
+                            <span class="font-mono font-bold text-slate-800">/stores/{{ $seller->store_slug ?? 'pending' }}</span>
                         </div>
-                        <span>Storefront Public Presence</span>
-                    </h3>
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                        <span>Live</span>
-                    </span>
+                        <div>
+                            <span class="text-slate-400 block font-semibold">Verification Status</span>
+                            <span class="font-bold text-indigo-600 uppercase">{{ $seller->verification_badge }}</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block font-semibold">Platform Commission / Metrics</span>
+                            <span class="font-bold text-slate-800">{{ $commissionRate }}% Fee &bull; {{ $totalOrders }} Orders &bull; ৳{{ number_format($totalEarnings, 2) }}</span>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="space-y-3.5 text-xs text-slate-600">
+                <!-- Approval-Required Change Request Form -->
+                <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-2xs">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-extrabold text-slate-900">Request Protected Change</h3>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-black uppercase bg-amber-50 text-amber-700 border border-amber-200">Admin Approval</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mb-3">Brand Name or Support Hotline/Email changes require Admin review to prevent impersonation &amp; broken URLs.</p>
+
+                    <form action="{{ route('seller.profile.change-request') }}" method="POST" class="space-y-3">
+                        @csrf
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">Change Type</label>
+                            <select name="request_type" id="crTypeSelect" onchange="toggleCrFields()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-white outline-none">
+                                <option value="brand_identity">Shop / Brand Name</option>
+                                <option value="support_contact">Support Hotline / Email</option>
+                                <option value="kyc_reverification">Re-KYC / Ownership Transfer</option>
+                            </select>
+                        </div>
+                        <div id="crBrandField">
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">Requested New Brand Name</label>
+                            <input type="text" name="store_name" value="{{ $seller->store_name }}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none">
+                        </div>
+                        <div id="crContactFields" class="hidden space-y-2">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-700 mb-1">New Support Hotline</label>
+                                <input type="text" name="store_phone" value="{{ $seller->store_phone }}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-700 mb-1">New Support Email</label>
+                                <input type="email" name="store_email" value="{{ $seller->store_email }}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">Reason for Change *</label>
+                            <textarea name="reason" rows="2" required placeholder="Explain why this change is needed..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none"></textarea>
+                        </div>
+                        <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs cursor-pointer transition">
+                            Submit for Admin Approval
+                        </button>
+                    </form>
+
+                    @if($pendingRequests->isNotEmpty())
+                        <div class="mt-4 pt-3 border-t border-slate-100 space-y-2">
+                            <span class="text-[10px] font-black uppercase text-slate-400">Recent Requests</span>
+                            @foreach($pendingRequests as $cr)
+                                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] flex items-center justify-between gap-2">
+                                    <span class="font-bold text-slate-700 truncate">{{ str_replace('_', ' ', ucfirst($cr->request_type)) }}</span>
+                                    <span class="px-2 py-0.5 rounded font-black uppercase text-[9px] {{ $cr->status === 'approved' ? 'bg-emerald-100 text-emerald-700' : ($cr->status === 'rejected' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700') }}">
+                                        {{ $cr->status }}
+                                    </span>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 2: BUSINESS, OWNER & KYC / LEGAL INFO -->
+    <div id="tab-panel-kyc" class="seller-tab-panel hidden">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-2xs w-full">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-100">
+                <div>
+                    <h2 class="text-base font-extrabold text-slate-900">Business, Owner &amp; Legal / KYC Verification</h2>
+                    <p class="text-xs text-slate-500">Legal records are strictly locked once verified by Admin.</p>
+                </div>
+                <span class="px-3 py-1 rounded-full text-xs font-black uppercase {{ $seller->kyc_status === 'verified' ? 'bg-emerald-100 text-emerald-800' : ($seller->kyc_status === 'pending' ? 'bg-amber-100 text-amber-800' : ($seller->kyc_status === 'rejected' ? 'bg-rose-100 text-rose-800' : 'bg-slate-100 text-slate-700')) }}">
+                    {{ $seller->kyc_status === 'verified' ? 'Locked & Verified' : ucfirst($seller->kyc_status ?? 'unverified') }}
+                </span>
+            </div>
+
+            @if($seller->kyc_status === 'rejected' && $seller->kyc_rejection_reason)
+                <div class="mb-4 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 font-semibold">
+                    Rejection Reason: {{ $seller->kyc_rejection_reason }}
+                </div>
+            @endif
+
+            @php $kycLocked = ($seller->kyc_status === 'verified'); @endphp
+            <form action="{{ route('seller.profile.kyc') }}" method="POST" class="space-y-4">
+                @csrf
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <span class="text-slate-400 block text-[10px] uppercase font-bold tracking-wider">Public Store Slug</span>
-                        <div class="flex items-center gap-2 mt-1">
-                            <code class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-indigo-600 font-mono font-bold text-xs">
-                                {{ $seller->store_slug ?? Str::slug($seller->store_name ?? $seller->name) }}
-                            </code>
-                            <button 
-                                type="button" 
-                                onclick="copyStoreUrl('{{ route('products.index', ['seller' => $seller->id]) }}', this)" 
-                                class="text-[11px] font-bold text-slate-500 hover:text-indigo-600 transition-colors duration-200 cursor-pointer flex items-center gap-1"
-                                title="Copy Storefront URL"
-                            >
-                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.849A2.25 2.25 0 0118 6v12a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18V6A2.25 2.25 0 016 3.75h1.5m9 0.099h-9m9 0A2.25 2.25 0 0015 3h-6a2.25 2.25 0 00-2.25.849M9 9h6m-6 3h6m-6 3h3"/></svg>
-                                <span class="copy-text">Copy Link</span>
-                            </button>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Owner Legal Name (As per NID/Passport) *</label>
+                        <input type="text" name="owner_legal_name" value="{{ old('owner_legal_name', $seller->owner_legal_name) }}" {{ $kycLocked ? 'disabled' : 'required' }} class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm {{ $kycLocked ? 'bg-slate-50 text-slate-500 cursor-not-allowed' : '' }}">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Account / Business Type *</label>
+                        <select name="business_type" {{ $kycLocked ? 'disabled' : 'required' }} class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm bg-white {{ $kycLocked ? 'bg-slate-50 text-slate-500 cursor-not-allowed' : '' }}">
+                            <option value="individual" {{ old('business_type', $seller->business_type) === 'individual' ? 'selected' : '' }}>Individual Proprietor</option>
+                            <option value="business" {{ old('business_type', $seller->business_type) === 'business' ? 'selected' : '' }}>Registered Business / Company</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">NID / Passport Number *</label>
+                        <input type="text" name="nid_or_passport" value="{{ old('nid_or_passport', $seller->nid_or_passport) }}" {{ $kycLocked ? 'disabled' : 'required' }} class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm {{ $kycLocked ? 'bg-slate-50 text-slate-500 cursor-not-allowed' : '' }}">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Trade License Number</label>
+                        <input type="text" name="trade_license" value="{{ old('trade_license', $seller->trade_license) }}" {{ $kycLocked ? 'disabled' : '' }} class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm {{ $kycLocked ? 'bg-slate-50 text-slate-500 cursor-not-allowed' : '' }}">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">TIN / BIN / VAT Registration Number</label>
+                        <input type="text" name="tin_bin_vat" value="{{ old('tin_bin_vat', $seller->tin_bin_vat) }}" {{ $kycLocked ? 'disabled' : '' }} class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm {{ $kycLocked ? 'bg-slate-50 text-slate-500 cursor-not-allowed' : '' }}">
+                    </div>
+                </div>
+                @if(!$kycLocked)
+                    <div class="pt-3 flex justify-end">
+                        <button type="submit" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs cursor-pointer transition">
+                            Submit KYC for Verification
+                        </button>
+                    </div>
+                @else
+                    <p class="text-xs text-slate-500 pt-2">Verified on {{ $seller->kyc_verified_at?->format('M d, Y') }}. Need to transfer ownership? Use <strong>Re-KYC / Ownership Transfer</strong> under Store &amp; Brand.</p>
+                @endif
+            </form>
+        </div>
+    </div>
+
+    <!-- TAB 3: ADDRESS, WAREHOUSE & DELIVERY SETTINGS -->
+    <div id="tab-panel-fulfillment" class="seller-tab-panel hidden">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-2xs w-full">
+            <div class="pb-4 mb-5 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h2 class="text-base font-extrabold text-slate-900">Warehouse, Return Address &amp; Delivery Zones</h2>
+                    <p class="text-xs text-slate-500">Configure pickup hubs, return address, handling time, and store delivery preferences.</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg text-[10px] font-black uppercase bg-emerald-50 text-emerald-700 border border-emerald-200">Editable</span>
+            </div>
+            <form action="{{ route('seller.profile.fulfillment') }}" method="POST" class="space-y-4">
+                @csrf
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Pickup / Warehouse Address *</label>
+                        <input type="text" name="warehouse_address" value="{{ old('warehouse_address', $seller->warehouse_address ?: $seller->store_address) }}" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Return Parcel Address *</label>
+                        <input type="text" name="return_address" value="{{ old('return_address', $seller->return_address ?: $seller->store_address) }}" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Inside Dhaka Preferred Fee (৳)</label>
+                        <input type="number" step="0.01" name="delivery_fee_inside" value="{{ old('delivery_fee_inside', $seller->delivery_fee_inside) }}" placeholder="Platform DB: ৳{{ $siteSettings['delivery_fee_inside'] ?? 60 }}" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Outside Dhaka Preferred Fee (৳)</label>
+                        <input type="number" step="0.01" name="delivery_fee_outside" value="{{ old('delivery_fee_outside', $seller->delivery_fee_outside) }}" placeholder="Platform DB: ৳{{ $siteSettings['delivery_fee_outside'] ?? 120 }}" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Free Shipping Threshold (৳)</label>
+                        <input type="number" step="0.01" name="free_shipping_threshold" value="{{ old('free_shipping_threshold', $seller->free_shipping_threshold) }}" placeholder="Platform DB: ৳{{ $siteSettings['free_delivery_threshold'] ?? 5000 }}" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Order Handling Time (Business Days) *</label>
+                        <input type="number" min="1" max="30" name="handling_time_days" value="{{ old('handling_time_days', $seller->handling_time_days ?? 2) }}" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                </div>
+                <div class="pt-3 flex justify-end">
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs cursor-pointer transition">
+                        Save Fulfillment Settings
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TAB 4: PAYOUT & SETTLEMENT (STEP-UP SECURITY) -->
+    <div id="tab-panel-payout" class="seller-tab-panel hidden">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-2xs w-full">
+            <div class="pb-4 mb-5 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h2 class="text-base font-extrabold text-slate-900">Payout &amp; Bank / MFS Settlement</h2>
+                    <p class="text-xs text-slate-500">Protected by Step-Up Password Confirmation and a 48-hour payout cooling-off hold.</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg text-[10px] font-black uppercase bg-amber-50 text-amber-700 border border-amber-200">Step-Up Protected</span>
+            </div>
+
+            @if($seller->payout_hold_until && $seller->payout_hold_until->isFuture())
+                <div class="mb-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 font-semibold">
+                    Security Cooling-Off Active: Payout withdrawals are temporarily held until <strong>{{ $seller->payout_hold_until->format('M d, Y h:i A') }}</strong> following your recent account change.
+                </div>
+            @endif
+
+            <form action="{{ route('seller.profile.payout') }}" method="POST" class="space-y-4">
+                @csrf
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Payout Method *</label>
+                        <select name="payout_method" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+                            <option value="bank" {{ old('payout_method', $seller->payout_method) === 'bank' ? 'selected' : '' }}>Bank Transfer (BEFTN / NPSB)</option>
+                            <option value="bkash" {{ old('payout_method', $seller->payout_method) === 'bkash' ? 'selected' : '' }}>bKash Merchant / Personal</option>
+                            <option value="nagad" {{ old('payout_method', $seller->payout_method) === 'nagad' ? 'selected' : '' }}>Nagad Wallet</option>
+                            <option value="rocket" {{ old('payout_method', $seller->payout_method) === 'rocket' ? 'selected' : '' }}>Rocket (DBBL)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Account / Wallet Number *</label>
+                        <input type="text" name="payout_account_number" value="{{ old('payout_account_number', $seller->payout_account_number) }}" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Account Holder Name {{ $seller->kyc_status === 'verified' ? '(KYC Locked)' : '' }}</label>
+                        <input type="text" name="payout_account_holder" value="{{ $seller->kyc_status === 'verified' ? ($seller->owner_legal_name ?: $seller->payout_account_holder) : old('payout_account_holder', $seller->payout_account_holder) }}" {{ $seller->kyc_status === 'verified' ? 'readonly' : '' }} class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm {{ $seller->kyc_status === 'verified' ? 'bg-slate-50 text-slate-500' : '' }}">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Bank Name (For Bank Transfer)</label>
+                        <input type="text" name="payout_bank_name" value="{{ old('payout_bank_name', $seller->payout_bank_name) }}" placeholder="e.g. BRAC Bank / City Bank" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Branch Name</label>
+                        <input type="text" name="payout_branch_name" value="{{ old('payout_branch_name', $seller->payout_branch_name) }}" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Routing Number</label>
+                        <input type="text" name="payout_routing_number" value="{{ old('payout_routing_number', $seller->payout_routing_number) }}" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                    <div class="sm:col-span-2 pt-2 border-t border-slate-100">
+                        <label class="block text-xs font-bold text-rose-700 mb-1.5">Confirm Current Password (Step-Up Verification) *</label>
+                        <input type="password" name="current_password" required placeholder="Enter your current password to authorize payout change" class="w-full px-4 py-2.5 rounded-xl border border-rose-200 text-sm">
+                    </div>
+                </div>
+                <div class="pt-2 flex justify-end">
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs cursor-pointer transition">
+                        Verify &amp; Save Payout Account
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TAB 5: MERCHANT SECURITY, ACTIVE SESSIONS & AUDIT LOG -->
+    <div id="tab-panel-security" class="seller-tab-panel hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Change Password & 2FA -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-2xs space-y-6">
+                <div>
+                    <h2 class="text-base font-extrabold text-slate-900">Change Merchant Password</h2>
+                    <p class="text-xs text-slate-500">Minimum 8 characters with optional session revocation.</p>
+                </div>
+                <form action="{{ route('seller.password.update') }}" method="POST" class="space-y-3.5">
+                    @csrf
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Current Password *</label>
+                        <input type="password" name="current_password" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">New Password (min 8 chars) *</label>
+                        <input type="password" name="password" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Confirm New Password *</label>
+                        <input type="password" name="password_confirmation" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                    <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                        <input type="checkbox" name="logout_other_sessions" value="1" class="rounded text-indigo-600">
+                        <span>Log out all other active devices</span>
+                    </label>
+                    <div>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-xs cursor-pointer transition">
+                            Update Password
+                        </button>
+                    </div>
+                </form>
+
+                <div class="pt-5 border-t border-slate-100">
+                    <div class="flex items-center justify-between mb-3">
+                        <div>
+                            <h3 class="text-sm font-extrabold text-slate-900">Two-Factor Authentication (2FA)</h3>
+                            <p class="text-[11px] text-slate-500">Status: <strong class="{{ $seller->two_factor_enabled ? 'text-emerald-600' : 'text-slate-600' }}">{{ $seller->two_factor_enabled ? 'Enabled' : 'Disabled' }}</strong></p>
                         </div>
                     </div>
-
-                    <div>
-                        <span class="text-slate-400 block text-[10px] uppercase font-bold tracking-wider">Total Platform Net Earnings</span>
-                        <div class="text-slate-900 font-mono font-black text-base mt-0.5 text-emerald-600 flex items-baseline gap-0.5">
-                            <span class="text-xs text-emerald-500 font-bold select-none">৳</span>
-                            <span>{{ number_format($totalEarnings, 2) }}</span>
-                        </div>
-                    </div>
-
-                    <div class="pt-3 border-t border-slate-100 space-y-2">
-                        <!-- Primary Live Storefront Link with Smooth Transition -->
-                        <a 
-                            href="{{ route('products.index', ['seller' => $seller->id]) }}" 
-                            class="group/btn w-full py-2.5 px-4 rounded-xl bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white text-xs font-bold text-center flex items-center justify-center gap-2 border border-indigo-200/80 hover:border-indigo-600 shadow-2xs hover:shadow-md transition-all duration-300 ease-out hover:scale-[1.02] active:scale-[0.98]"
-                        >
-                            <span>View Live Marketplace</span>
-                            <svg class="w-4 h-4 transform group-hover/btn:translate-x-1 transition-transform duration-300 ease-out" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-                            </svg>
-                        </a>
-
-                        <p class="text-[10px] text-slate-400 text-center">
-                            Opens your live catalog as seen by marketplace customers
-                        </p>
-                    </div>
+                    <form action="{{ route('seller.security.2fa') }}" method="POST" class="flex items-center gap-2">
+                        @csrf
+                        <input type="password" name="current_password" required placeholder="Current password" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                        <button type="submit" class="px-4 py-2 rounded-xl {{ $seller->two_factor_enabled ? 'bg-rose-600 hover:bg-rose-700' : 'bg-emerald-600 hover:bg-emerald-700' }} text-white font-extrabold text-xs cursor-pointer">
+                            {{ $seller->two_factor_enabled ? 'Disable 2FA' : 'Enable 2FA' }}
+                        </button>
+                    </form>
                 </div>
             </div>
 
-            <script>
-                function copyStoreUrl(url, btn) {
-                    navigator.clipboard.writeText(url).then(() => {
-                        const textSpan = btn.querySelector('.copy-text');
-                        if (textSpan) {
-                            textSpan.textContent = 'Copied!';
-                            setTimeout(() => { textSpan.textContent = 'Copy Link'; }, 2000);
-                        }
-                    });
-                }
-            </script>
+            <!-- Active Sessions & Audit Log -->
+            <div class="space-y-6">
+                <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-2xs">
+                    <h3 class="text-sm font-extrabold text-slate-900 mb-3">Active Sessions</h3>
+                    <div class="space-y-2 max-h-48 overflow-y-auto">
+                        @forelse($activeSessions as $sess)
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 text-xs">
+                                <div class="min-w-0">
+                                    <div class="font-bold text-slate-800 truncate">{{ $sess->ip_address ?? 'Unknown IP' }} @if($sess->id === session()->getId()) <span class="text-emerald-600">(Current)</span> @endif</div>
+                                    <div class="text-[10px] text-slate-500 truncate">{{ $sess->user_agent }}</div>
+                                </div>
+                                @if($sess->id !== session()->getId())
+                                    <form action="{{ route('seller.security.sessions.revoke', $sess->id) }}" method="POST">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="text-[11px] font-bold text-rose-600 hover:underline cursor-pointer">Revoke</button>
+                                    </form>
+                                @endif
+                            </div>
+                        @empty
+                            <p class="text-xs text-slate-400">No tracked active sessions.</p>
+                        @endforelse
+                    </div>
+                </div>
 
+                <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-2xs">
+                    <h3 class="text-sm font-extrabold text-slate-900 mb-3">Merchant Security &amp; Profile Audit Log</h3>
+                    <div class="space-y-2 max-h-60 overflow-y-auto">
+                        @forelse($auditLogs as $log)
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] flex items-center justify-between gap-2">
+                                <div class="min-w-0">
+                                    <span class="font-extrabold text-slate-800">{{ $log->action }}</span>
+                                    <span class="text-slate-500 block truncate">By {{ $log->actor->name ?? 'System' }} &bull; IP: {{ $log->ip_address ?? '-' }}</span>
+                                </div>
+                                <span class="text-[10px] text-slate-400 shrink-0">{{ $log->created_at?->diffForHumans() }}</span>
+                            </div>
+                        @empty
+                            <p class="text-xs text-slate-400">No audit events recorded yet.</p>
+                        @endforelse
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </div>
+
+<script>
+    function switchSellerTab(tab) {
+        document.querySelectorAll('.seller-tab-panel').forEach(p => p.classList.add('hidden'));
+        const panel = document.getElementById('tab-panel-' + tab);
+        if (panel) panel.classList.remove('hidden');
+
+        document.querySelectorAll('.seller-tab-btn').forEach(btn => {
+            const active = btn.getAttribute('data-tab') === tab;
+            btn.classList.toggle('bg-indigo-600', active);
+            btn.classList.toggle('text-white', active);
+            btn.classList.toggle('border-indigo-600', active);
+            btn.classList.toggle('font-extrabold', active);
+            btn.classList.toggle('shadow-xs', active);
+            btn.classList.toggle('bg-slate-50', !active);
+            btn.classList.toggle('text-slate-700', !active);
+            btn.classList.toggle('border-slate-200/80', !active);
+            btn.classList.toggle('font-bold', !active);
+        });
+    }
+
+    function toggleCrFields() {
+        const val = document.getElementById('crTypeSelect').value;
+        document.getElementById('crBrandField').classList.toggle('hidden', val !== 'brand_identity');
+        document.getElementById('crContactFields').classList.toggle('hidden', val !== 'support_contact');
+    }
+</script>
 @endsection
