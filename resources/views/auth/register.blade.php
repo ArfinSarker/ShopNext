@@ -146,6 +146,9 @@
 </head>
 <body class="min-h-[100dvh] bg-slate-50 text-slate-900 flex flex-col justify-between selection:bg-indigo-600 selection:text-white antialiased relative overflow-x-hidden">
 
+    <!-- Global Role-Based Left Sidebar Drawer -->
+    @include('partials.sidebar')
+
     <!-- Unified ShopNext Header -->
     @include('partials.header')
 

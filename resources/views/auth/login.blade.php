@@ -134,6 +134,9 @@
 </head>
 <body class="min-h-[100dvh] bg-slate-50 text-slate-900 flex flex-col justify-between selection:bg-indigo-600 selection:text-white antialiased relative overflow-x-hidden">
 
+    <!-- Global Role-Based Left Sidebar Drawer -->
+    @include('partials.sidebar')
+
     <!-- Unified ShopNext Header -->
     @include('partials.header')
 
@@ -253,12 +256,12 @@
                                 </button>
                                 <button 
                                     type="button" 
-                                    onclick="fillDemo('seller@shopnext.com', 'seller12345')"
+                                    onclick="fillDemo('apex.tech@shopnext.com', 'seller12345')"
                                     class="px-2.5 py-2 rounded-xl bg-white hover:bg-purple-600 text-slate-900 hover:text-white font-bold text-xs border border-slate-300 hover:border-purple-600 transition shadow-xs flex flex-col items-center gap-0.5 cursor-pointer group"
                                     title="Auto-fill Merchant Seller credentials"
                                 >
                                     <span class="text-[10px] uppercase font-black text-purple-600 group-hover:text-white tracking-wider">Seller</span>
-                                    <span class="text-xs font-extrabold truncate w-full text-slate-800 group-hover:text-white">seller@...</span>
+                                    <span class="text-xs font-extrabold truncate w-full text-slate-800 group-hover:text-white">apex.tech@...</span>
                                 </button>
                                 <button 
                                     type="button" 
