@@ -9,7 +9,9 @@ use App\Models\Payment;
 use App\Models\PlatformSetting;
 use App\Models\Product;
 use App\Models\Review;
+use App\Models\SellerAuditLog;
 use App\Models\SellerCommission;
+use App\Models\StoreChangeRequest;
 use App\Models\User;
 use App\Services\CommissionService;
 use Carbon\Carbon;
@@ -17,6 +19,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class AdminController extends Controller
 {
@@ -207,6 +210,153 @@ class AdminController extends Controller
         ]);
 
         return back()->with('success', "Seller status updated to {$seller->status}.");
+    }
+
+    /**
+     * Enterprise Seller Governance: KYC Verification, Store Change Requests & Audit Trail
+     */
+    public function sellerGovernance()
+    {
+        if (!Auth::user()->isAdmin()) {
+            abort(404);
+        }
+
+        $changeRequests = StoreChangeRequest::with(['seller:id,name,email,store_name,store_slug,kyc_status', 'reviewer:id,name'])
+            ->orderByRaw("CASE WHEN status = 'pending' THEN 0 ELSE 1 END")
+            ->latest()
+            ->paginate(15, ['*'], 'requests_page');
+
+        $kycSubmissions = User::where('role', 'seller')
+            ->whereIn('kyc_status', ['pending', 'verified', 'rejected'])
+            ->orderByRaw("CASE WHEN kyc_status = 'pending' THEN 0 ELSE 1 END")
+            ->latest('updated_at')
+            ->paginate(15, ['*'], 'kyc_page');
+
+        $sellerAuditLogs = SellerAuditLog::with(['seller:id,name,store_name', 'actor:id,name,role'])
+            ->latest('created_at')
+            ->take(20)
+            ->get();
+
+        return view('admin.sellers.governance', compact('changeRequests', 'kycSubmissions', 'sellerAuditLogs'));
+    }
+
+    public function reviewChangeRequest(Request $request, StoreChangeRequest $changeRequest)
+    {
+        if (!Auth::user()->isAdmin()) {
+            abort(404);
+        }
+
+        $validated = $request->validate([
+            'decision' => 'required|in:approved,rejected',
+            'admin_notes' => 'nullable|string|max:500',
+        ]);
+
+        if ($changeRequest->status !== 'pending') {
+            return back()->with('error', 'This change request has already been reviewed.');
+        }
+
+        return DB::transaction(function () use ($changeRequest, $validated) {
+            $lockedReq = StoreChangeRequest::where('id', $changeRequest->id)->lockForUpdate()->firstOrFail();
+            if ($lockedReq->status !== 'pending') {
+                return back()->with('error', 'This change request has already been reviewed.');
+            }
+
+            $seller = User::where('id', $lockedReq->seller_id)->lockForUpdate()->firstOrFail();
+            $payload = $lockedReq->payload ?? [];
+
+            if ($validated['decision'] === 'approved') {
+                if ($lockedReq->request_type === 'brand_identity' && !empty($payload['store_name'])) {
+                    $newName = $payload['store_name'];
+                    $baseSlug = Str::slug($newName);
+                    $slug = $baseSlug;
+                    $i = 1;
+                    while (User::where('store_slug', $slug)->where('id', '!=', $seller->id)->exists()) {
+                        $slug = "{$baseSlug}-{$i}";
+                        $i++;
+                    }
+                    $seller->store_name = $newName;
+                    $seller->store_slug = $slug;
+                } elseif ($lockedReq->request_type === 'support_contact') {
+                    if (array_key_exists('store_phone', $payload)) {
+                        $seller->store_phone = $payload['store_phone'];
+                    }
+                    if (array_key_exists('store_email', $payload)) {
+                        $seller->store_email = $payload['store_email'];
+                    }
+                } elseif ($lockedReq->request_type === 'kyc_reverification') {
+                    $seller->kyc_status = 'unverified';
+                    $seller->kyc_verified_at = null;
+                }
+                $seller->save();
+            }
+
+            $lockedReq->status = $validated['decision'];
+            $lockedReq->reviewed_by = Auth::id();
+            $lockedReq->reviewed_at = now();
+            $lockedReq->admin_notes = $validated['admin_notes'] ?? null;
+            $lockedReq->save();
+
+            AdminAuditLog::record(Auth::id(), 'seller.change_request_' . $validated['decision'], StoreChangeRequest::class, $lockedReq->id, [
+                'seller_id' => $seller->id,
+                'request_type' => $lockedReq->request_type,
+            ]);
+
+            SellerAuditLog::record($seller->id, Auth::id(), 'admin.change_request_' . $validated['decision'], [
+                'request_id' => $lockedReq->id,
+                'type' => $lockedReq->request_type,
+                'notes' => $lockedReq->admin_notes,
+            ]);
+
+            return back()->with('success', 'Change request marked as ' . strtoupper($validated['decision']) . '.');
+        });
+    }
+
+    public function reviewKyc(Request $request, User $seller)
+    {
+        if (!Auth::user()->isAdmin()) {
+            abort(404);
+        }
+
+        $validated = $request->validate([
+            'decision' => 'required|in:verified,rejected',
+            'verification_badge' => 'nullable|in:standard,verified,flagship',
+            'kyc_rejection_reason' => 'nullable|string|max:500',
+        ]);
+
+        if (!$seller->isSeller()) {
+            return back()->with('error', 'Target user is not a seller.');
+        }
+
+        return DB::transaction(function () use ($seller, $validated) {
+            $lockedSeller = User::where('id', $seller->id)->lockForUpdate()->firstOrFail();
+
+            if ($validated['decision'] === 'verified') {
+                $lockedSeller->kyc_status = 'verified';
+                $lockedSeller->kyc_verified_at = now();
+                $lockedSeller->kyc_rejection_reason = null;
+                $lockedSeller->verification_badge = $validated['verification_badge'] ?? 'verified';
+                if (!empty($lockedSeller->owner_legal_name)) {
+                    $lockedSeller->payout_account_holder = $lockedSeller->owner_legal_name;
+                }
+            } else {
+                $lockedSeller->kyc_status = 'rejected';
+                $lockedSeller->kyc_verified_at = null;
+                $lockedSeller->kyc_rejection_reason = $validated['kyc_rejection_reason'] ?: 'Submitted KYC documents did not pass verification.';
+            }
+
+            $lockedSeller->save();
+
+            AdminAuditLog::record(Auth::id(), 'seller.kyc_' . $validated['decision'], User::class, $lockedSeller->id, [
+                'badge' => $lockedSeller->verification_badge,
+            ]);
+
+            SellerAuditLog::record($lockedSeller->id, Auth::id(), 'admin.kyc_' . $validated['decision'], [
+                'badge' => $lockedSeller->verification_badge,
+                'reason' => $lockedSeller->kyc_rejection_reason,
+            ]);
+
+            return back()->with('success', "Seller KYC status updated to {$lockedSeller->kyc_status}.");
+        });
     }
 
     /**

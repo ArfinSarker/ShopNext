@@ -14,14 +14,14 @@ class HomeController extends Controller
      */
     public function index()
     {
-        $featuredProducts = Product::with('seller:id,name,store_name,store_slug')
+        $featuredProducts = Product::with('seller:id,name,store_name,store_slug,store_logo')
             ->active()
             ->featured()
             ->latest()
             ->take(8)
             ->get();
 
-        $latestProducts = Product::with('seller:id,name,store_name,store_slug')
+        $latestProducts = Product::with('seller:id,name,store_name,store_slug,store_logo')
             ->active()
             ->latest()
             ->take(8)

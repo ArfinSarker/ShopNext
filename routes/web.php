@@ -118,7 +118,14 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('/commissions', [SellerController::class, 'commissions'])->name('commissions');
         Route::get('/profile', [SellerController::class, 'profile'])->name('profile');
         Route::post('/profile', [SellerController::class, 'updateProfile'])->name('profile.update');
+        Route::post('/profile/branding', [SellerController::class, 'updateBranding'])->name('profile.branding');
+        Route::post('/profile/change-request', [SellerController::class, 'submitChangeRequest'])->middleware('throttle:10,1')->name('profile.change-request');
+        Route::post('/profile/kyc', [SellerController::class, 'submitKyc'])->middleware('throttle:10,1')->name('profile.kyc');
+        Route::post('/profile/fulfillment', [SellerController::class, 'updateFulfillment'])->name('profile.fulfillment');
+        Route::post('/profile/payout', [SellerController::class, 'updatePayout'])->middleware('throttle:5,1')->name('profile.payout');
         Route::post('/password', [SellerController::class, 'updatePassword'])->middleware('throttle:5,1')->name('password.update');
+        Route::post('/security/2fa', [SellerController::class, 'toggleTwoFactor'])->middleware('throttle:5,1')->name('security.2fa');
+        Route::delete('/security/sessions/{sessionId}', [SellerController::class, 'revokeSession'])->name('security.sessions.revoke');
         Route::get('/store', [SellerController::class, 'storeSettings'])->name('store');
         Route::post('/store', [SellerController::class, 'updateStoreSettings'])->name('store.update');
 
@@ -145,6 +152,9 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::middleware('role:admin')->prefix(config('app.admin_prefix', 'admin'))->name('admin.')->group(function () {
         Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
         Route::get('/sellers', [AdminController::class, 'sellers'])->name('sellers');
+        Route::get('/sellers/governance', [AdminController::class, 'sellerGovernance'])->name('sellers.governance');
+        Route::post('/change-requests/{changeRequest}/review', [AdminController::class, 'reviewChangeRequest'])->name('change-requests.review');
+        Route::post('/sellers/{seller}/kyc', [AdminController::class, 'reviewKyc'])->name('sellers.kyc');
         Route::post('/sellers/{seller}/approve', [AdminController::class, 'approveSeller'])->name('sellers.approve');
         Route::post('/sellers/{seller}/status', [AdminController::class, 'updateSellerStatus'])->name('sellers.status');
         Route::get('/users', [AdminController::class, 'users'])->name('users');

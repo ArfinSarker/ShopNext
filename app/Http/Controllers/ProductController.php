@@ -23,7 +23,7 @@ class ProductController extends Controller
         $sort = $request->query('sort', 'latest');
         $inStock = $request->query('in_stock');
 
-        $query = Product::with(['seller:id,name,store_name,store_slug', 'categoryModel:id,name,slug'])->latest();
+        $query = Product::with(['seller:id,name,store_name,store_slug,store_logo', 'categoryModel:id,name,slug'])->latest();
 
         if ($scope === 'my' && Auth::check()) {
             $query->where('seller_id', Auth::id());
